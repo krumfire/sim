@@ -1,0 +1,55 @@
+# KFD Sim Monitor
+
+A training cardiac monitor plus a bank of 200 paramedic scenarios built on the
+**Krum Fire Department EMS Treatment Protocols (effective Jan 1, 2026)**.
+
+- **Monitor** (tablet / laptop / TV): live ECG (any lead), SpO2 pleth, waveform
+  capnography, NIBP on demand or auto-cycle, defib (charge/shock/sync),
+  transcutaneous pacing with capture threshold, 12-lead and 15-lead printouts,
+  event clock, QRS beep.
+- **Instructor remote** (phone): browse/search scenarios, read the dispatch,
+  tap patient states to send them to the monitor (vitals glide over a
+  chosen time), manual sliders and toggles (CPR artifact, leads off,
+  pulseless, shark-fin CO2), show point-of-care values (BGL, temp, SpCO), and a log
+  of every shock, pacer change, NIBP and 12-lead the crew does. When the crew
+  shocks or reaches pacing capture, the phone asks if you want to advance to the
+  next scenario state.
+- **Solo screen**: monitor + instructor drawer on one device. Works fully offline.
+- **Scenario bank**: search, filter and print scenario cards.
+
+## Put it online (GitHub Pages)
+1. Create a repo (for example `bjohnson316/kfd-sim`) and upload everything in this folder.
+2. Settings → Pages → deploy from the `main` branch, root folder.
+3. Open the URL on the monitor device and on your phone. Add both to the home screen.
+
+## Linking the phone to the monitor
+1. On the monitor device tap **Start monitor**. It shows a 4-character room code.
+2. On your phone tap **Instructor remote**, enter the code, **Connect**.
+3. Both devices need an internet connection to find each other (WebRTC via the free
+   PeerJS broker). If a school or hospital network blocks it, use phone hotspot
+   or **Solo screen**.
+
+## Running a scenario
+- Scenarios tab → pick one → read the dispatch → tap state **1** to load the patient.
+- Tap later states as the crew treats (or doesn't). The "Change over" setting in
+  the Live tab controls how fast vitals move between states.
+- Arrest states start with the CPR artifact off so the rhythm is readable; toggle
+  **CPR artifact** in the Live tab while the crew does compressions.
+- Point-of-care values (BGL, temp, SpCO) appear as buttons when a state has them —
+  tap to show them on the monitor when the crew checks.
+
+## Editing scenarios
+Scenarios live in `scenarios/src/*.js`. After editing run `node build.js`, which
+validates every scenario (rhythm codes, 12-lead patterns, BP format, page refs)
+and regenerates `scenarios/all.js`. State format:
+
+```
+[label, rhythm, HR, SpO2, RR, EtCO2, "SBP/DBP", note, {options}]
+options: pat (12-lead pattern), cap:'shark', g (BGL), tF (temp °F), co (SpCO %),
+         capTh (pacing capture mA; -1 = never captures), sh (state index after a shock),
+         pc (state index after pacing capture), spo2Off, co2Off
+```
+A BP of `0/0` means pulseless (no pleth, no NIBP reading).
+
+Training use only. Not a medical device. Protocol page numbers refer to the
+2026 Krum EMS Treatment Protocols PDF.

@@ -1,0 +1,122 @@
+// Medical — KFD 2026 p59-83
+window.SC.push(
+{id:'MD01',t:'Anaphylaxis with hypotension',cat:'medical',age:'adult',lvl:2,pt:'45 F',
+disp:'Medic 1, restaurant, female with throat tightness after eating.',scene:'Flushed, hives, hoarse.',hx:'Tree nut allergy. Ate pesto. No EpiPen with her.',exam:'Diffuse urticaria, lip swelling, faint wheeze.',
+st:[['Initial','st',134,93,26,30,'78/44',''],['After epi IM + fluids','st',118,96,22,34,'94/58',''],['After push-dose epi','st',108,97,20,36,'112/70','']],
+tx:['Epinephrine 1 mg/mL 0.5 mg IM immediately (repeat as needed)','NS 500 mL bolus, repeat once to SBP >90','Push-dose epinephrine: 1 mL of 0.1 mg/mL in 9 mL NS, give 1 mL (10 mcg), repeat to SBP 90','Diphenhydramine 50 mg, methylprednisolone 125 mg, albuterol/ipratropium for wheeze','Never give 1 mg/mL IV'],
+pit:['Diphenhydramine as the main treatment','Delaying IM epi to start an IV'],db:['What is the primary treatment for anaphylaxis per KFD?'],ref:[59,60,158],dest:'Closest appropriate ED.'},
+
+{id:'MD02',t:'Local allergic reaction – hives only',cat:'medical',age:'adult',lvl:1,pt:'30 M',
+disp:'Medic 1, residence, male with hives after a new antibiotic.',scene:'Itchy, comfortable.',hx:'Started amoxicillin today.',exam:'Urticaria on trunk, no airway or breathing issues.',
+st:[['Initial','nsr',88,99,16,38,'132/80','']],
+tx:['Minimal reaction: diphenhydramine 50 mg IM/IV/IO (or allow self-administered 50 mg PO)','Monitor for progression; epi IM if it progresses','Advise stopping the antibiotic and contacting the prescriber'],
+pit:['Epi for isolated hives'],db:['When would this become anaphylaxis?'],ref:[59,60],dest:'Transport or refusal per criteria.'},
+
+{id:'MD03',t:'ACE-inhibitor angioedema',cat:'medical',age:'adult',lvl:2,pt:'62 M',
+disp:'Medic 1, residence, male with a swollen tongue.',scene:'Drooling, voice muffled.',hx:'Lisinopril for 3 years. No new foods or exposures. No hives.',exam:'Massive tongue and lip swelling; no urticaria, no wheeze.',
+st:[['Initial','nsr',96,95,20,36,'164/94','Muffled voice'],['Worsening','st',112,92,24,38,'170/96','Stridor beginning']],
+tx:['Keep upright; high-flow O2 early','Localized to lips/tongue → TXA 2 g slow IV push','If anaphylaxis suspected → methylprednisolone 125 mg, diphenhydramine 50 mg, epinephrine 0.5 mg IM','Prepare for a difficult airway (surgical cric ready)','Peds angioedema → OLMCP'],
+pit:['Treating it only as an allergy','Laying the patient flat'],db:['Why does TXA help bradykinin angioedema?'],ref:[82,83,180,113],dest:'Closest appropriate ED.'},
+
+{id:'MD04',t:'Hypoglycemia – insulin, refusal criteria',cat:'medical',age:'adult',lvl:1,pt:'42 M',
+disp:'Medic 1, residence, diabetic acting strange.',scene:'Wife says he skipped lunch after his insulin.',hx:'Type 1, insulin pump.',exam:'Diaphoretic, confused, BGL 38.',
+st:[['Initial','st',108,98,16,38,'138/84','',{g:38}],['After D50 25 g','nsr',90,99,16,38,'130/80','Back to baseline',{g:142}]],
+tx:['Suspend/remove the insulin pump','D50 25 g IV/IO (or D10 titrated) — oral glucose up to 30 g if he can swallow','Repeat once in 10 min if needed','Offline refusal only if: insulin/metformin only, explained cause, BGL >100, AOx4, can eat, responsible adult, not driving'],
+pit:['Forgetting the insulin pump','Refusal when on a sulfonylurea'],db:['Why does a sulfonylurea change the refusal decision?'],ref:[65,156,19],dest:'Refusal per criteria, or closest ED.'},
+
+{id:'MD05',t:'Hypoglycemia – sulfonylurea, recurrent',cat:'medical',age:'adult',lvl:2,pt:'80 F',
+disp:'Medic 1, residence, elderly female unresponsive.',scene:'Neighbor found her.',hx:'Glipizide; poor appetite for days.',exam:'BGL 28, GCS 9.',
+st:[['Initial','sb',58,96,14,40,'150/86','',{g:28}],['After D10','nsr',76,98,16,38,'144/84','Talking',{g:112}],['20 min later','nsr',72,98,14,38,'140/82','Drowsy again',{g:54}]],
+tx:['IV D10 titrated to mental status (or D50 25 g)','Recheck BGL — sulfonylureas cause recurrent hypoglycemia','Transport; she does not meet offline refusal (not insulin/metformin only)'],
+pit:['Accepting refusal after she wakes up'],db:['Which diabetes meds meet the offline refusal criteria?'],ref:[65,156],dest:'Closest appropriate ED.'},
+
+{id:'MD06',t:'Hypoglycemia with no IV access',cat:'medical',age:'adult',lvl:2,pt:'55 M',
+disp:'Medic 1, park, man seizing.',scene:'Seizure stopped, now combative and postictal.',hx:'Diabetic per medical bracelet.',exam:'BGL 24, poor veins.',
+st:[['Initial','st',124,95,22,34,'150/90','',{g:24}],['After IO D50','st',100,98,18,37,'138/84','',{g:156}]],
+tx:['Treat hypoglycemia per Diabetic protocol','Oral glucose only with an intact gag and able to swallow — not here','IO is allowed for profound hypoglycemia with decreased LOC, seizures, or shock when IV can\'t be obtained','Seizure recurrence → midazolam per Seizure protocol'],
+pit:['Oral glucose in an obtunded patient'],db:['When does KFD allow IO for dextrose?'],ref:[65,75,105],dest:'Closest appropriate ED.'},
+
+{id:'MD07',t:'DKA',cat:'medical',age:'adult',lvl:2,pt:'24 F',
+disp:'Medic 1, apartment, female vomiting and weak.',scene:'Dry, breathing deep and fast.',hx:'Type 1, insulin ran out.',exam:'BGL "HI", fruity breath, abdominal pain.',
+st:[['Initial','st',128,99,30,19,'98/58','Kussmaul',{g:600}],['After fluids','st',112,99,28,20,'110/66','',{g:590}]],
+tx:['BGL >400 → NS 500 mL (repeat per Non-Traumatic Shock if hypotensive)','Ondansetron 4 mg for vomiting','12-lead (hyperkalemia risk)','Transport'],
+pit:['Sedating the compensatory breathing'],db:['What does a low EtCO2 tell you in DKA?'],ref:[65,72,70],dest:'Closest appropriate ED.'},
+
+{id:'MD08',t:'HHS in a nursing home resident',cat:'medical',age:'adult',lvl:2,pt:'86 M',
+disp:'Medic 1, nursing home, resident lethargic.',scene:'Staff report poor intake for days.',hx:'Type 2 diabetes, dementia.',exam:'Very dry, BGL 980, minimally responsive.',
+st:[['Initial','st',118,95,20,32,'92/50','',{g:980}],['After 1 L','st',104,96,18,34,'108/60','',{g:950}]],
+tx:['NS 500 mL boluses (BGL >400 and hypotension)','Stroke and sepsis screens','Monitor rhythm (electrolytes)','Transport'],
+pit:['Calling it dementia baseline'],db:['How is HHS different from DKA?'],ref:[65,72,78],dest:'Closest appropriate ED.'},
+
+{id:'MD09',t:'Septic shock from UTI',cat:'medical',age:'adult',lvl:2,pt:'74 F',
+disp:'Medic 1, residence, elderly female confused with fever.',scene:'Foley catheter, cloudy urine.',hx:'Recurrent UTIs, no antibiotic allergies.',exam:'Temp 103°F, mottled knees.',
+st:[['Initial','st',122,93,26,21,'82/44','',{tF:103}],['After 1 L NS','st',112,94,24,24,'88/48',''],['After push-dose epi','st',104,95,22,26,'98/56','']],
+tx:['Sepsis screen: infection source + SBP <100 / EtCO2 <25','NS 1 L regardless of BP; Sepsis Alert to the receiving facility','Cefepime 2 g IV/IO (in 250 mL over 5 min or slow push) — ≥18, ≥2 CATH criteria, no cephalosporin or severe PCN allergy','Hypotension not responding to fluid → push-dose epi 1 mL (10 mcg) to SBP 90','Acetaminophen 1 g IV may be considered (the drug sheet lists sepsis; ask OLMCP if unsure)'],
+pit:['Forgetting the allergy question before cefepime','Not notifying a Sepsis Alert'],db:['What does CATH stand for?'],ref:[76,77,155,148],dest:'Closest appropriate ED (Sepsis Alert).'},
+
+{id:'MD10',t:'Upper GI bleed – varices',cat:'medical',age:'adult',lvl:3,pt:'58 M',
+disp:'Medic 1, residence, man vomiting blood.',scene:'Large amount of bright red blood in the bathroom.',hx:'Alcoholic cirrhosis.',exam:'Jaundiced, ascites, pale.',
+st:[['Initial','st',128,95,24,22,'84/50',''],['After fluids','st',120,96,22,24,'94/56','']],
+tx:['Airway protection, suction, position on side','TXA 2 g slow IV for non-traumatic hemorrhagic shock meeting criteria (HR ≥100 and SBP ≤100, or EtCO2 <25)','NS (not LR — cirrhosis exception to the LR directive) per Non-Traumatic Shock','Ondansetron for nausea'],
+pit:['Using LR in cirrhosis','Missing TXA for variceal bleeding'],db:['Which patients are excluded from the LR standing directive?'],ref:[96,72,186],dest:'Closest appropriate ED.'},
+
+{id:'MD11',t:'Hypertensive emergency with headache',cat:'medical',age:'adult',lvl:2,pt:'60 F',
+disp:'Medic 1, residence, female with severe headache and blurred vision.',scene:'Dark room, nauseated.',hx:'HTN, stopped meds 2 weeks ago.',exam:'Neuro intact, BP high.',
+st:[['Initial','nsr',88,98,16,38,'224/122','LVH',{pat:'lvh'}],['After labetalol','nsr',76,98,16,38,'186/104','Headache better',{pat:'lvh'}]],
+tx:['Criteria: SBP >190 or DBP >100 + symptom (headache, blurred vision)','12-lead, continuous monitoring; stroke screen','NTG 0.4 mg SL every 5 min, or labetalol 10-20 mg slow IV (may double in 10 min)','Target ~25% reduction in the first hour; consider pain as a cause','No NTG if CVA symptoms; labetalol CI in asthma/CHF/brady/block'],
+pit:['Dropping BP to normal'],db:['How much BP reduction does KFD target?'],ref:[69,166,78],dest:'Closest appropriate ED.'},
+
+{id:'MD12',t:'Sickle cell pain crisis',cat:'medical',age:'adult',lvl:1,pt:'22 M',
+disp:'Medic 1, residence, man with severe pain in his back and legs.',scene:'Curled up, crying.',hx:'Sickle cell disease, usual crisis pain.',exam:'Mild tachycardia, SpO2 95%.',
+st:[['Initial','st',112,95,20,34,'134/80','']],
+tx:['O2 to ≥94%','NS or LR 1000 mL over 10-15 min, repeat once','Fentanyl up to 2 mcg/kg slow IV (max 300 mcg) or ketamine 25 mg for severe pain','Ondansetron if nauseated'],
+pit:['Undertreating pain'],db:['What fluid does KFD give in sickle crisis?'],ref:[73,74],dest:'Closest appropriate ED.'},
+
+{id:'MD13',t:'Renal colic',cat:'medical',age:'adult',lvl:1,pt:'38 M',
+disp:'Medic 1, residence, male with flank pain.',scene:'Pacing, vomiting.',hx:'Prior kidney stones.',exam:'Right CVA tenderness, normal vitals otherwise.',
+st:[['Initial','st',104,99,20,35,'156/92','']],
+tx:['Fentanyl up to 2 mcg/kg slow IV (max 300 mcg), titrate','Acetaminophen 1 g IV and/or fentanyl (KFD abdominal-pain options; ketorolac is listed only for musculoskeletal/soft-tissue pain)','Ondansetron 4 mg','Reassess pain scores'],
+pit:['Reaching for ketorolac — not a KFD abdominal-pain option'],db:['Which analgesics does KFD list for abdominal pain?'],ref:[73,74,165],dest:'Closest appropriate ED.'},
+
+{id:'MD14',t:'Abdominal pain – ruptured AAA',cat:'medical',age:'adult',lvl:3,pt:'72 M',
+disp:'Medic 1, residence, male with back pain and passed out.',scene:'On the floor, pale.',hx:'Smoker, HTN. Sudden tearing back pain.',exam:'Pulsatile abdominal mass, mottled legs.',
+st:[['Initial','st',124,94,24,24,'78/42',''],['Permissive','st',118,95,22,25,'88/50','After 500 mL']],
+tx:['Rapid transport; minimal scene time','12-lead (Non-Traumatic Shock)','Fluids to maintain mentation/SBP ~90 per protocol','TXA if hemorrhagic shock criteria met','Hypotensive: ketamine 25 mg IV/IO/IM/IN, may repeat once; no opioids while SBP <90'],
+pit:['Delaying on scene'],db:['Why permissive hypotension here?'],ref:[72,96,73],dest:'Facility with vascular surgery (closest appropriate for unstable patient).'},
+
+{id:'MD15',t:'Gastroenteritis with dehydration',cat:'medical',age:'adult',lvl:1,pt:'29 F',
+disp:'Medic 1, residence, vomiting and diarrhea for 2 days.',scene:'Weak, on the couch.',hx:'Family sick too.',exam:'Dry mucosa, orthostatic.',
+st:[['Initial','st',122,99,18,33,'96/58',''],['After fluids','st',98,99,16,36,'112/70','']],
+tx:['Ondansetron 4 mg PO/IV first-line','Promethazine 25 mg in up to 250 mL IVPB once (never IM/IV push) if needed','NS 500 mL, repeat as needed','12-lead (Non-Traumatic Shock)'],
+pit:['Promethazine IV push'],db:['Why is promethazine diluted?'],ref:[70,72,176],dest:'Closest appropriate ED.'},
+
+{id:'MD16',t:'Acute dystonic reaction',cat:'medical',age:'adult',lvl:1,pt:'25 M',
+disp:'Medic 1, residence, male with his neck stuck sideways.',scene:'Neck twisted, eyes rolled up.',hx:'Got Reglan in the ED yesterday.',exam:'Torticollis, oculogyric crisis, airway fine.',
+st:[['Initial','st',108,99,18,36,'140/86','']],
+tx:['Recognize a dystonic reaction (not allergic)','Diphenhydramine 50 mg IM or IV/IO over 2 minutes','Reassure; transport'],
+pit:['Calling it a seizure and giving midazolam'],db:['Which drugs cause dystonic reactions?'],ref:[59,60,157],dest:'Closest appropriate ED.'},
+
+{id:'MD17',t:'Hyperkalemia – missed dialysis, weak',cat:'medical',age:'adult',lvl:2,pt:'66 F',
+disp:'Medic 1, residence, dialysis patient feels weak.',scene:'Dialysis bag packed by the door.',hx:'Missed two sessions.',exam:'Weak but alert. Right arm fistula.',
+st:[['Initial','sb',52,96,18,35,'110/64','Peaked T',{pat:'hyperk'}]],
+tx:['12-lead and continuous monitoring','Wide-complex brady with pulse → calcium gluconate 1 g, bicarb 1 mEq/kg, albuterol/ipratropium','Avoid the fistula arm','Transport to a dialysis-capable facility'],
+pit:['No 12-lead'],db:['When do the hyperkalemia meds start at KFD?'],ref:[68],dest:'Closest ED with dialysis capability.'},
+
+{id:'MD18',t:'Non-traumatic shock – elderly dehydration',cat:'medical',age:'adult',lvl:2,pt:'90 F',
+disp:'Medic 1, residence, elderly female dizzy and weak.',scene:'Hot house, AC broken.',hx:'Furosemide, poor intake.',exam:'Dry, orthostatic.',
+st:[['Initial','st',112,96,20,30,'84/48',''],['After 1 L','st',98,96,18,33,'100/58','']],
+tx:['12-lead first (rule out arrhythmia/STEMI)','NS 500 mL, repeat (up to 2 L total if not cardiogenic)','Push-dose epi if no response','Check BGL'],
+pit:['Skipping the 12-lead'],db:['When does KFD allow up to 2 L for adults?'],ref:[72,67],dest:'Closest appropriate ED.'},
+
+{id:'MD19',t:'Syncope – find the cause',cat:'medical',age:'adult',lvl:1,pt:'66 M',
+disp:'Medic 1, church, man fainted during the service.',scene:'Awake, embarrassed.',hx:'Standing a long time, warm room. New BP med.',exam:'Normal neuro, orthostatic changes.',
+st:[['Initial','sb',56,98,16,37,'96/58','1st-degree block',{pat:'normal'}]],
+tx:['12-lead on all syncope','BGL, orthostatics, stroke screen','Treat hypotension per protocol','Strongly recommend transport for older patients and new meds'],
+pit:['Releasing without a 12-lead'],db:['What cardiac causes of syncope can you see on a 12-lead?'],ref:[10,50,19],dest:'Closest appropriate ED.'},
+
+{id:'MD20',t:'Nausea with opioid pain management',cat:'medical',age:'adult',lvl:1,pt:'48 F',
+disp:'Medic 1, residence, female with a fractured ankle.',scene:'Fell off a step.',hx:'Gets nauseated with narcotics.',exam:'Deformed ankle, good pulses.',
+st:[['Initial','st',104,99,18,36,'138/86','']],
+tx:['Splint and elevate; cold pack','Fentanyl up to 2 mcg/kg slow IV (max 300 mcg) — give slowly to reduce nausea','Ondansetron 4 mg prophylactically with narcotics','Reassess pain scores'],
+pit:['Rapid IV push of fentanyl'],db:['Why give narcotics slowly?'],ref:[73,74,70],dest:'Closest appropriate ED.'}
+);

@@ -1,0 +1,123 @@
+// Dysrhythmias — KFD 2026 p50-55
+window.SC.push(
+{id:'RH01',t:'Symptomatic 3rd-degree block – pace',cat:'rhythm',age:'adult',lvl:2,pt:'81 F, ~60 kg',
+disp:'Medic 1, residence, elderly female dizzy and passed out twice.',
+scene:'Bathroom floor, awake, pale.',hx:'HTN, on amlodipine. No recent med changes. No chest pain.',exam:'Cool, clammy, confused to time.',
+st:[['Initial','avb3',34,94,18,33,'72/40','Wide escape',{capTh:70,pc:2}],['Atropine given – no change','avb3',36,94,18,33,'74/42','',{capTh:70,pc:2}],['Paced with capture','paced',80,96,16,36,'112/68','Mentation improves']],
+tx:['12-lead; pads on (A/P)','Unstable: atropine 1 mg IV/IO while preparing TCP (repeat every 3-5 min, max 3 mg)','TCP at 80/min, start 20 mA and increase to mechanical capture','Ketamine 25 mg IV/IO/IM/IN for comfort, repeat once','No response → push-dose epi 0.5-2 mL every 2-5 min for SBP <90'],
+pit:['Expecting atropine to fix a wide-escape CHB','Not confirming a pulse with capture'],db:['How does KFD define unstable bradycardia?'],ref:[50,52,53],dest:'Closest appropriate ED with cardiology.'},
+
+{id:'RH02',t:'Mobitz II with syncope',cat:'rhythm',age:'adult',lvl:2,pt:'70 M',
+disp:'Medic 1, hardware store, male fainted in an aisle.',scene:'Awake, sitting up, embarrassed.',hx:'Felt lightheaded before. Metoprolol for HTN.',exam:'Slow irregular pulse.',
+st:[['Initial','mob2',44,96,16,36,'92/58','2:1 / 3:2 conduction',{ratio:3}],['Worsens','mob2',32,95,16,35,'78/44','Dizzy again',{ratio:2,capTh:60,pc:2}],['Paced','paced',80,97,16,37,'118/70','']],
+tx:['12-lead, pads on','Stable: monitor and transport with pads on','Unstable: TCP is the definitive treatment; atropine may be tried while preparing','Ketamine 25 mg for pacing comfort'],
+pit:['Releasing after he "feels fine"'],db:['Why is Mobitz II more dangerous than Wenckebach?'],ref:[50,52,53],dest:'Closest appropriate ED with cardiology.'},
+
+{id:'RH03',t:'Wenckebach in a well athlete',cat:'rhythm',age:'adult',lvl:1,pt:'24 M',
+disp:'Medic 1, park, runner felt his heart "skip".',scene:'Standing, talking normally.',hx:'Marathon runner, no complaints now.',exam:'Normal.',
+st:[['Initial','wenck',58,99,14,38,'124/72','Grouped beating']],
+tx:['12-lead; identify 2nd-degree type I','Clinically stable → monitor and transport, or refusal with competency check and education','No atropine/pacing for a stable rhythm'],
+pit:['Treating a stable rhythm'],db:['What makes a bradycardia "unstable" at KFD?'],ref:[50,52,19],dest:'Transport offered; ED if accepted.'},
+
+{id:'RH04',t:'Bradycardia after heart transplant',cat:'rhythm',age:'adult',lvl:3,pt:'55 M',
+disp:'Medic 1, residence, male weak and confused.',scene:'Sternotomy scar. Wife says transplant 3 years ago.',hx:'Heart transplant at UT Southwestern; on tacrolimus.',exam:'Cool, slow pulse, confused.',
+st:[['Initial','sb',38,94,18,32,'76/44','',{capTh:80,pc:1}],['Paced','paced',80,97,16,36,'110/68','']],
+tx:['Recognize the transplanted heart: atropine will not work','Go straight to TCP at 80/min, increase mA to capture','Ketamine 25 mg for comfort','Push-dose epi if no response'],
+pit:['Repeated atropine doses'],db:['Why is a transplanted heart unresponsive to atropine?'],ref:[50,52,53],dest:'Closest appropriate ED; transplant center if stable enough.'},
+
+{id:'RH05',t:'Bradycardia with head injury – Cushing',cat:'rhythm',age:'adult',lvl:3,pt:'76 M',
+disp:'Medic 1, residence, fall, now hard to wake.',scene:'Bottom of the stairs.',hx:'On apixaban. Fell 2 hours ago, worsening headache, now vomiting.',exam:'GCS 9, right pupil sluggish, BP high.',
+st:[['Initial','sb',46,95,10,46,'210/110','Irregular breathing']],
+tx:['Recognize bradycardia + hypertension with head injury → do NOT treat with atropine or pacing','SMR, head elevated 15-30°, airway management, ventilate to EtCO2 35-45','GCS <14 from trauma → Level I/II (anticoagulation with head trauma also raises suspicion of bleeding)','Monitor for seizures'],
+pit:['Atropine or pacing for HR 46','Hyperventilating to EtCO2 25'],db:['What is Cushing\'s triad?'],ref:[50,92,17,97],dest:'Level I/II trauma center.'},
+
+{id:'RH06',t:'Stable SVT – modified Valsalva and adenosine',cat:'rhythm',age:'adult',lvl:1,pt:'32 F',
+disp:'Medic 1, Krum ISD, teacher with a racing heart.',scene:'Teachers\' lounge.',hx:'Episodes before that stopped on their own. No WPW history.',exam:'Anxious, warm, dry.',
+st:[['Initial','svt',196,98,18,35,'118/76','Narrow regular'],['After Valsalva – no change','svt',194,98,18,35,'116/74',''],['After adenosine 12 mg','nsr',88,99,16,37,'122/78','Converted after brief pause']],
+tx:['12-lead','Modified Valsalva: seated 45°, blow into 10 mL syringe 15 s, then flat with legs up 15 s, then sit 30 s','Adenosine 12 mg rapid IV (antecubital or proximal) + 10 mL flush; repeat 12 mg once','Warn about transient flushing and pause','Post-conversion 12-lead'],
+pit:['6 mg first dose (KFD starts at 12 mg)','Slow push or distal hand IV'],db:['How does the modified Valsalva differ from the standard one?'],ref:[50,54,149],dest:'Closest appropriate ED.'},
+
+{id:'RH07',t:'Unstable SVT – synchronized cardioversion',cat:'rhythm',age:'adult',lvl:2,pt:'67 M',
+disp:'Medic 1, residence, male with chest pain and fast heartbeat.',scene:'Gray, sitting on the floor.',hx:'CAD. Palpitations 1 hour.',exam:'Diaphoretic, confused, crackles.',
+st:[['Initial','svt',220,91,24,30,'78/48','',{sh:1}],['After sync 100 J','nsr',94,94,20,34,'108/66','']],
+tx:['Unstable (SBP <90 with chest pain, AMS) → synchronized cardioversion 100 J, then 200, 300, 360 J','Sedation: midazolam 5-10 mg slow IV/IO/IM or IN if time allows','Confirm SYNC markers on R waves before each shock','12-lead after conversion'],
+pit:['Forgetting to re-enable SYNC after each shock','Delaying for adenosine in an unstable patient'],db:['What makes this patient unstable by KFD definition?'],ref:[50,54],dest:'Closest appropriate ED.'},
+
+{id:'RH08',t:'AF with RVR – stable – amiodarone',cat:'rhythm',age:'adult',lvl:2,pt:'73 F',
+disp:'Medic 1, residence, female with palpitations.',scene:'Sitting at the kitchen table.',hx:'Known AF, ran out of diltiazem 3 days ago. On apixaban.',exam:'Alert, no chest pain, mild dyspnea.',
+st:[['Initial','afib',158,96,20,35,'128/80','Irregularly irregular'],['After amiodarone 150 mg','afib',118,97,18,36,'124/76','']],
+tx:['12-lead','Sustained rate >150 and stable → amiodarone 150 mg over 10 min (3 mL + 7 mL NS, 1 mL/min), one dose only','No adenosine for AF','Monitor for hypotension/bradycardia'],
+pit:['Adenosine for irregular narrow tachycardia','Pushing amiodarone fast'],db:['How do you mix the 10-minute amiodarone push?'],ref:[51,151],dest:'Closest appropriate ED.'},
+
+{id:'RH09',t:'AF with RVR from sepsis',cat:'rhythm',age:'adult',lvl:3,pt:'82 M',
+disp:'Medic 1, nursing home, resident with fever and fast heart rate.',scene:'Nurse reports UTI symptoms, new confusion.',hx:'Known paroxysmal AF.',exam:'Temp 102.6°F, dry mucosa, confused.',
+st:[['Initial','afib',152,92,26,22,'94/56','',{tF:102.6}],['After 1 L NS','afib',128,94,22,26,'108/62','']],
+tx:['Recognize the cause: rate is compensatory for sepsis','Sepsis protocol: NS 1 L regardless of BP, Sepsis Alert','Cefepime 2 g if ≥2 CATH criteria (EtCO2 <25, AMS, temp) and no cephalosporin/severe PCN allergy','Rate control drugs are not first-line here'],
+pit:['Amiodarone or cardioversion for compensatory tachycardia'],db:['Which KFD protocol says not to use the tachycardia protocol with fever?'],ref:[51,54,76,77],dest:'Closest appropriate ED, Sepsis Alert.'},
+
+{id:'RH10',t:'AF with WPW – wide irregular tachycardia',cat:'rhythm',age:'adult',lvl:3,pt:'28 M',
+disp:'Medic 1, gym, young male with palpitations and dizziness.',scene:'Locker room bench.',hx:'Told as a teen he had "an extra pathway". No meds.',exam:'Pale, diaphoretic, BP soft.',
+st:[['Initial','wpwaf',230,95,22,32,'96/60','Very fast, irregular, varying wide QRS'],['Becomes unstable','wpwaf',250,92,24,28,'78/44','Confused',{sh:2}],['After sync cardioversion','nsr',90,97,18,36,'118/72','Delta waves',{pat:'wpw'}]],
+tx:['12-lead; recognize pre-excited AF (irregular, wide, very fast)','Adenosine is contraindicated in WPW (p54); avoid other AV nodal blockers (general practice)','Unstable → synchronized cardioversion 100-360 J with sedation','Stable → transmit the 12-lead to OLMCP for orders'],
+pit:['Giving adenosine (contraindicated in WPW)','Calling it VT and missing the irregularity'],db:['Why can AV nodal blockers be lethal in pre-excited AF?'],ref:[51,54,55,50],dest:'Closest appropriate ED with EP.'},
+
+{id:'RH11',t:'Stable monomorphic VT',cat:'rhythm',age:'adult',lvl:2,pt:'66 M',
+disp:'Medic 1, residence, male with palpitations.',scene:'Talking in full sentences.',hx:'Prior MI, ICD was removed for infection last month.',exam:'Alert, warm.',
+st:[['Initial','vt',168,95,18,34,'118/74','Wide regular'],['After amio 150 mg ×1','vt',162,95,18,34,'112/70',''],['After second amio','nsr',84,97,16,37,'124/78','']],
+tx:['12-lead; pads on','Stable WCT → amiodarone 150 mg IV/IO over 10 min, repeat once in 10 min','Prepare for sync cardioversion if he becomes unstable (100-360 J)','No amiodarone for TCA/sodium-channel VT'],
+pit:['Adenosine for presumed SVT with aberrancy without OLMCP'],db:['What makes VT "sustained"?'],ref:[55,50,151],dest:'Closest appropriate ED with cardiology.'},
+
+{id:'RH12',t:'Unstable VT with a pulse',cat:'rhythm',age:'adult',lvl:2,pt:'59 F',
+disp:'Medic 1, restaurant, female dizzy and short of breath.',scene:'Booth, slumped.',hx:'Cardiomyopathy.',exam:'Confused, gray, weak pulse.',
+st:[['Initial','vt',190,90,26,28,'74/40','',{sh:1}],['After sync 100 J','st',112,94,20,33,'102/62','']],
+tx:['Synchronized cardioversion 100, 200, 300, 360 J','Sedation if time: midazolam 5-10 mg or etomidate 10 mg IV/IO','If no response after 4 or VT recurs: amiodarone 150 mg over 10 min, continue 360 J','Post-conversion 12-lead'],
+pit:['Unsynchronized shock on a perfusing VT'],db:['When would you switch to unsynchronized?'],ref:[55,50],dest:'Closest appropriate ED.'},
+
+{id:'RH13',t:'Torsades with a pulse',cat:'rhythm',age:'adult',lvl:3,pt:'45 F',
+disp:'Medic 1, residence, female having "fainting spells".',scene:'On the couch, intermittently unresponsive.',hx:'Anorexia, vomiting, on ondansetron and citalopram.',exam:'Brief runs of polymorphic VT with near-syncope.',
+st:[['Between runs','sb',52,97,16,36,'104/62','Long QT',{pat:'longqt'}],['Run of torsades','tdp',220,90,16,30,'70/40','Near syncope'],['After magnesium','sb',60,98,16,37,'112/68','',{pat:'longqt'}]],
+tx:['12-lead: prolonged QT','Torsades: magnesium sulfate 2 g IV/IO in up to 500 mL over 5 minutes','Sustained/unstable → cardioversion or defibrillation if pulseless','Avoid further QT-prolonging drugs (e.g., ondansetron)'],
+pit:['Giving ondansetron for her nausea','Amiodarone first'],db:['List common QT-prolonging drugs in EMS.'],ref:[55,167,70],dest:'Closest appropriate ED.'},
+
+{id:'RH14',t:'Atrial flutter 2:1 – stable',cat:'rhythm',age:'adult',lvl:2,pt:'69 M',
+disp:'Medic 1, residence, male short of breath on exertion.',scene:'Sitting comfortably at rest.',hx:'COPD, new palpitations since yesterday.',exam:'Mild wheezes.',
+st:[['Initial','aflut',152,94,20,38,'132/82','Regular ~152 — look for flutter waves']],
+tx:['12-lead: recognize flutter waves (rate 150 = 2:1 flutter clue)','Stable, sustained rate >150 → amiodarone 150 mg over 10 min (adult); at ≤150 monitor and transport','No adenosine for known flutter','Treat wheezes per Respiratory protocol'],
+pit:['Calling it sinus tach or SVT and giving adenosine'],db:['Why is a fixed rate of 150 suspicious?'],ref:[51,54],dest:'Closest appropriate ED.'},
+
+{id:'RH15',t:'Infant SVT – adenosine weight-based',cat:'rhythm',age:'peds',lvl:3,pt:'4-month-old F, ~6 kg',
+disp:'Medic 1, residence, infant breathing fast and not feeding.',scene:'Mother holding a pale, fussy infant.',hx:'Healthy until today.',exam:'Cap refill 3 s, alert, irritable.',
+st:[['Initial','svt',260,96,48,34,'78/50','QRS narrow'],['After adenosine 0.1 mg/kg','svt',256,96,46,34,'76/50','No change'],['After 0.2 mg/kg','nsr',140,99,36,36,'84/54','Converted']],
+tx:['12-lead; infant HR >220 = SVT range','Stable: attempt a vagal maneuver per protocol (infants cannot do Valsalva — consult OLMCP on technique)','Adenosine 0.1 mg/kg (0.6 mg) rapid IV + 10 mL flush; then 0.2 mg/kg (1.2 mg)','Unstable: sync 1 J/kg, then 2 J/kg (max 4 attempts)','Midazolam 0.1 mg/kg IV (≤5) for sedation if cardioverting'],
+pit:['Calling it sinus tachycardia','Adult adenosine dose'],db:['How do you separate infant sinus tach from SVT?'],ref:[54,149],dest:'Pediatric facility (Cook Children\'s is a primary pediatric-medical destination).'},
+
+{id:'RH16',t:'Pediatric hypoxic bradycardia',cat:'rhythm',age:'peds',lvl:3,pt:'2 M, ~12 kg',
+disp:'Medic 1, daycare, toddler choking then went limp.',scene:'Teacher did back blows; a grape came out. Child now limp.',hx:'Healthy.',exam:'Cyanotic, gasping, HR 50.',
+st:[['Initial','sb',50,72,6,0,'60/30','Poor perfusion'],['After 30 s BVM','sb',56,84,24,30,'64/34','Still <60 → compressions'],['After oxygenation + compressions','st',138,96,26,38,'88/52','Pink, crying']],
+tx:['Airway: open, suction, NPA/OPA; BVM with O2','After 30 s of PPV, HR <60 → begin compressions','Epinephrine 0.01 mg/kg (0.12 mg) IV/IO every 3-5 min if still bradycardic','Atropine 0.02 mg/kg only for vagal tone/AV block','TCP at 100/min only if no response to epi/atropine'],
+pit:['Atropine first','Pacing a hypoxic child'],db:['Why is epi before atropine in pediatric bradycardia?'],ref:[52,31,44],dest:'Pediatric facility.'},
+
+{id:'RH17',t:'Hyperkalemic wide bradycardia with a pulse',cat:'rhythm',age:'adult',lvl:3,pt:'58 M',
+disp:'Medic 1, residence, dialysis patient feeling very weak.',scene:'In bed, can barely lift arms.',hx:'Missed dialysis twice. Ate a lot of potatoes and oranges.',exam:'Weak, slow pulse. Fistula left arm.',
+st:[['Initial','hyk',38,95,18,34,'84/50','Wide, peaked T',{pat:'hyperk',capTh:90}],['After calcium/bicarb/albuterol','junc',58,96,18,35,'100/60','Narrowing',{pat:'hyperk'}]],
+tx:['12-lead and continuous monitoring','Calcium gluconate 1 g IV/IO','Sodium bicarbonate 1 mEq/kg IV/IO, may repeat every 5 min','Albuterol 2.5-3 mg + ipratropium 0.5 mg nebulized, repeat every 5 min','TCP if therapies fail; no BP or IV on the fistula arm'],
+pit:['Atropine as first-line','Missing the dialysis history'],db:['Why does calcium go first?'],ref:[68,154,178],dest:'Closest ED with dialysis capability.'},
+
+{id:'RH18',t:'Beta-blocker toxicity bradycardia',cat:'rhythm',age:'adult',lvl:3,pt:'48 F',
+disp:'Medic 1, residence, female took "a lot of pills".',scene:'Husband found empty metoprolol bottle.',hx:'Took about 30 tablets of metoprolol 50 mg 1 hour ago.',exam:'Drowsy, cool, BGL 58.',
+st:[['Initial','sb',38,95,14,36,'70/40','',{g:58,capTh:90,pc:2}],['After fluids, atropine, calcium','sb',42,95,14,36,'78/44','Still hypotensive',{capTh:90,pc:2}],['Paced','paced',80,96,14,36,'96/56','']],
+tx:['Glucagon 1 mg IV/IO if carried (optional medication)','Atropine 0.5 mg IV/IO; if no response prepare TCP at 80/min','NS 500 mL, repeat once; if hypotensive after 1 L → calcium gluconate 1 g slow IV/IO, repeat once in 5 min','Treat hypoglycemia per Diabetic protocol','Refractory → OLMCP; consider ECMO-capable facility'],
+pit:['Stopping after one atropine dose','Forgetting the glucose'],db:['Why can beta-blocker OD cause hypoglycemia?'],ref:[80,81,52,46],dest:'Closest appropriate ED; ECMO-capable if deteriorating.'},
+
+{id:'RH19',t:'Sinus tachycardia from dehydration',cat:'rhythm',age:'adult',lvl:1,pt:'22 M',
+disp:'Medic 1, music festival first aid, male feeling faint.',scene:'Hot afternoon, 98°F.',hx:'Drank only beer all day. Vomited twice.',exam:'Dry mucosa, tachycardic, orthostatic.',
+st:[['Initial','st',134,98,20,32,'102/64','Narrow regular, visible P waves'],['After 500 mL ×2','st',104,99,18,35,'118/72','']],
+tx:['Identify sinus tachycardia (P waves, gradual onset) — treat the cause','NS 500 mL boluses per Non-Traumatic Shock/heat protocols','Ondansetron 4 mg for vomiting','No adenosine or cardioversion'],
+pit:['Treating a sinus tach as SVT'],db:['How do you tell sinus tach from SVT?'],ref:[54,70,72,67],dest:'Closest appropriate ED or event medical refusal per criteria.'},
+
+{id:'RH20',t:'Junctional bradycardia – digoxin',cat:'rhythm',age:'adult',lvl:2,pt:'85 F',
+disp:'Medic 1, residence, elderly female with nausea and seeing yellow halos.',scene:'In her chair.',hx:'Digoxin and furosemide; recent diarrhea.',exam:'Weak, nauseated.',
+st:[['Initial','junc',44,95,16,34,'98/60','No P waves'],['Worsens','junc',36,94,16,33,'78/46','Confused',{capTh:70,pc:2}],['Paced','paced',80,96,16,36,'104/62','']],
+tx:['12-lead; suspect digoxin toxicity','Stable: monitor and transport','Unstable: atropine 1 mg while preparing TCP; TCP 80/min','Use calcium cautiously in patients taking digitalis (drug reference)','Ondansetron for nausea'],
+pit:['Calcium without considering digoxin'],db:['What precaution does the KFD calcium sheet give for digitalis?'],ref:[52,53,154,70],dest:'Closest appropriate ED.'}
+);

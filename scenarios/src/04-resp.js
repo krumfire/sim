@@ -1,0 +1,111 @@
+// Respiratory — KFD 2026 p30-43
+window.SC.push(
+{id:'RS01',t:'Mild asthma – refusal criteria met',cat:'resp',age:'adult',lvl:1,pt:'26 F',
+disp:'Medic 1, residence, female with an asthma attack.',scene:'Sitting up, speaking in full sentences.',hx:'Asthma since childhood, ran out of her inhaler. Pollen today.',exam:'Expiratory wheezes, SpO2 93% on room air.',
+st:[['Initial','st',104,93,24,36,'128/82','Mild wheeze',{cap:'shark'}],['After one DuoNeb','nsr',92,97,16,37,'124/78','Wheezes resolved']],
+tx:['Albuterol 2.5-3 mg + ipratropium 0.5 mg nebulized at 6-8 L/min','Reassess: speaking full sentences, no wheeze','Refusal allowed offline only if: asthma/COPD history, SpO2 >90% RA pre/post, relief with ONE neb, AOx4, full sentences, no other complaints','Second neb, epi, or CPAP → transport required'],
+pit:['Giving a second neb and then accepting a refusal'],db:['List KFD\'s offline refusal criteria after a neb.'],ref:[34,35,19],dest:'Refusal per criteria, or closest ED.'},
+
+{id:'RS02',t:'Severe asthma – epi, magnesium, CPAP',cat:'resp',age:'adult',lvl:3,pt:'19 M, ~70 kg',
+disp:'Medic 1, residence, young male can\'t breathe.',scene:'Tripod position, one-word answers.',hx:'Asthma, ICU admission last year. Inhaler not helping.',exam:'Quiet chest, accessory muscles, SpO2 86%.',
+st:[['Initial','st',138,86,34,48,'142/90','Shark-fin capnography',{cap:'shark'}],['After neb + epi IM','st',142,89,30,46,'138/86','Slight air movement',{cap:'shark'}],['After Mg + CPAP','st',124,93,24,42,'132/80','Improving',{cap:'shark'}],['If tiring out','st',148,82,10,68,'150/94','Drowsy, CO2 climbing',{cap:'shark'}]],
+flow:'State 4 if treatment is slow or incomplete. Rising CO2 with a falling rate means impending respiratory arrest.',
+tx:['Albuterol 2.5-3 mg + ipratropium 0.5 mg continuous nebs','Methylprednisolone 125 mg IV/IO/IM','Severe: epinephrine 1 mg/mL 0.5 mg IM, repeat every 15 min','Magnesium sulfate 2 g in 100 mL NS over 20 min','CPAP with in-line neb; midazolam up to 2.5 mg for compliance if needed','Failing → BVM, prepare RSI per protocol (ketamine + midazolam or etomidate)'],
+pit:['Calling a quiet chest "improved"','Ignoring the rising EtCO2'],db:['What does a rising EtCO2 mean in an asthmatic?'],ref:[34,35,33,167],dest:'Closest appropriate ED.'},
+
+{id:'RS03',t:'COPD exacerbation – CPAP',cat:'resp',age:'adult',lvl:2,pt:'71 M',
+disp:'Medic 1, residence, male with COPD short of breath.',scene:'Home O2 at 2 L, pursed-lip breathing.',hx:'Productive cough 3 days, worse today.',exam:'Diffuse wheezes, diminished bases, SpO2 84% on 2 L.',
+st:[['Initial','st',112,84,30,58,'156/92','Shark fin',{cap:'shark'}],['After neb/steroid + CPAP','st',100,91,22,52,'146/88','Speaking more',{cap:'shark'}]],
+tx:['Titrate O2 to SpO2 >90% while relieving dyspnea — never withhold O2','Albuterol 2.5-3 mg + ipratropium 0.5 mg neb, repeat','Methylprednisolone 125 mg IV/IO/IM','CPAP if not improving (check contraindications)','Magnesium 2 g over 20 min if severe'],
+pit:['Withholding O2 for fear of CO2 retention'],db:['How does CPAP help COPD per KFD?'],ref:[34,33,10],dest:'Closest appropriate ED.'},
+
+{id:'RS04',t:'Acute pulmonary edema – SCAPE',cat:'resp',age:'adult',lvl:2,pt:'68 F',
+disp:'Medic 1, residence, female can\'t catch her breath, woke up gasping.',scene:'Sitting bolt upright, pink frothy sputum.',hx:'CHF, HTN, ran out of furosemide.',exam:'Crackles to apices, JVD, diaphoretic.',
+st:[['Initial','st',122,82,34,30,'214/118','',{}],['CPAP + NTG','st',108,90,26,33,'176/96','Talking in phrases'],['Improved','st',96,95,20,36,'150/86','']],
+tx:['CPAP is the primary treatment for CHF','12-lead','Hypertensive crisis criteria met (SBP >190 with pulmonary edema): NTG 0.4 mg SL every 5 min to reduce BP ~25%','Midazolam up to 2.5 mg for CPAP compliance if needed','If hypotensive → Non-Traumatic Shock protocol instead'],
+pit:['Albuterol as the main treatment','NTG with no SBP check'],db:['Which KFD protocol authorizes NTG here?'],ref:[34,33,69],dest:'Closest appropriate ED.'},
+
+{id:'RS05',t:'Spontaneous tension pneumothorax',cat:'resp',age:'adult',lvl:3,pt:'23 M, tall and thin',
+disp:'Medic 1, apartment, male with sudden chest pain and shortness of breath.',scene:'Sitting forward.',hx:'Smoker, prior "collapsed lung".',exam:'Absent breath sounds on the left, hyperresonant, JVD, worsening.',
+st:[['Initial','st',124,90,30,32,'118/72',''],['Tension develops','st',146,80,36,24,'76/40','Tracheal shift late'],['After decompression','st',112,92,24,34,'110/68','Rush of air']],
+tx:['Oxygen; recognize tension physiology (absent breath sounds, hypotension, tachycardia)','Needle decompression: 4th/5th ICS mid-axillary, 14 g ≥3.25 in angiocath','Reassess frequently; repeat adjacent if it recurs','CPAP contraindicated with known pneumothorax'],
+pit:['Waiting for tracheal deviation','CPAP on a pneumothorax'],db:['Where is KFD\'s decompression site?'],ref:[34,110,33],dest:'Closest appropriate ED.'},
+
+{id:'RS06',t:'Pulmonary embolism',cat:'resp',age:'adult',lvl:2,pt:'34 F',
+disp:'Medic 1, residence, female with sudden shortness of breath.',scene:'Anxious, breathing fast.',hx:'On oral contraceptives, smoker, flew from Europe 3 days ago. Right calf swollen.',exam:'Clear lungs, SpO2 88%.',
+st:[['Initial','st',128,88,30,26,'108/70','Low EtCO2 despite fast breathing']],
+tx:['Oxygen titrated to ≥94%','12-lead (sinus tach, look for right heart strain)','IV access; fluids for hypotension per Non-Traumatic Shock','Rapid transport; anticipate deterioration'],
+pit:['Calling it anxiety/hyperventilation'],db:['Why is EtCO2 low with a PE?'],ref:[10,34,72],dest:'Closest appropriate ED.'},
+
+{id:'RS07',t:'Croup – nebulized epinephrine',cat:'resp',age:'peds',lvl:2,pt:'2 F, ~12 kg',
+disp:'Medic 1, residence, toddler with a barking cough and noisy breathing.',scene:'3 a.m., child on mom\'s lap.',hx:'Cold for 2 days, now stridor at rest.',exam:'Barky cough, inspiratory stridor at rest, retractions, SpO2 93%.',
+st:[['Initial','st',150,93,40,36,'98/60','Stridor at rest'],['After neb epi','st',136,97,30,36,'100/62','Stridor softer']],
+tx:['Keep the child calm on the parent\'s lap; no agitating procedures','Consider epinephrine 1 mg/mL 3 mg (3 mL) nebulized for suspected croup','Nebulized saline/humidity rather than blow-by','Methylprednisolone by age (p.168) per Respiratory protocol if indicated','IV only if it will not aggravate the child'],
+pit:['Forcing a mask or IV and worsening stridor'],db:['How do croup and epiglottitis differ?'],ref:[34,35,168],dest:'Pediatric facility.'},
+
+{id:'RS08',t:'Epiglottitis – don\'t agitate',cat:'resp',age:'peds',lvl:3,pt:'6 M, ~20 kg',
+disp:'Medic 1, residence, child with high fever and trouble swallowing.',scene:'Sitting forward, drooling, very quiet.',hx:'Unvaccinated. Fever 104°F.',exam:'Muffled voice, drooling, soft stridor, tripod.',
+st:[['Initial','st',150,92,30,38,'100/64','Toxic appearing',{tF:104}]],
+tx:['Position of comfort, upright; parent holds child','Oxygen as tolerated (blow-by/humidified if mask agitates)','IV only if it will not aggravate the condition','Laryngoscopy and advanced airways only if positive-pressure ventilation fails; needle cric if total failure (<12 yo)','Rapid transport, early notification'],
+pit:['Looking in the mouth with a tongue blade','Laying the child flat'],db:['When would you attempt an advanced airway?'],ref:[34,35,109],dest:'Pediatric facility with airway capability.'},
+
+{id:'RS09',t:'Pediatric asthma – IM epinephrine',cat:'resp',age:'peds',lvl:2,pt:'8 M, ~26 kg',
+disp:'Medic 1, elementary school nurse office, child with an asthma attack.',scene:'Nurse gave two puffs of albuterol.',hx:'Asthma, prednisone last month.',exam:'Retractions, diffuse wheeze, speaking 3-word phrases, SpO2 89%.',
+st:[['Initial','st',142,89,36,44,'108/68','',{cap:'shark'}],['After nebs + epi','st',148,95,26,38,'110/70','Moving air']],
+tx:['Albuterol 2.5-3 mg + ipratropium 0.5 mg nebulized, repeat','Methylprednisolone by age: 5-9 years = 50 mg (4 mL of 12.5 mg/mL) IV/IO, or 2 mg/kg IM','Severe: epinephrine 1 mg/mL 0.01 mg/kg = 0.26 mg IM, repeat every 15 min','Transport upright'],
+pit:['Adult methylprednisolone dose','Adult epi dose'],db:['Find the methylprednisolone age table — what is the dose for 8 years old?'],ref:[34,168,158],dest:'Pediatric facility.'},
+
+{id:'RS10',t:'Infant bronchiolitis – suction first',cat:'resp',age:'peds',lvl:2,pt:'5-month-old M, ~7 kg',
+disp:'Medic 1, residence, infant breathing hard.',scene:'Mother says he won\'t feed.',hx:'RSV going around daycare. Congested 3 days.',exam:'Thick nasal secretions, retractions, SpO2 90%, fine crackles and wheeze.',
+st:[['Initial','st',168,90,60,38,'86/50','Head bobbing'],['After suctioning + humidified O2','st',156,95,48,36,'88/52','']],
+tx:['Suction nose/oropharynx to clear visible secretions','Nebulized saline/humidified O2 rather than blow-by','Treat hypoxia from suctioning with PPV','Transport, watch for apnea'],
+pit:['Routine albuterol without assessing response'],db:['What does KFD say about humidifying the nasal mucosa?'],ref:[35,34],dest:'Pediatric facility.'},
+
+{id:'RS11',t:'Adult choking – Magill forceps',cat:'resp',age:'adult',lvl:2,pt:'70 M',
+disp:'Medic 1, restaurant, choking, now unconscious.',scene:'Staff did abdominal thrusts; patient went limp.',hx:'Steak dinner.',exam:'Unresponsive, cyanotic, unable to ventilate.',
+st:[['Initial – hypoxic','sb',48,62,0,0,'90/50','No chest rise'],['After Magill removal','st',118,90,12,40,'130/80','Chest rises']],
+tx:['Unconscious + can\'t ventilate → chest compressions to expel the object','Laryngoscopy and Magill forceps to remove visible obstruction','If cords seen but object not removable → intubate and ventilate','After 2 failed attempts at all techniques → surgical cric'],
+pit:['Blind finger sweeps','Skipping laryngoscopy'],db:['Walk through KFD\'s FBAO sequence.'],ref:[31,113],dest:'Closest appropriate ED.'},
+
+{id:'RS12',t:'Infant foreign body – back blows',cat:'resp',age:'peds',lvl:2,pt:'9-month-old F',
+disp:'Medic 1, residence, baby choking.',scene:'Older sibling gave her a peanut.',hx:'Healthy.',exam:'Weak cry, poor air movement, cyanotic lips.',
+st:[['Initial','st',170,82,40,0,'80/50','Weak cry'],['After back blows/chest thrusts','st',160,96,36,36,'84/52','Crying loudly']],
+tx:['Conscious infant: back blows and chest thrusts','If unconscious: CPR, look in the mouth before ventilations','Laryngoscopy + Magill if visible','Transport for evaluation'],
+pit:['Abdominal thrusts on an infant'],db:['Why no abdominal thrusts in infants?'],ref:[31],dest:'Pediatric facility.'},
+
+{id:'RS13',t:'Trach patient with a mucus plug',cat:'resp',age:'adult',lvl:2,pt:'62 M',
+disp:'Medic 1, residence, man with a trach having trouble breathing.',scene:'Wife has spare trach and suction supplies.',hx:'Laryngeal cancer, permanent trach.',exam:'Gurgling, poor chest rise, SpO2 80%.',
+st:[['Initial','st',130,80,30,0,'150/90','No CO2 through trach'],['After suctioning','st',104,95,18,38,'136/84','']],
+tx:['Oxygen to the stoma','Suction: catheter to the length of the trach + 1/4 inch, suction on withdrawal','If suctioning fails: remove the inner cannula or change the trach (general practice — not on the KFD trach page)','BVM to the stoma if needed; EtCO2 on the trach'],
+pit:['Bagging the mouth of a laryngectomy patient'],db:['How far do you insert the suction catheter?'],ref:[42,35],dest:'Closest appropriate ED.'},
+
+{id:'RS14',t:'Hyperventilation that isn\'t anxiety – DKA',cat:'resp',age:'adult',lvl:2,pt:'20 F',
+disp:'Medic 1, dorm, female breathing fast with tingling hands.',scene:'Roommate thinks it\'s a panic attack.',hx:'Type 1 diabetic, vomiting 2 days, stopped insulin.',exam:'Deep rapid breathing, fruity breath, dry.',
+st:[['Initial','st',124,99,32,18,'102/62','Kussmaul',{g:520}]],
+tx:['Check BGL — confirm hyperventilation is not a symptom of a medical cause','BGL >400 → NS 500 mL','Ondansetron 4 mg for vomiting','No midazolam/rebreathing for compensatory breathing'],
+pit:['Paper bag rebreathing or sedation'],db:['Why is EtCO2 low here?'],ref:[61,65,70],dest:'Closest appropriate ED.'},
+
+{id:'RS15',t:'Smoke inhalation with soot – cyanide',cat:'resp',age:'adult',lvl:3,pt:'45 M',
+disp:'Engine 1 and Medic 1, structure fire, victim pulled from the house.',scene:'Firefighters removed him from a back bedroom.',hx:'Unknown time in smoke.',exam:'Soot in nares and mouth, confused, hoarse voice.',
+st:[['Initial','st',128,98,28,30,'96/60','SpO2 falsely normal',{co:24}],['After Cyanokit','st',112,98,22,34,'118/72','More alert',{co:20}]],
+tx:['High-flow O2; obtain SpCO','12-lead and monitor','Soot + altered mental status → hydroxocobalamin 5 g in 200 mL over 15 min (separate IV)','Watch for airway burns — consider early RSI','CO >20 + symptoms → hyperbaric-capable facility'],
+pit:['Trusting the SpO2','Missing the airway risk'],db:['Which KFD criteria trigger the Cyanokit?'],ref:[94,161,80,34],dest:'Hyperbaric-capable facility (Medical City Plano, Texas Health Dallas, BUMC) or burn center per injuries.'},
+
+{id:'RS16',t:'Pneumonia with sepsis',cat:'resp',age:'adult',lvl:2,pt:'77 F',
+disp:'Medic 1, residence, elderly female with cough and confusion.',scene:'Daughter says she is not making sense.',hx:'Productive cough 4 days, fever.',exam:'Crackles right base, temp 101.8°F.',
+st:[['Initial','st',116,88,28,22,'92/54','',{tF:101.8}],['After 1 L','st',104,93,24,26,'104/60','']],
+tx:['O2 to ≥94%','Sepsis screen: source + ETCO2 <25 / SBP <100 / ≥2 SIRS-type criteria','NS 1 L regardless of BP; Sepsis Alert','Cefepime 2 g if ≥2 CATH criteria and no cephalosporin or severe PCN allergy','Push-dose epi if hypotension persists after fluids'],
+pit:['Holding fluids because "she has crackles"'],db:['Which CATH criteria did she meet?'],ref:[76,77,34],dest:'Closest appropriate ED (Sepsis Alert).'},
+
+{id:'RS17',t:'Anaphylaxis with bronchospasm',cat:'resp',age:'adult',lvl:2,pt:'40 M',
+disp:'Medic 1, ranch, male stung by wasps, can\'t breathe.',scene:'Hives visible, wheezing.',hx:'Multiple stings 10 minutes ago.',exam:'Diffuse hives, wheeze, lip swelling.',
+st:[['Initial','st',124,90,28,32,'98/60','',{cap:'shark'}],['After epi IM','st',112,95,20,36,'118/72','']],
+tx:['Epinephrine 1 mg/mL 0.5 mg IM first (respiratory distress)','Diphenhydramine 50 mg, methylprednisolone 125 mg','Albuterol 3-5 mg + ipratropium 0.5 mg for wheeze','Fluids and push-dose epi if hypotensive'],
+pit:['Diphenhydramine before epinephrine'],db:['Why does epi go first?'],ref:[59,60,34],dest:'Closest appropriate ED.'},
+
+{id:'RS18',t:'Inhalation injury – early airway',cat:'resp',age:'adult',lvl:3,pt:'38 F',
+disp:'Medic 1, kitchen fire, female with facial burns.',scene:'Grease fire, she breathed in smoke.',hx:'Hoarse, voice changing.',exam:'Singed eyebrows, carbonaceous sputum, stridor beginning.',
+st:[['Initial','st',122,95,24,34,'134/86','Hoarse'],['Worsening','st',134,90,28,38,'140/90','Stridor louder']],
+tx:['High-flow O2; monitor airway closely','Pre-emptive intubation may be needed (RSI) before edema worsens','Prepare surgical cric as backup','Burn care; transport to burn center'],
+pit:['Waiting until complete obstruction'],db:['Which signs predict airway swelling?'],ref:[34,35,40,94],dest:'Burn center.'}
+);

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>KFD Sim Monitor</title>
+<meta name="claude:search" content="A cardiac monitor simulator for paramedic training. One screen shows a live ECG, SpO2 pleth, waveform capnography, NIBP, defibrillation, pacing and 12-lead views while an instructor drives the vitals from a phone and works through a built-in bank of 200 EMS scenarios. Similar to a LIFEPAK-style training monitor or rhythm generator app.">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{--bg:#000;--ink:#e8eef2;--mut:#7f8b94;--line:#1f272d;--ecg:#3dff6e;--spo2:#38d6ff;--co2:#ffd23d;--bp:#f2f2f2;--red:#ff3b3b;--pan:#0c1114;--pan2:#141b20;--acc:#ff4f00;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:var(--pan2);border:1px solid #2a343b;border-radius:8px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
+button:active{filter:brightness(1.4)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0b1013;border:1px solid #2a343b;border-radius:8px;min-height:44px;padding:0 10px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<style>
+#home{position:fixed;inset:0;overflow:auto;background:#05080a;padding:max(18px,env(safe-area-inset-top)) 18px 24px}
+#home .wrap{max-width:980px;margin:0 auto}
+#home header{display:flex;gap:14px;align-items:center;margin:4px 0 18px}
+#home header img{width:56px;height:56px}
+#home h1{font-size:30px;line-height:1.05;margin:0}
+#home h1 small{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:4px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.role{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.role h2{margin:0;font-size:20px}.role p{margin:0;color:var(--mut);font-size:14px}
+.role .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.role button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;flex:1}
+.role input{flex:1;text-transform:uppercase;letter-spacing:.2em;font-weight:700;text-align:center;max-width:150px}
+.preview{margin:18px 0 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+.preview canvas{display:block;width:100%;height:150px}
+.how{color:var(--mut);font-size:14px;margin-top:16px}
+.how b{color:var(--ink)}
+</style>
+<section id="home">
+ <div class="wrap">
+  <header><img src="icons/kfd-logo.png" alt="KFD patch"><h1>KFD Sim Monitor<small>Paramedic scenario trainer · 2026 Krum EMS Protocols</small></h1></header>
+  <div class="roles">
+   <div class="role"><h2>Monitor</h2><p>Run this on the tablet, laptop or TV the crew is looking at. It shows a room code for your phone.</p><div class="row"><button class="go" id="goMon">Start monitor</button></div></div>
+   <div class="role"><h2>Instructor remote</h2><p>Run this on your phone. Enter the code on the monitor, then pick a scenario and drive the vitals.</p><div class="row"><input id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" inputmode="text"><button class="go" id="goIns">Connect</button></div></div>
+   <div class="role"><h2>Solo screen</h2><p>Monitor and instructor controls on one device. The controls hide in a drawer — good for one laptop or for a quick look.</p><div class="row"><button class="go" id="goSolo">Open solo</button></div></div>
+   <div class="role"><h2>Scenario bank</h2><p>Browse, search and print all 200 scenarios. Each one lists the KFD treatment and protocol page numbers.</p><div class="row"><button class="go" id="goBank">Open bank</button></div></div>
+  </div>
+  <div class="preview"><canvas id="homeEcg"></canvas></div>
+  <p class="how"><b>Linking:</b> the phone and the monitor connect peer-to-peer using the room code. Both devices need internet to connect; once the app is installed it opens with no signal, and solo mode works fully offline. If they can't connect, use solo mode.</p>
+ </div>
+</section>
+
+<!-- ============ MONITOR ============ -->
+<style>
+#mon{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:#000;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#mon .top{display:flex;align-items:center;gap:12px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden}
+#mon .top b{color:var(--ink)}#mon .top .sp{flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:#555;display:inline-block;margin-right:6px}.dot.on{background:#3dff6e}.dot.wait{background:#ffb300}
+#roomBig{font-size:15px;color:#fff;letter-spacing:.18em;font-weight:800;background:#1b2328;padding:3px 10px;border-radius:6px}
+.mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,24%);min-height:0}
+.waves{display:grid;grid-template-rows:2.1fr 1fr 1fr;min-height:0;border-right:1px solid var(--line)}
+.wv{position:relative;min-height:0;border-bottom:1px solid var(--line)}
+.wv canvas{position:absolute;inset:0;width:100%;height:100%}
+.wv .lab{position:absolute;left:8px;top:4px;font-size:13px;font-weight:700;z-index:2;pointer-events:none}
+.wv .lab2{position:absolute;right:8px;top:4px;font-size:12px;color:var(--mut);z-index:2}
+.tiles{display:grid;grid-template-rows:1.3fr 1fr 1fr 1fr;min-height:0}
+.tile{border-bottom:1px solid var(--line);padding:6px 10px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.tile .k{font-size:13px;font-weight:700;position:absolute;top:5px;left:10px}
+.tile .u{font-size:12px;color:var(--mut);position:absolute;top:6px;right:10px}
+.tile .v{font-size:clamp(34px,7.4vh,92px);font-weight:700;line-height:1;text-align:right;font-variant-numeric:tabular-nums;margin-top:10px}
+.tile .s{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
+#tHR{color:var(--ecg)}#tSp{color:var(--spo2)}#tCo{color:var(--co2)}#tBp{color:var(--bp)}
+#tBp .v{font-size:clamp(26px,5.4vh,64px)}
+.bar{display:flex;gap:6px;padding:6px;border-top:1px solid var(--line);overflow-x:auto;background:#05080a}
+.bar button{flex:none;min-width:64px;font-weight:700;font-size:14px;padding:0 10px;background:#11181c}
+.bar .grp{display:flex;flex:none;gap:4px;align-items:center;padding:0 6px;border-right:1px solid var(--line)}
+.bar .grp:last-child{border:0}
+.bar .val{min-width:60px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+#bCharge{background:#5a3b00;border-color:#a06b00}#bShock{background:#5a0f0f;border-color:#b52020}
+#bShock.ready{background:var(--red);color:#fff;animation:fl 0.6s infinite alternate}
+@keyframes fl{to{filter:brightness(1.6)}}
+#bSync.on,#bPace.on,#bAuto.on,#bSnd.on{background:#0f3b4a;border-color:#38d6ff}
+.banner{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#1b2328;border:1px solid #38d6ff;color:#fff;padding:6px 14px;border-radius:8px;font-weight:800;z-index:5;font-size:16px;white-space:nowrap}
+#ovl{position:absolute;right:12px;top:42px;z-index:6;background:#fff;color:#000;font-weight:800;font-size:clamp(18px,3vh,30px);padding:10px 16px;border-radius:10px;box-shadow:0 4px 30px rgba(0,0,0,.6);max-width:46vw}
+#codeCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.82);z-index:20;text-align:center}
+#codeCard .c{font-size:clamp(60px,16vw,150px);font-weight:900;letter-spacing:.2em;color:#fff}
+#codeCard p{color:var(--mut);margin:6px 0}
+#codeCard button{margin:14px 6px 0;min-width:160px}
+@media (max-width:700px) and (orientation:portrait){
+ .mid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .waves{border-right:0}
+ .tiles{grid-template-rows:none;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .tile .v{font-size:30px}#tBp .v{font-size:20px}.tile{padding:4px 6px;min-height:78px}.tile .k{left:6px}.tile .u{display:none}
+}
+</style>
+<section id="mon" class="hide">
+ <div class="top"><span class="dot" id="mDot"></span><b>KFD SIM</b><span id="mScen"></span><span class="sp"></span><span id="mPace"></span><span id="mClock"></span><span id="roomBig"></span><button id="mMenu" style="min-height:34px">Menu</button></div>
+ <div class="mid">
+  <div class="waves" id="waves">
+   <div class="wv"><span class="lab" style="color:var(--ecg)" id="leadLab">II</span><span class="lab2" id="ecgInfo">x1.0  25 mm/s</span><canvas id="cEcg"></canvas></div>
+   <div class="wv"><span class="lab" style="color:var(--spo2)">SpO2 Pleth</span><canvas id="cSp"></canvas></div>
+   <div class="wv"><span class="lab" style="color:var(--co2)">CO2 mmHg</span><span class="lab2">12.5 mm/s</span><canvas id="cCo"></canvas></div>
+  </div>
+  <div class="tiles">
+   <div class="tile" id="tHR"><span class="k">HR</span><span class="u">bpm</span><div class="v" id="vHR">---</div><div class="s" id="sHR"></div></div>
+   <div class="tile" id="tSp"><span class="k">SpO2</span><span class="u">%</span><div class="v" id="vSp">---</div><div class="s" id="sSp"></div></div>
+   <div class="tile" id="tCo"><span class="k">CO2</span><span class="u">mmHg</span><div class="v" id="vCo">---</div><div class="s" id="sCo">RR ---</div></div>
+   <div class="tile" id="tBp"><span class="k">NIBP</span><span class="u">mmHg</span><div class="v" id="vBp">---/---</div><div class="s" id="sBp">press NIBP</div></div>
+  </div>
+ </div>
+ <div class="bar" id="mBar">
+  <div class="grp"><button id="bEm">−</button><span class="val" id="vJ">360 J</span><button id="bEp">+</button><button id="bCharge">Charge</button><button id="bShock">Shock</button><button id="bSync">Sync</button><button id="bDis">Disarm</button></div>
+  <div class="grp"><button id="bPace">Pacer</button><button id="bRm">Rate−</button><span class="val" id="vRate">80 ppm</span><button id="bRp">Rate+</button><button id="bMm">mA−</button><span class="val" id="vMa">0 mA</span><button id="bMp">mA+</button></div>
+  <div class="grp"><button id="b12">12-Lead</button><button id="bNibp">NIBP</button><button id="bAuto">Auto 5m</button><button id="bLead">Lead</button><button id="bSnd" class="on">Sound</button></div>
+ </div>
+ <div id="ovl" class="hide"></div>
+ <div id="codeCard" class="hide"><div><p>Room code — enter on the instructor phone</p><div class="c" id="codeBig">----</div><p id="codeStat">Waiting for instructor…</p><button id="ccClose">Show monitor</button><button id="ccSolo">Use solo controls</button></div></div>
+</section>
+
+<!-- ============ 12-LEAD ============ -->
+<style>
+#tl{position:fixed;inset:0;z-index:40;background:#fff;color:#111;display:flex;flex-direction:column}
+#tl .h{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #ddd;flex-wrap:wrap;color:#111}
+#tl .h b{font-size:16px}#tl .h .sp{flex:1}
+#tl .h button{background:#f2f2f2;color:#111;border-color:#ccc}
+#tl .rd{font-weight:800;font-size:15px;padding:0 10px 6px;color:#111}
+#tl .pv{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+#tl canvas{display:block;width:100%;min-width:900px}
+#acq{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#1b2328;border:1px solid #38d6ff;padding:18px 26px;border-radius:12px;font-weight:800;font-size:20px;z-index:30;text-align:center}
+</style>
+<section id="tl" class="hide"><div class="h"><b id="tlT">12-Lead ECG</b><span id="tlInfo"></span><span class="sp"></span><button id="tl15">Show 15-lead</button><button id="tlTx">Transmit</button><button id="tlClose">Close</button></div><div class="rd" id="tlRead"></div><div class="pv"><canvas id="c12"></canvas></div></section>
+<div id="acq" class="hide">Acquiring 12-lead…<div id="acqT" style="font-size:14px;color:#9fb;margin-top:6px"></div></div>
+
+<!-- ============ INSTRUCTOR ============ -->
+<style>
+#ins{position:fixed;inset:0;display:flex;flex-direction:column;background:#070b0d;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#ins.drawer{left:auto;width:min(460px,100%);z-index:30;border-left:1px solid #2a343b;box-shadow:-10px 0 40px rgba(0,0,0,.7)}
+.ih{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ih b{font-size:16px}.ih .sp{flex:1}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;border-radius:0;background:transparent;font-weight:700;color:var(--mut);border-bottom:3px solid transparent}
+.tabs button.on{color:#fff;border-bottom-color:var(--acc)}
+.pane{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 40px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chips button{flex:none;min-height:36px;border-radius:18px;font-size:14px;padding:0 12px}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.sl{list-style:none;margin:0;padding:0}
+.sl li{border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
+.sl li .t{font-weight:700}.sl li .m{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;background:#1b2328;margin-right:4px;color:#cfe}
+.det h3{margin:14px 0 4px;font-size:15px;color:#ffb27f}
+.det p{margin:4px 0}
+.det .box{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px}
+.stl button{display:flex;width:100%;text-align:left;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;padding:8px 10px;min-height:52px;flex-wrap:wrap}
+.stl button.cur{border-color:var(--acc);background:#2a1608}
+.stl .vt{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.det ol,.det ul{margin:4px 0;padding-left:20px}.det li{margin:3px 0}
+.ctl{display:grid;grid-template-columns:90px minmax(0,1fr) 56px;gap:8px;align-items:center;margin:8px 0}
+.ctl label{font-weight:700;font-size:14px}.ctl input[type=range]{width:100%;min-height:36px;accent-color:var(--acc)}
+.ctl output{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tg button{min-height:40px;font-size:14px}.tg button.on{background:#0f3b4a;border-color:#38d6ff}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row2>*{flex:1}
+.log{font-size:14px;font-variant-numeric:tabular-nums}.log div{padding:6px 0;border-bottom:1px solid var(--line)}
+.prompt{position:sticky;top:0;z-index:3;background:#2a1608;border:1px solid var(--acc);border-radius:10px;padding:10px;margin-bottom:10px}
+.prompt .row2 button{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+#fab{position:fixed;right:14px;bottom:76px;z-index:25;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800;border-radius:24px;padding:0 18px;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+.small{font-size:13px;color:var(--mut)}
+</style>
+<section id="ins" class="hide">
+ <div class="ih"><span class="dot" id="iDot"></span><b id="iTitle">Instructor</b><span class="small" id="iStat">not connected</span><span class="sp"></span><button id="iClose" class="hide">Close</button><button id="iHome">Home</button></div>
+ <div class="tabs"><button data-t="sc" class="on">Scenarios</button><button data-t="live">Live</button><button data-t="log">Log</button></div>
+ <div class="pane" id="pSc"></div>
+ <div class="pane hide" id="pLive"></div>
+ <div class="pane hide" id="pLog"><div class="log" id="logList"><div class="small">Monitor events (shocks, pacing, NIBP, 12-leads) show here.</div></div></div>
+</section>
+<button id="fab" class="hide">Instructor</button>
+
+<!-- ============ BANK ============ -->
+<style>
+#bank{position:fixed;inset:0;overflow:auto;background:#fff;color:#151515;padding:max(14px,env(safe-area-inset-top)) 16px 40px}
+#bank .bw{max-width:1000px;margin:0 auto}
+#bank .bh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:-14px;background:#fff;padding:10px 0;border-bottom:2px solid #111;z-index:2}
+#bank h1{font-size:26px;margin:0;flex:1 1 220px}
+#bank input,#bank select{background:#fff;color:#111;border-color:#bbb}
+#bank button{background:#f2f2f2;color:#111;border-color:#bbb}
+.card{border:1px solid #ccc;border-radius:10px;padding:14px 16px;margin:14px 0;break-inside:avoid;page-break-inside:avoid}
+.card h2{margin:0 0 4px;font-size:19px}
+.card .meta{font-size:13px;color:#555;margin-bottom:6px}
+.card h4{margin:10px 0 3px;font-size:14px;color:#b33a00}
+.card p{margin:3px 0}
+.card table{border-collapse:collapse;width:100%;font-size:13px;margin-top:4px}
+.card td,.card th{border:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}
+.card th{background:#f6f6f6}
+.card ol,.card ul{margin:3px 0;padding-left:20px}
+.card .refs{font-size:12px;color:#555}
+#bank .tag{background:#eee;color:#222}
+#bankCount{font-size:14px;color:#555}
+.pcover{display:none}
+@media print{#bank{position:static;overflow:visible;padding:0}#bank .bh{display:none}.card{border-color:#999}html,body{overflow:visible;height:auto}
+.pcover{display:block;break-after:page}.pcover h1{font-size:30px;margin:0 0 4px}.pcover p{margin:4px 0;font-size:13px}
+.pidx{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:10px}.pidx td,.pidx th{border-bottom:1px solid #ddd;padding:2px 4px;text-align:left}
+.pidx-wrap{columns:2;column-gap:18px}}
+</style>
+<section id="bank" class="hide"><div class="bw"><div class="bh"><h1>KFD scenario bank</h1><input id="bq" placeholder="Search scenarios" style="flex:1 1 200px"><select id="bcat"></select><select id="bage"><option value="">All ages</option><option value="adult">Adult</option><option value="peds">Pediatric</option><option value="neo">Neonate</option></select><button id="bPrint">Print</button><button id="bHome">Home</button><span id="bankCount"></span></div><div class="pcover" id="pcover"></div><div id="bankList"></div></div></section>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="js/ecg.js"></script>
+<script src="scenarios/all.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
