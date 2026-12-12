@@ -5,7 +5,8 @@ A training cardiac monitor plus a bank of 200 paramedic scenarios built on the
 
 - **Monitor** (tablet / laptop / TV): live ECG (any lead), SpO2 pleth, waveform
   capnography, NIBP on demand or auto-cycle, defib (charge/shock/sync),
-  transcutaneous pacing with capture threshold, 12-lead and 15-lead printouts,
+  transcutaneous pacing with capture threshold, 12-lead and full 15-lead printouts,
+  two screen layouts (Classic or Touchscreen, chosen from Menu),
   event clock, QRS beep.
 - **Instructor remote** (phone): browse/search scenarios, read the dispatch,
   tap patient states to send them to the monitor (vitals glide over a

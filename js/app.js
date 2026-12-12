@@ -229,18 +229,24 @@
       B('bAuto', () => { d.auto = !d.auto; this._autoN = 0; if (d.auto) this.doNibp(true); });
       B('bLead', () => { const L = ['II', 'I', 'III', 'aVF', 'aVL', 'V1', 'V5']; d.lead = L[(L.indexOf(d.lead) + 1) % L.length]; Object.values(this.ch).forEach(c => c.last = null); });
       B('bSnd', () => { Snd.on = !Snd.on; LS.set('snd', Snd.on); });
-      B('b12', () => this.acquire12());
+      B('b12', () => this.acquire12(false));
+      B('b15', () => this.acquire12(true));
       $('mMenu').addEventListener('click', () => { $('codeCard').classList.remove('hide'); });
+      const setLay = (l) => { $('mon').classList.toggle('touch', l === 'touch'); $('layClassic').classList.toggle('on', l !== 'touch'); $('layTouch').classList.toggle('on', l === 'touch'); LS.set('layout', l); requestAnimationFrame(() => this.resize()); };
+      $('layClassic').addEventListener('click', () => setLay('classic'));
+      $('layTouch').addEventListener('click', () => setLay('touch'));
+      setLay(LS.get('layout', 'classic'));
       $('ccClose').addEventListener('click', () => $('codeCard').classList.add('hide'));
       $('ccSolo').addEventListener('click', () => { $('codeCard').classList.add('hide'); Ins.openDrawer(); });
       this.updDev();
     },
     banner(txt) { let b = this._ban; if (!b) { b = this._ban = document.createElement('div'); b.className = 'banner'; $('mon').appendChild(b); } b.textContent = txt; b.style.display = ''; clearTimeout(this._bt); this._bt = setTimeout(() => b.style.display = 'none', 3500); },
-    acquire12() {
+    acquire12(f15) {
       const s = this.live();
       if (s.leadsOff) { this.banner('Attach 12-lead electrodes'); return; }
+      $('acq').firstElementChild.textContent = f15 ? 'Acquiring 15-lead…' : 'Acquiring 12-lead…';
       $('acq').classList.remove('hide'); let n = 10; $('acqT').textContent = 'Hold still · ' + n + ' s';
-      const iv = setInterval(() => { n--; $('acqT').textContent = (this.p.cpr ? 'Noisy data — stop CPR · ' : 'Hold still · ') + n + ' s'; if (n <= 0) { clearInterval(iv); $('acq').classList.add('hide'); TL.open(this.live(), false); this.event('12lead', { pattern: this.p.pattern }); } }, 1000);
+      const iv = setInterval(() => { n--; $('acqT').textContent = (this.p.cpr ? 'Noisy data — stop CPR · ' : 'Hold still · ') + n + ' s'; if (n <= 0) { clearInterval(iv); $('acq').classList.add('hide'); TL.open(this.live(), !!f15); this.event(f15 ? '15lead' : '12lead', { pattern: this.p.pattern }); } }, 1000);
     },
     overlay(text) { const o = $('ovl'); if (!text) { o.classList.add('hide'); return; } o.textContent = text; o.classList.remove('hide'); }
   };
@@ -251,32 +257,35 @@
     open(s, f15) { this.s = JSON.parse(JSON.stringify(s)); this.fifteen = !!f15; show('tl'); $('mon').classList.remove('hide'); this.render(); },
     render() {
       const s = this.s, c = $('c12'); const pat = ECG.PATTERNS[s.pattern] || ECG.PATTERNS.normal;
-      const leads = this.fifteen ? ['I', 'aVR', 'V1', 'V4R', 'II', 'aVL', 'V2', 'V8', 'III', 'aVF', 'V3', 'V9'] : ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
+      const cols = this.fifteen ? 5 : 4, seg = this.fifteen ? 2 : 2.5;
+      const leads = this.fifteen ? ['I', 'aVR', 'V1', 'V4', 'V4R', 'II', 'aVL', 'V2', 'V5', 'V8', 'III', 'aVF', 'V3', 'V6', 'V9'] : ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6'];
       const data = ECG.twelveLead(s, Array.from(new Set(leads.concat(['II']))));
       const W = 1500, mm = W / 260, H = Math.round(mm * 140); const d = 2;
       c.width = W * d; c.height = H * d; c.style.aspectRatio = W + '/' + H;
       const x = c.getContext('2d'); x.scale(d, d); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
       for (let i = 0; i * mm <= W; i++) { x.strokeStyle = i % 5 ? '#f6c9c9' : '#eb9a9a'; x.lineWidth = i % 5 ? 0.5 : 1; x.beginPath(); x.moveTo(i * mm, 0); x.lineTo(i * mm, H); x.stroke(); }
       for (let i = 0; i * mm <= H; i++) { x.strokeStyle = i % 5 ? '#f6c9c9' : '#eb9a9a'; x.lineWidth = i % 5 ? 0.5 : 1; x.beginPath(); x.moveTo(0, i * mm); x.lineTo(W, i * mm); x.stroke(); }
-      const colW = 62.5 * mm, rowH = 30 * mm, x0 = 5 * mm, mv = 10 * mm, fs = 250;
+      const colW = seg * 25 * mm, rowH = 30 * mm, x0 = 5 * mm, mv = 10 * mm, fs = 250;
       x.strokeStyle = '#111'; x.lineWidth = 1.3; x.fillStyle = '#111'; x.font = '600 15px system-ui';
       const plot = (arr, sx, sy, len, off) => { x.beginPath(); for (let i = 0; i < len; i++) { const v = arr[off + i]; const px = sx + (i / fs) * 25 * mm, py = sy - v * mv; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); };
       leads.forEach((L, i) => {
-        const col = i % 4, row = Math.floor(i / 4); const sx = x0 + col * colW, sy = 18 * mm + row * rowH;
+        const col = i % cols, row = Math.floor(i / cols); const sx = x0 + col * colW, sy = 18 * mm + row * rowH;
         if (col === 0) { x.beginPath(); x.moveTo(sx - 4 * mm, sy); x.lineTo(sx - 3 * mm, sy); x.lineTo(sx - 3 * mm, sy - mv); x.lineTo(sx - 1 * mm, sy - mv); x.lineTo(sx - 1 * mm, sy); x.lineTo(sx, sy); x.stroke(); }
-        plot(data[L], sx, sy, Math.round(2.5 * fs), col * Math.round(2.5 * fs)); x.fillText(L, sx + 2, sy - 12 * mm);
+        if (col) { x.save(); x.lineWidth = 1.6; x.beginPath(); x.moveTo(sx, sy - 4 * mm); x.lineTo(sx, sy + 4 * mm); x.stroke(); x.restore(); }
+        plot(data[L], sx, sy, Math.round(seg * fs), col * Math.round(seg * fs)); x.fillText(L, sx + 3, sy - 12 * mm);
       });
       const ry = 18 * mm + 3 * rowH; plot(data.II, x0, ry, 10 * fs, 0); x.fillText('II', x0 + 2, ry - 12 * mm);
       x.font = '12px system-ui'; x.fillText('25 mm/s   10 mm/mV   0.05–150 Hz', W - 260, H - 8);
       const hr = s.pace && s.pace.on ? s.pace.rate : s.hr;
       $('tlInfo').textContent = `Vent rate ${hr || '--'} bpm`;
       $('tlRead').textContent = s.noRead ? '' : (pat.read || (s.rhythm && s.rhythm !== 'nsr' ? ECG.RHYTHMS[s.rhythm] : 'Sinus rhythm'));
-      $('tlT').textContent = this.fifteen ? '15-Lead ECG (V4R, V8, V9)' : '12-Lead ECG';
+      $('tlT').textContent = this.fifteen ? '15-Lead ECG (adds V4R, V8, V9)' : '12-Lead ECG';
+      if (this.fifteen && !s.noRead) { const ext = { rvi: 'ST elevation V4R — right ventricular involvement', infpost: 'ST elevation V8-V9 — posterior injury', post: 'ST elevation V8-V9 — posterior injury' }[s.pattern]; if (ext) $('tlRead').textContent += ' · ' + ext; }
       $('tl15').textContent = this.fifteen ? 'Show 12-lead' : 'Show 15-lead';
     }
   };
   $('tl15').addEventListener('click', () => { TL.fifteen = !TL.fifteen; TL.render(); if (TL.fifteen) M.event('15lead', {}); });
-  $('tlTx').addEventListener('click', () => { M.event('transmit', { pattern: TL.s && TL.s.pattern }); M.banner('12-lead transmitted'); });
+  $('tlTx').addEventListener('click', () => { M.event('transmit', { pattern: TL.s && TL.s.pattern, f15: TL.fifteen }); M.banner((TL.fifteen ? '15' : '12') + '-lead transmitted'); });
   $('tlClose').addEventListener('click', () => { $('tl').classList.add('hide'); });
 
   // ================= INSTRUCTOR =================
@@ -353,7 +362,7 @@
       <h3 style="font-size:15px;color:#ffb27f;margin:14px 0 4px">Show a value on the monitor</h3>
       <div class="tg" id="revBox"><span class="small">Choose a scenario state to get its values.</span></div>
       <div class="row2"><input id="ovTxt" placeholder="e.g. BGL 38 mg/dL"><button id="ovGo">Show</button><button id="ovClr">Clear</button></div>
-      <div class="row2"><button id="push12">Push 12-lead to monitor</button></div>`;
+      <div class="row2"><button id="push12">Push 12-lead</button><button id="push15">Push 15-lead</button></div>`;
       const push = () => this.send(this.live, +this.ramp);
       P.querySelectorAll('[data-si2]').forEach(b => b.addEventListener('click', () => { this.goState(+b.dataset.si2); this.renderLive(); }));
       $('rampSel').addEventListener('change', e => { this.ramp = +e.target.value; LS.set('ramp', this.ramp); });
@@ -364,6 +373,7 @@
       $('ovGo').addEventListener('click', () => Link.send({ type: 'overlay', text: $('ovTxt').value }));
       $('ovClr').addEventListener('click', () => Link.send({ type: 'overlay', text: '' }));
       $('push12').addEventListener('click', () => Link.send({ type: 'show12' }));
+      $('push15').addEventListener('click', () => Link.send({ type: 'show12', f15: 1 }));
       if (this.cur && this.curState >= 0) { const tp = this.cur.st[this.curState]; const o = tp[8] || {}; const rev = []; if (o.g != null) rev.push('BGL ' + o.g + ' mg/dL'); if (o.tF != null) rev.push('Temp ' + o.tF + '°F'); if (o.co != null) rev.push('SpCO ' + o.co + '%'); if (rev.length) { $('revBox').innerHTML = rev.map(r => `<button class="revb">${esc(r)}</button>`).join(''); document.querySelectorAll('.revb').forEach(b => b.addEventListener('click', () => Link.send({ type: 'overlay', text: b.textContent }))); } }
     },
     log(txt) {
@@ -371,7 +381,7 @@
       $('logList').innerHTML = this.logs.slice(0, 200).map(l => `<div>${esc(l)}</div>`).join('');
     },
     onEvent(m) {
-      const L = { shock: () => `SHOCK ${m.energy} J${m.sync ? ' (sync)' : ''} — rhythm was ${ECG.RHYTHMS[m.rhythm] || m.rhythm}`, pace: () => `Pacer ${m.on ? 'ON' : 'off'} ${m.rate} ppm ${m.ma} mA`, nibp: () => 'NIBP ' + (m.auto ? 'auto cycle' : 'pressed'), '12lead': () => '12-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern) + ')', '15lead': () => '15-lead viewed', transmit: () => '12-lead transmitted', sync: () => 'Sync ' + (m.on ? 'ON' : 'off') };
+      const L = { shock: () => `SHOCK ${m.energy} J${m.sync ? ' (sync)' : ''} — rhythm was ${ECG.RHYTHMS[m.rhythm] || m.rhythm}`, pace: () => `Pacer ${m.on ? 'ON' : 'off'} ${m.rate} ppm ${m.ma} mA`, nibp: () => 'NIBP ' + (m.auto ? 'auto cycle' : 'pressed'), '12lead': () => '12-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern) + ')', '15lead': () => '15-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern || 'view') + ')', transmit: () => (m.f15 ? '15' : '12') + '-lead transmitted', sync: () => 'Sync ' + (m.on ? 'ON' : 'off') };
       this.log((L[m.ev] || (() => m.ev))());
       // shock → prompt for the scenario's after-shock state
       if (m.ev === 'shock' && this.cur && this.curState >= 0) {
@@ -441,7 +451,7 @@
   function monitorMsg(m) {
     if (m.type === 'patient') M.apply(m.p, m.ramp || 0);
     else if (m.type === 'overlay') M.overlay(m.text);
-    else if (m.type === 'show12') { TL.open(M.live(), false); M.event('12lead', { pattern: M.p.pattern, pushed: 1 }); }
+    else if (m.type === 'show12') { TL.open(M.live(), !!m.f15); M.event(m.f15 ? '15lead' : '12lead', { pattern: M.p.pattern, pushed: 1 }); }
     else if (m.type === 'hello') { M.sendDev(); $('codeCard').classList.add('hide'); }
   }
   function insMsg(m) {

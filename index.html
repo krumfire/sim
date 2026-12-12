@@ -61,7 +61,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 <style>
 #mon{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:#000;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #mon .top{display:flex;align-items:center;gap:12px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden}
-#mon .top b{color:var(--ink)}#mon .top .sp{flex:1}
+#mon .top b{color:var(--ink)}#mon .top .sp{flex:1 1 0}#mScen{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}@media(max-width:560px){#mScen,#mClock{display:none}}
 .dot{width:10px;height:10px;border-radius:50%;background:#555;display:inline-block;margin-right:6px}.dot.on{background:#3dff6e}.dot.wait{background:#ffb300}
 #roomBig{font-size:15px;color:#fff;letter-spacing:.18em;font-weight:800;background:#1b2328;padding:3px 10px;border-radius:6px}
 .mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,24%);min-height:0}
@@ -93,6 +93,33 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 #codeCard .c{font-size:clamp(60px,16vw,150px);font-weight:900;letter-spacing:.2em;color:#fff}
 #codeCard p{color:var(--mut);margin:6px 0}
 #codeCard button{margin:14px 6px 0;min-width:160px}
+/* touchscreen layout */
+#mon.touch{grid-template-columns:minmax(0,1fr) minmax(150px,17%);grid-template-rows:auto minmax(0,1fr)}
+#mon.touch .top{grid-column:1/-1}
+#mon.touch .mid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:6px;padding:6px}
+#mon.touch .tiles{order:-1;grid-template-rows:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#mon.touch .tile{border:2px solid currentColor;border-radius:12px;min-height:118px;background:#070a0c}
+#mon.touch .tile .v{font-size:clamp(38px,5.4vw,84px)}#mon.touch #tBp .v{font-size:clamp(26px,3.6vw,56px)}
+#mon.touch .waves{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#mon.touch .bar{flex-direction:column;overflow-x:hidden;overflow-y:auto;border-top:0;border-left:1px solid var(--line);padding:8px}
+#mon.touch .bar .grp{display:grid;grid-template-columns:1fr 1fr;border-right:0;border-bottom:1px solid var(--line);padding:6px 0;gap:6px}
+#mon.touch .bar .grp .val{grid-column:1/-1;order:-1;text-align:center}
+#mon.touch #bCharge,#mon.touch #bShock,#mon.touch #bPace{grid-column:1/-1}
+#mon.touch .bar .grp:last-child{border:0}
+#mon.touch .bar button{min-height:46px;border-radius:12px;width:100%;font-size:14px;padding:0 6px;min-width:0}
+#mon.touch #bShock,#mon.touch #bCharge{min-height:58px;font-size:18px}
+#mon.touch .bar .val{font-size:17px;padding:0}
+#mon.touch~#fab{right:auto;left:14px}
+@media (max-width:700px) and (orientation:portrait){
+ #mon.touch{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}
+ #mon.touch .bar{flex-direction:row;overflow-x:auto;border-left:0;border-top:1px solid var(--line)}
+ #mon.touch .bar .grp{display:flex;flex-direction:row;border-bottom:0;border-right:1px solid var(--line);padding:0 6px}
+ #mon.touch .bar .grp .val{order:0}
+ #mon.touch .bar button{width:auto;min-height:48px}
+ #mon.touch .tile{min-height:84px}#mon.touch .tile .v{font-size:30px}#mon.touch #tBp .v{font-size:20px}
+}
+.lay{display:flex;gap:8px;justify-content:center;margin-top:14px}.lay button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+
 @media (max-width:700px) and (orientation:portrait){
  .mid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
  .waves{border-right:0}
@@ -118,10 +145,10 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
  <div class="bar" id="mBar">
   <div class="grp"><button id="bEm">−</button><span class="val" id="vJ">360 J</span><button id="bEp">+</button><button id="bCharge">Charge</button><button id="bShock">Shock</button><button id="bSync">Sync</button><button id="bDis">Disarm</button></div>
   <div class="grp"><button id="bPace">Pacer</button><button id="bRm">Rate−</button><span class="val" id="vRate">80 ppm</span><button id="bRp">Rate+</button><button id="bMm">mA−</button><span class="val" id="vMa">0 mA</span><button id="bMp">mA+</button></div>
-  <div class="grp"><button id="b12">12-Lead</button><button id="bNibp">NIBP</button><button id="bAuto">Auto 5m</button><button id="bLead">Lead</button><button id="bSnd" class="on">Sound</button></div>
+  <div class="grp"><button id="b12">12-Lead</button><button id="b15">15-Lead</button><button id="bNibp">NIBP</button><button id="bAuto">Auto 5m</button><button id="bLead">Lead</button><button id="bSnd" class="on">Sound</button></div>
  </div>
  <div id="ovl" class="hide"></div>
- <div id="codeCard" class="hide"><div><p>Room code — enter on the instructor phone</p><div class="c" id="codeBig">----</div><p id="codeStat">Waiting for instructor…</p><button id="ccClose">Show monitor</button><button id="ccSolo">Use solo controls</button></div></div>
+ <div id="codeCard" class="hide"><div><p>Room code — enter on the instructor phone</p><div class="c" id="codeBig">----</div><p id="codeStat">Waiting for instructor…</p><div class="lay"><span style="align-self:center;color:var(--mut)">Layout</span><button id="layClassic">Classic</button><button id="layTouch">Touchscreen</button></div><button id="ccClose">Show monitor</button><button id="ccSolo">Use solo controls</button></div></div>
 </section>
 
 <!-- ============ 12-LEAD ============ -->
@@ -136,7 +163,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 #acq{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#1b2328;border:1px solid #38d6ff;padding:18px 26px;border-radius:12px;font-weight:800;font-size:20px;z-index:30;text-align:center}
 </style>
 <section id="tl" class="hide"><div class="h"><b id="tlT">12-Lead ECG</b><span id="tlInfo"></span><span class="sp"></span><button id="tl15">Show 15-lead</button><button id="tlTx">Transmit</button><button id="tlClose">Close</button></div><div class="rd" id="tlRead"></div><div class="pv"><canvas id="c12"></canvas></div></section>
-<div id="acq" class="hide">Acquiring 12-lead…<div id="acqT" style="font-size:14px;color:#9fb;margin-top:6px"></div></div>
+<div id="acq" class="hide"><span>Acquiring 12-lead…</span><div id="acqT" style="font-size:14px;color:#9fb;margin-top:6px"></div></div>
 
 <!-- ============ INSTRUCTOR ============ -->
 <style>
