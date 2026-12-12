@@ -359,7 +359,7 @@
       ${sl('hr', 'HR', 0, 250)}${sl('spo2', 'SpO2', 50, 100)}${sl('rr', 'Resp', 0, 60)}${sl('etco2', 'EtCO2', 0, 99)}${sl('sbp', 'Systolic', 0, 260)}${sl('dbp', 'Diastolic', 0, 160)}
       <div class="tg" id="tgl">${[['cpr', 'CPR artifact'], ['leadsOff', 'Leads off'], ['spo2Off', 'SpO2 off'], ['co2Off', 'CO2 off']].map(t => `<button data-k="${t[0]}" class="${p[t[0]] ? 'on' : ''}">${t[1]}</button>`).join('')}<button data-k="cap" class="${p.cap === 'shark' ? 'on' : ''}">Shark-fin CO2</button><button id="noPulse">Pulseless (BP 0)</button></div>
       ${sl('capTh', 'Capture mA', 0, 200, 10)}
-      <h3 style="font-size:15px;color:#ffb27f;margin:14px 0 4px">Show a value on the monitor</h3>
+      <h3 style="font-size:15px;color:#ffffff;margin:14px 0 4px">Show a value on the monitor</h3>
       <div class="tg" id="revBox"><span class="small">Choose a scenario state to get its values.</span></div>
       <div class="row2"><input id="ovTxt" placeholder="e.g. BGL 38 mg/dL"><button id="ovGo">Show</button><button id="ovClr">Clear</button></div>
       <div class="row2"><button id="push12">Push 12-lead</button><button id="push15">Push 15-lead</button></div>
@@ -515,6 +515,17 @@
   const origOpen = Ins.openDrawer.bind(Ins);
   Ins.openDrawer = function () { if (!Link.solo && Link.role === 'mon') { Link.local = (m) => { if (m.type === 'event' || m.type === 'dev') insMsg(m); else monitorMsg(m); }; const s0 = Link.send.bind(Link); Link.send = function (m) { s0(m); if (Link.local) setTimeout(() => Link.local(m), 0); }; $('fab').classList.remove('hide'); $('fab').onclick = () => origOpen(); } origOpen(); };
 
+  // version + history
+  const VER = window.KFD_VERSION || '';
+  $('homeVer').textContent = 'Version ' + VER; $('menuVer').textContent = 'v' + VER;
+  function openHist() {
+    $('histList').innerHTML = (window.KFD_HISTORY || []).map((r, i) => `<div class="rel"><h3><span>v${esc(r.v)}</span>${esc(r.t)}${i === 0 ? '<span class="cur">current</span>' : ''}</h3><div class="d">${esc(r.d)}</div><ul>${r.n.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+    $('hist').classList.remove('hide');
+  }
+  $('homeHist').addEventListener('click', openHist);
+  $('mHist').addEventListener('click', () => { $('codeCard').classList.add('hide'); openHist(); });
+  $('histClose').addEventListener('click', () => $('hist').classList.add('hide'));
+  window.KFDSIM_openHist = openHist;
   $('goMon').addEventListener('click', startMonitor);
   $('goIns').addEventListener('click', startIns);
   $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') startIns(); });

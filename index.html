@@ -12,7 +12,7 @@
 <link rel="icon" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <style>
-:root{--bg:#000;--ink:#e8eef2;--mut:#7f8b94;--line:#1f272d;--ecg:#3dff6e;--spo2:#38d6ff;--co2:#ffd23d;--bp:#f2f2f2;--red:#ff3b3b;--pan:#0c1114;--pan2:#141b20;--acc:#ff4f00;color-scheme:dark}
+:root{--bg:#000;--ink:#ffffff;--mut:#7f8b94;--line:#1f272d;--ecg:#3dff6e;--spo2:#38d6ff;--co2:#ffd23d;--bp:#f2f2f2;--red:#ff3b3b;--pan:#0c1114;--pan2:#141b20;--acc:#0a5bd3;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;background:var(--pan2);border:1px solid #2a343b;border-radius:8px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
@@ -54,6 +54,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
   </div>
   <div class="preview"><canvas id="homeEcg"></canvas></div>
   <p class="how"><b>Linking:</b> the phone and the monitor connect peer-to-peer using the room code. Both devices need internet to connect; once the app is installed it opens with no signal, and solo mode works fully offline. If they can't connect, use solo mode.</p>
+  <p class="how"><span id="homeVer"></span> · <button id="homeHist" style="min-height:36px">Version history</button></p>
  </div>
 </section>
 
@@ -86,15 +87,15 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 #bCharge{background:#5a3b00;border-color:#a06b00}#bShock{background:#5a0f0f;border-color:#b52020}
 #bShock.ready{background:var(--red);color:#fff;animation:fl 0.6s infinite alternate}
 @keyframes fl{to{filter:brightness(1.6)}}
-#bSync.on,#bPace.on,#bAuto.on,#bSnd.on{background:#0f3b4a;border-color:#38d6ff}
-.banner{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#1b2328;border:1px solid #38d6ff;color:#fff;padding:6px 14px;border-radius:8px;font-weight:800;z-index:5;font-size:16px;white-space:nowrap}
+#bSync.on,#bPace.on,#bAuto.on,#bSnd.on{background:#0a3f8f;border-color:#3d8bff}
+.banner{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#1b2328;border:1px solid #3d8bff;color:#fff;padding:6px 14px;border-radius:8px;font-weight:800;z-index:5;font-size:16px;white-space:nowrap}
 #ovl{position:absolute;right:12px;top:42px;z-index:6;background:#fff;color:#000;font-weight:800;font-size:clamp(18px,3vh,30px);padding:10px 16px;border-radius:10px;box-shadow:0 4px 30px rgba(0,0,0,.6);max-width:46vw}
 #codeCard{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.86);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #codeCard .menu{max-width:560px;margin:0 auto;background:#0c1114;border:1px solid #2a343b;border-radius:16px;padding:6px 16px 16px}
 #codeCard .mh{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);position:sticky;top:-12px;background:#0c1114;z-index:1}
 #codeCard .mh b{font-size:20px}
 #codeCard .ms{padding:12px 0;border-bottom:1px solid var(--line)}#codeCard .ms:last-child{border:0}
-#codeCard .ml{font-size:13px;font-weight:700;color:#ffb27f;margin-bottom:8px}
+#codeCard .ml{font-size:13px;font-weight:700;color:#ffffff;margin-bottom:8px}
 #codeCard .code{text-align:center}
 #codeCard .c{font-size:clamp(44px,13vw,96px);font-weight:900;letter-spacing:.18em;color:#fff;line-height:1.1}
 #codeCard p{color:var(--mut);margin:4px 0;font-size:14px}
@@ -154,16 +155,16 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
  <div class="bar" id="mBar">
   <div class="grp"><button id="bEm">−</button><span class="val" id="vJ">360 J</span><button id="bEp">+</button><button id="bCharge">Charge</button><button id="bShock">Shock</button><button id="bSync">Sync</button><button id="bDis">Disarm</button></div>
   <div class="grp"><button id="bPace">Pacer</button><button id="bRm">Rate−</button><span class="val" id="vRate">80 ppm</span><button id="bRp">Rate+</button><button id="bMm">mA−</button><span class="val" id="vMa">0 mA</span><button id="bMp">mA+</button></div>
-  <div class="grp"><button id="b12">12-Lead</button><button id="b15">15-Lead</button><button id="bNibp">NIBP</button><button id="bAuto">Auto 5m</button><button id="bLead">Lead</button><button id="bSnd" class="on">Sound</button></div>
+  <div class="grp"><button id="b12">12-Lead</button><button id="b15">15-Lead</button><button id="bLive">Live 12/15</button><button id="bNibp">NIBP</button><button id="bAuto">Auto 5m</button><button id="bLead">Lead</button><button id="bSnd" class="on">Sound</button></div>
  </div>
  <div id="ovl" class="hide"></div>
  <div id="codeCard" class="hide"><div class="menu">
-  <div class="mh"><b>Menu</b><button id="ccClose">Close</button></div>
+  <div class="mh"><b>Menu <span id="menuVer" style="font-size:13px;color:var(--mut);font-weight:600"></span></b><button id="ccClose">Close</button></div>
   <section class="ms code"><div class="ml">Room code</div><div class="c" id="codeBig">----</div><p id="codeStat">Waiting for instructor…</p><p>Enter this code on the instructor phone.</p></section>
   <section class="ms"><div class="ml">Screen layout</div><div class="seg"><button id="layClassic">Classic</button><button id="layTouch">Touchscreen</button></div></section>
   <section class="ms"><div class="ml">Defibrillator mode</div><div class="seg"><button id="modeMan">Manual</button><button id="modeAed">AED</button></div></section>
   <section class="ms"><div class="ml">Alarms</div><div class="seg"><button id="alOn">On</button><button id="alOff">Off</button></div></section>
-  <section class="ms"><div class="ml">Tools</div><div class="grid2"><button id="mTrends">Trends &amp; events</button><button id="cprReset">Reset CPR timer</button><button id="ccSolo">Instructor controls here</button><button id="mHome">Exit to home</button></div></section>
+  <section class="ms"><div class="ml">Tools</div><div class="grid2"><button id="mTrends">Trends &amp; events</button><button id="cprReset">Reset CPR timer</button><button id="ccSolo">Instructor controls here</button><button id="mHist">Version history</button><button id="mHome">Exit to home</button></div></section>
  </div></div>
 </section>
 
@@ -176,7 +177,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 #tl .rd{font-weight:800;font-size:15px;padding:0 10px 6px;color:#111}
 #tl .pv{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 #tl canvas{display:block;width:100%;min-width:900px}
-#acq{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#1b2328;border:1px solid #38d6ff;padding:18px 26px;border-radius:12px;font-weight:800;font-size:20px;z-index:30;text-align:center}
+#acq{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#1b2328;border:1px solid #3d8bff;padding:18px 26px;border-radius:12px;font-weight:800;font-size:20px;z-index:30;text-align:center}
 </style>
 <section id="tl" class="hide"><div class="h"><b id="tlT">12-Lead ECG</b><span id="tlInfo"></span><span class="sp"></span><button id="tl15">Show 15-lead</button><button id="tlTx">Transmit</button><button id="tlClose">Close</button></div><div class="rd" id="tlRead"></div><div class="pv"><canvas id="c12"></canvas></div></section>
 <div id="acq" class="hide"><span>Acquiring 12-lead…</span><div id="acqT" style="font-size:14px;color:#9fb;margin-top:6px"></div></div>
@@ -188,7 +189,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 .ih{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
 .ih b{font-size:16px}.ih .sp{flex:1}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
-.tabs button{flex:1;border:0;border-radius:0;background:transparent;font-weight:700;color:var(--mut);border-bottom:3px solid transparent}
+.tabs button{flex:1;border:0;border-radius:0;background:transparent;font-weight:700;color:#fff;border-bottom:3px solid transparent}
 .tabs button.on{color:#fff;border-bottom-color:var(--acc)}
 .pane{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 40px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
@@ -197,22 +198,22 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 .sl{list-style:none;margin:0;padding:0}
 .sl li{border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
 .sl li .t{font-weight:700}.sl li .m{font-size:13px;color:var(--mut)}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;background:#1b2328;margin-right:4px;color:#cfe}
-.det h3{margin:14px 0 4px;font-size:15px;color:#ffb27f}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;background:#1b2328;margin-right:4px;color:#fff}
+.det h3{margin:14px 0 4px;font-size:15px;color:#ffffff}
 .det p{margin:4px 0}
 .det .box{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px}
 .stl button{display:flex;width:100%;text-align:left;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;padding:8px 10px;min-height:52px;flex-wrap:wrap}
-.stl button.cur{border-color:var(--acc);background:#2a1608}
+.stl button.cur{border-color:var(--acc);background:#0b2a55}
 .stl .vt{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
 .det ol,.det ul{margin:4px 0;padding-left:20px}.det li{margin:3px 0}
 .ctl{display:grid;grid-template-columns:90px minmax(0,1fr) 56px;gap:8px;align-items:center;margin:8px 0}
 .ctl label{font-weight:700;font-size:14px}.ctl input[type=range]{width:100%;min-height:36px;accent-color:var(--acc)}
 .ctl output{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 .tg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.tg button{min-height:40px;font-size:14px}.tg button.on{background:#0f3b4a;border-color:#38d6ff}
+.tg button{min-height:40px;font-size:14px}.tg button.on{background:#0a3f8f;border-color:#3d8bff}
 .row2{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row2>*{flex:1}
 .log{font-size:14px;font-variant-numeric:tabular-nums}.log div{padding:6px 0;border-bottom:1px solid var(--line)}
-.prompt{position:sticky;top:0;z-index:3;background:#2a1608;border:1px solid var(--acc);border-radius:10px;padding:10px;margin-bottom:10px}
+.prompt{position:sticky;top:0;z-index:3;background:#0b2a55;border:1px solid var(--acc);border-radius:10px;padding:10px;margin-bottom:10px}
 .prompt .row2 button{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 #fab{position:fixed;right:14px;bottom:76px;z-index:25;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800;border-radius:24px;padding:0 18px;box-shadow:0 6px 20px rgba(0,0,0,.6)}
 .small{font-size:13px;color:var(--mut)}
@@ -237,7 +238,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 .card{border:1px solid #ccc;border-radius:10px;padding:14px 16px;margin:14px 0;break-inside:avoid;page-break-inside:avoid}
 .card h2{margin:0 0 4px;font-size:19px}
 .card .meta{font-size:13px;color:#555;margin-bottom:6px}
-.card h4{margin:10px 0 3px;font-size:14px;color:#b33a00}
+.card h4{margin:10px 0 3px;font-size:14px;color:#0a4fb5}
 .card p{margin:3px 0}
 .card table{border-collapse:collapse;width:100%;font-size:13px;margin-top:4px}
 .card td,.card th{border:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top}
@@ -254,9 +255,22 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 </style>
 <section id="bank" class="hide"><div class="bw"><div class="bh"><h1>KFD scenario bank</h1><input id="bq" placeholder="Search scenarios" style="flex:1 1 200px"><select id="bcat"></select><select id="bage"><option value="">All ages</option><option value="adult">Adult</option><option value="peds">Pediatric</option><option value="neo">Neonate</option></select><button id="bPrint">Print</button><button id="bHome">Home</button><span id="bankCount"></span></div><div class="pcover" id="pcover"></div><div id="bankList"></div></div></section>
 
+<style>
+#hist{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.86);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#hist .box{max-width:620px;margin:0 auto;background:#0c1114;border:1px solid #2a343b;border-radius:16px;padding:6px 16px 16px}
+#hist .hh{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+#hist .hh b{font-size:20px}
+#hist .rel{padding:12px 0;border-bottom:1px solid var(--line)}#hist .rel:last-child{border:0}
+#hist .rel h3{margin:0;font-size:16px}#hist .rel h3 span{color:#ffffff;margin-right:6px}
+#hist .rel .d{font-size:13px;color:var(--mut);margin:2px 0 4px}
+#hist .rel ul{margin:4px 0 0;padding-left:20px;font-size:14px}#hist .rel li{margin:3px 0}
+#hist .cur{font-size:12px;font-weight:700;background:var(--acc);color:#fff;border-radius:9px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+</style>
+<section id="hist" class="hide"><div class="box"><div class="hh"><b>Version history</b><button id="histClose">Close</button></div><div id="histList"></div></div></section>
 <script src="vendor/peerjs.min.js"></script>
 <script src="js/ecg.js"></script>
 <script src="scenarios/all.js"></script>
+<script src="js/version.js"></script>
 <script src="js/app.js"></script>
 <script src="js/extras.js"></script>
 </body>

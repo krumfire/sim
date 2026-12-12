@@ -5,7 +5,7 @@ A training cardiac monitor plus a bank of 200 paramedic scenarios built on the
 
 - **Monitor** (tablet / laptop / TV): live ECG (any lead), SpO2 pleth, waveform
   capnography, NIBP on demand or auto-cycle, defib (charge/shock/sync),
-  transcutaneous pacing with capture threshold, 12-lead and full 15-lead printouts,
+  transcutaneous pacing with capture threshold, 12-lead and full 15-lead printouts, live streaming 12/15-lead view,
   two screen layouts (Classic or Touchscreen, chosen from Menu),
   event clock, QRS beep.
 - **Instructor remote** (phone): browse/search scenarios, read the dispatch,
@@ -21,7 +21,7 @@ A training cardiac monitor plus a bank of 200 paramedic scenarios built on the
 ## Training tools on the monitor
 - **AED mode** (Menu → Mode → AED): hides manual controls. **Analyze** takes 5 s, refuses to analyze during CPR ("motion detected"), and advises a shock for VF/pulseless-range VT/torsades, then charges automatically (360 J adult, 50 J pediatric). Analyze also works in Manual mode.
 - **CPR**: metronome at 110/min with a 2-minute cycle timer and cycle count; warns at 1:50 to pre-charge and at 2:00 to switch compressors. While paused it counts hands-off seconds (turns red past 10 s). Turns on the CPR artifact automatically.
-- **Alarms**: lethal rhythm (VF/VT, asystole), HR, SpO2, EtCO2/RR/apnea and NIBP systolic limits, adult or pediatric. **Silence** mutes for 2 minutes; Menu turns alarms on/off.
+- **Alarms** (adjust each type, priority, limits, volume and timing under Menu → Alarms → Alarm settings): lethal rhythm (VF/VT, asystole), HR, SpO2, EtCO2/RR/apnea and NIBP systolic limits, adult or pediatric. **Silence** mutes for 2 minutes; Menu turns alarms on/off.
 - **Trends**: HR, SpO2, EtCO2 and NIBP plotted over time with every shock, analysis, CPR cycle, pacer change, 12/15-lead, alarm and scenario state marked — use it for debrief. The phone can open it on the monitor (Live → Show trends on monitor).
 
 ## Put it online (GitHub Pages)
@@ -44,6 +44,9 @@ A training cardiac monitor plus a bank of 200 paramedic scenarios built on the
   **CPR artifact** in the Live tab while the crew does compressions.
 - Point-of-care values (BGL, temp, SpCO) appear as buttons when a state has them —
   tap to show them on the monitor when the crew checks.
+
+## Releasing a new version
+Add an entry at the top of `js/version.js` (version, date, title, notes) and update `KFD_VERSION`. The app shows it on the home screen and under Menu → Version history, and installed copies refresh their offline cache automatically because the cache name follows the version. Keep `CHANGELOG.md` in step.
 
 ## Editing scenarios
 Scenarios live in `scenarios/src/*.js`. After editing run `node build.js`, which
