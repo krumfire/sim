@@ -18,6 +18,12 @@ A training cardiac monitor plus a bank of 200 paramedic scenarios built on the
 - **Solo screen**: monitor + instructor drawer on one device. Works fully offline.
 - **Scenario bank**: search, filter and print scenario cards.
 
+## Training tools on the monitor
+- **AED mode** (Menu → Mode → AED): hides manual controls. **Analyze** takes 5 s, refuses to analyze during CPR ("motion detected"), and advises a shock for VF/pulseless-range VT/torsades, then charges automatically (360 J adult, 50 J pediatric). Analyze also works in Manual mode.
+- **CPR**: metronome at 110/min with a 2-minute cycle timer and cycle count; warns at 1:50 to pre-charge and at 2:00 to switch compressors. While paused it counts hands-off seconds (turns red past 10 s). Turns on the CPR artifact automatically.
+- **Alarms**: lethal rhythm (VF/VT, asystole), HR, SpO2, EtCO2/RR/apnea and NIBP systolic limits, adult or pediatric. **Silence** mutes for 2 minutes; Menu turns alarms on/off.
+- **Trends**: HR, SpO2, EtCO2 and NIBP plotted over time with every shock, analysis, CPR cycle, pacer change, 12/15-lead, alarm and scenario state marked — use it for debrief. The phone can open it on the monitor (Live → Show trends on monitor).
+
 ## Put it online (GitHub Pages)
 1. Create a repo (for example `bjohnson316/kfd-sim`) and upload everything in this folder.
 2. Settings → Pages → deploy from the `main` branch, root folder.

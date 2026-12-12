@@ -362,7 +362,8 @@
       <h3 style="font-size:15px;color:#ffb27f;margin:14px 0 4px">Show a value on the monitor</h3>
       <div class="tg" id="revBox"><span class="small">Choose a scenario state to get its values.</span></div>
       <div class="row2"><input id="ovTxt" placeholder="e.g. BGL 38 mg/dL"><button id="ovGo">Show</button><button id="ovClr">Clear</button></div>
-      <div class="row2"><button id="push12">Push 12-lead</button><button id="push15">Push 15-lead</button></div>`;
+      <div class="row2"><button id="push12">Push 12-lead</button><button id="push15">Push 15-lead</button></div>
+      <div class="row2"><button id="pushTr">Show trends on monitor</button></div>`;
       const push = () => this.send(this.live, +this.ramp);
       P.querySelectorAll('[data-si2]').forEach(b => b.addEventListener('click', () => { this.goState(+b.dataset.si2); this.renderLive(); }));
       $('rampSel').addEventListener('change', e => { this.ramp = +e.target.value; LS.set('ramp', this.ramp); });
@@ -374,6 +375,7 @@
       $('ovClr').addEventListener('click', () => Link.send({ type: 'overlay', text: '' }));
       $('push12').addEventListener('click', () => Link.send({ type: 'show12' }));
       $('push15').addEventListener('click', () => Link.send({ type: 'show12', f15: 1 }));
+      $('pushTr').addEventListener('click', () => Link.send({ type: 'trends' }));
       if (this.cur && this.curState >= 0) { const tp = this.cur.st[this.curState]; const o = tp[8] || {}; const rev = []; if (o.g != null) rev.push('BGL ' + o.g + ' mg/dL'); if (o.tF != null) rev.push('Temp ' + o.tF + '°F'); if (o.co != null) rev.push('SpCO ' + o.co + '%'); if (rev.length) { $('revBox').innerHTML = rev.map(r => `<button class="revb">${esc(r)}</button>`).join(''); document.querySelectorAll('.revb').forEach(b => b.addEventListener('click', () => Link.send({ type: 'overlay', text: b.textContent }))); } }
     },
     log(txt) {
@@ -381,7 +383,8 @@
       $('logList').innerHTML = this.logs.slice(0, 200).map(l => `<div>${esc(l)}</div>`).join('');
     },
     onEvent(m) {
-      const L = { shock: () => `SHOCK ${m.energy} J${m.sync ? ' (sync)' : ''} — rhythm was ${ECG.RHYTHMS[m.rhythm] || m.rhythm}`, pace: () => `Pacer ${m.on ? 'ON' : 'off'} ${m.rate} ppm ${m.ma} mA`, nibp: () => 'NIBP ' + (m.auto ? 'auto cycle' : 'pressed'), '12lead': () => '12-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern) + ')', '15lead': () => '15-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern || 'view') + ')', transmit: () => (m.f15 ? '15' : '12') + '-lead transmitted', sync: () => 'Sync ' + (m.on ? 'ON' : 'off') };
+      const L = { shock: () => `SHOCK ${m.energy} J${m.sync ? ' (sync)' : ''} — rhythm was ${ECG.RHYTHMS[m.rhythm] || m.rhythm}`, pace: () => `Pacer ${m.on ? 'ON' : 'off'} ${m.rate} ppm ${m.ma} mA`, nibp: () => 'NIBP ' + (m.auto ? 'auto cycle' : 'pressed'), '12lead': () => '12-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern) + ')', '15lead': () => '15-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern || 'view') + ')', transmit: () => (m.f15 ? '15' : '12') + '-lead transmitted', sync: () => 'Sync ' + (m.on ? 'ON' : 'off'), analyze: () => 'ANALYZE — ' + m.result + ' (rhythm ' + (ECG.RHYTHMS[m.rhythm] || m.rhythm) + ')', cpr: () => m.lap ? `CPR 2-min cycle complete → cycle ${m.cycle}` : (m.on ? `CPR started (cycle ${m.cycle})` : 'CPR paused / hands off'), alarm: () => 'ALARM: ' + m.text };
+      if (m.ev === 'cpr' && !m.lap) this.live.cpr = m.on ? 1 : 0;
       this.log((L[m.ev] || (() => m.ev))());
       // shock → prompt for the scenario's after-shock state
       if (m.ev === 'shock' && this.cur && this.curState >= 0) {
@@ -451,6 +454,7 @@
   function monitorMsg(m) {
     if (m.type === 'patient') M.apply(m.p, m.ramp || 0);
     else if (m.type === 'overlay') M.overlay(m.text);
+    else if (m.type === 'trends') { window.KFDX && KFDX.showTrends(); }
     else if (m.type === 'show12') { TL.open(M.live(), !!m.f15); M.event(m.f15 ? '15lead' : '12lead', { pattern: M.p.pattern, pushed: 1 }); }
     else if (m.type === 'hello') { M.sendDev(); $('codeCard').classList.add('hide'); }
   }
@@ -520,5 +524,5 @@
   const hash = location.hash.replace('#', '');
   if (hash === 'monitor') startMonitor(); else if (hash === 'solo') startSolo(); else if (hash === 'bank') Bank.open(); else homePreview();
   if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => { }); }
-  window.KFDSIM = { M, Ins, Link, Bank, TL, fromTuple };
+  window.KFDSIM = { M, Ins, Link, Bank, TL, fromTuple, Snd, LS };
 })();
