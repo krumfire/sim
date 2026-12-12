@@ -19,15 +19,39 @@
   const top = document.querySelector('#mon .top');
   const cprLab = document.createElement('span'); cprLab.id = 'mCpr'; top.insertBefore(cprLab, $('mPace'));
   const alLab = document.createElement('span'); alLab.id = 'mAlarm'; top.insertBefore(alLab, $('mPace'));
-  const menu = document.querySelector('#codeCard .lay');
-  const row = document.createElement('div'); row.className = 'lay';
-  row.innerHTML = '<span style="align-self:center;color:var(--mut)">Mode</span><button id="modeMan">Manual</button><button id="modeAed">AED</button><span style="align-self:center;color:var(--mut);margin-left:10px">Alarms</span><button id="alOn">On</button><button id="alOff">Off</button><button id="cprReset">Reset CPR timer</button>';
-  menu.after(row);
+  $('mTrends').addEventListener('click', () => { $('codeCard').classList.add('hide'); X.showTrends(); });
+  $('mHome').addEventListener('click', () => { location.href = location.pathname; });
+  // soft-key pages for phones
+  const tabs = document.createElement('div'); tabs.id = 'barTabs';
+  ['Defib', 'CPR', 'Pacer', 'ECG & BP'].forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.dataset.g = i; tabs.appendChild(b); });
+  bar.parentNode.insertBefore(tabs, bar);
+  const setPage = i => { [...bar.children].forEach((g, k) => g.classList.toggle('act', k === i)); [...tabs.children].forEach((b, k) => b.classList.toggle('on', k === i)); };
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPage(+b.dataset.g); });
+  setPage(0);
+  // instructor button lives in the top bar (no floating button over the vitals)
+  const fab = $('fab'); if (fab) { top.insertBefore(fab, $('mMenu')); fab.classList.add('inbar'); }
+  $('mMenu').addEventListener('click', () => { const solo = K.Link && K.Link.solo; document.querySelector('#codeCard .code').style.display = solo ? 'none' : ''; });
   const st = document.createElement('style');
   st.textContent = `
 #mon.aed #bEm,#mon.aed #bEp,#mon.aed #bSync,#mon.aed #bDis,#mon.aed #bCharge,#mon.aed #b12,#mon.aed #b15,#mon.aed #bLead,#mon.aed #bAuto{display:none}
 #mon.aed #mBar .grp:nth-child(3){display:none}
 #bAnalyze{background:#0f3b4a;border-color:#38d6ff}
+#fab.inbar{position:static;min-height:34px;border-radius:8px;padding:0 10px;box-shadow:none;font-size:14px}
+#barTabs{display:none}
+@media (max-width:700px) and (orientation:portrait){
+ #mon{grid-template-rows:auto minmax(0,1fr) auto auto!important}
+ #barTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 6px 0;background:#05080a;border-top:1px solid var(--line)}
+ #barTabs button{min-height:36px;font-size:13px;font-weight:700;padding:0 4px;border-radius:8px}
+ #barTabs button.on{background:#1b2328;border-color:var(--acc);color:#fff}
+ #mon.aed #barTabs button[data-g="2"]{display:none}
+ #mon.aed #barTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #mon .bar,#mon.touch .bar{display:block!important;overflow:visible!important;border-top:0!important;border-left:0!important;padding:6px!important}
+ #mon .bar .grp,#mon.touch .bar .grp{display:none!important}
+ #mon .bar .grp.act,#mon.touch .bar .grp.act{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border:0!important;padding:0!important}
+ #mon .bar .grp.act>*{width:100%!important;min-width:0!important;min-height:44px!important;font-size:14px!important;padding:0 4px!important;grid-column:auto!important;order:0!important}
+ #mon .bar .grp.act .val{display:flex;align-items:center;justify-content:center;font-size:15px!important}
+ #mon .tiles .tile .v{font-size:28px}#mon #tBp .v{font-size:18px}
+}
 #bCpr.on{background:#5a3b00;border-color:#ffb300;color:#fff}
 #mCpr{font-weight:800;color:#ffd23d}#mCpr.paused{color:#ff6b6b}
 #mAlarm{font-weight:800;color:#fff;background:#b31212;padding:2px 8px;border-radius:6px;display:none}
@@ -35,7 +59,6 @@
 .tile.alarm{animation:alm .8s infinite alternate}
 @keyframes alm{from{background:#000}to{background:#5a0000}}
 #mon.touch .tile.alarm{border-color:#ff3b3b}
-#modeMan.on,#modeAed.on,#alOn.on,#alOff.on{background:var(--acc);border-color:var(--acc);color:#fff}
 #trend{position:fixed;inset:0;z-index:45;background:#05080a;display:flex;flex-direction:column;color:var(--ink)}
 #trend .h{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 #trend .h b{font-size:16px}#trend .h .sp{flex:1}
