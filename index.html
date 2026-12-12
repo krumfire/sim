@@ -29,7 +29,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 #home{position:fixed;inset:0;overflow:auto;background:#05080a;padding:max(18px,env(safe-area-inset-top)) 18px 24px}
 #home .wrap{max-width:980px;margin:0 auto}
 #home header{display:flex;gap:14px;align-items:center;margin:4px 0 18px}
-#home header img{width:56px;height:56px}
+#home header img{height:72px;width:auto;aspect-ratio:auto;object-fit:contain;flex:none}
 #home h1{font-size:30px;line-height:1.05;margin:0}
 #home h1 small{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:4px}
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
@@ -45,7 +45,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 </style>
 <section id="home">
  <div class="wrap">
-  <header><img src="icons/kfd-logo.png" alt="KFD patch"><h1>KFD Sim Monitor<small>Paramedic scenario trainer · 2026 Krum EMS Protocols</small></h1></header>
+  <header><img src="icons/kfd-logo.png" alt="KFD patch" width="53" height="72"><h1>KFD Sim Monitor<small>Paramedic scenario trainer · 2026 Krum EMS Protocols</small></h1></header>
   <div class="roles">
    <div class="role"><h2>Monitor</h2><p>Run this on the tablet, laptop or TV the crew is looking at. It shows a room code for your phone.</p><div class="row"><button class="go" id="goMon">Start monitor</button></div></div>
    <div class="role"><h2>Instructor remote</h2><p>Run this on your phone. Enter the code on the monitor, then pick a scenario and drive the vitals.</p><div class="row"><input id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" inputmode="text"><button class="go" id="goIns">Connect</button></div></div>
