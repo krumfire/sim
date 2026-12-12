@@ -468,6 +468,7 @@
     else if (m.type === 'overlay') M.overlay(m.text);
     else if (m.type === 'trends') { window.KFDX && KFDX.showTrends(); }
     else if (m.type === 'reset') { window.KFDX && KFDX.resetMonitor(true); }
+    else if (m.type === 'ctl') { window.KFDX && KFDX.ctl && KFDX.ctl(m.a); }
     else if (m.type === 'show12') { TL.open(M.live(), !!m.f15); M.event(m.f15 ? '15lead' : '12lead', { pattern: M.p.pattern, pushed: 1 }); }
     else if (m.type === 'hello') { M.sendDev(); $('codeCard').classList.add('hide'); }
   }

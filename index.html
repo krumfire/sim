@@ -49,6 +49,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
   <div class="roles">
    <div class="role"><h2>Monitor</h2><p>Run this on the tablet, laptop or TV the crew is looking at. It shows a room code for your phone.</p><div class="row"><button class="go" id="goMon">Start monitor</button></div></div>
    <div class="role"><h2>Instructor remote</h2><p>Run this on your phone. Enter the code on the monitor, then pick a scenario and drive the vitals.</p><div class="row"><input id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" inputmode="text"><button class="go" id="goIns">Connect</button></div></div>
+   <div class="role"><h2>Student controls</h2><p>Hand this to the student running the monitor. Enter the code on the monitor to get its buttons — defib, pacer, CPR, 12/15-lead, NIBP — on their phone.</p><div class="row"><input id="codeStu" maxlength="4" placeholder="CODE" autocomplete="off" inputmode="text"><button class="go" id="goStu">Connect</button></div></div>
    <div class="role"><h2>Solo screen</h2><p>Monitor and instructor controls on one device. The controls hide in a drawer — good for one laptop or for a quick look.</p><div class="row"><button class="go" id="goSolo">Open solo</button></div></div>
    <div class="role"><h2>Scenario bank</h2><p>Browse, search and print all 200 scenarios. Each one lists the KFD treatment and protocol page numbers.</p><div class="row"><button class="go" id="goBank">Open bank</button></div></div>
   </div>
@@ -273,5 +274,6 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 <script src="js/version.js"></script>
 <script src="js/app.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/student.js"></script>
 </body>
 </html>

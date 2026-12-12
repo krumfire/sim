@@ -257,6 +257,7 @@
 
   let tick = 0;
   setInterval(() => {
+    if (!M.sch) return;
     tick++;
     if (tick % 5 === 0) sample();
     if (!$('trend').classList.contains('hide') && tick % 5 === 0) X.drawTrends();
@@ -379,4 +380,30 @@
     rb.dataset.armed = ''; rb.textContent = 'Reset monitor (end scenario)'; rb.style.background = '';
     $('codeCard').classList.add('hide'); X.resetMonitor(false);
   });
+
+  // ---------- student phone control (monitor side) ----------
+  const STU_MAP = { analyze: 'bAnalyze', em: 'bEm', ep: 'bEp', charge: 'bCharge', shock: 'bShock', sync: 'bSync', disarm: 'bDis', pace: 'bPace', rm: 'bRm', rp: 'bRp', mm: 'bMm', mp: 'bMp', l12: 'b12', l15: 'b15', live: 'bLive', nibp: 'bNibp', auto: 'bAuto', lead: 'bLead', cpr: 'bCpr', trends: 'bTrend' };
+  const MANUAL_ONLY = { em: 1, ep: 1, charge: 1, sync: 1, disarm: 1, pace: 1, rm: 1, rp: 1, mm: 1, mp: 1, l12: 1, l15: 1, live: 1, auto: 1, lead: 1 };
+  let stuOK = LS.get('stuCtl', true);
+  const stuSec = document.createElement('section'); stuSec.className = 'ms';
+  stuSec.innerHTML = '<div class="ml">Student phone control</div><div class="seg"><button id="stuOn">Allowed</button><button id="stuOff">Blocked</button></div>';
+  $('alOn').closest('.ms').after(stuSec);
+  const setStu = v => { stuOK = v; LS.set('stuCtl', v); $('stuOn').classList.toggle('on', v); $('stuOff').classList.toggle('on', !v); sendStu(); };
+  $('stuOn').addEventListener('click', () => setStu(true)); $('stuOff').addEventListener('click', () => setStu(false));
+  function stuState() {
+    const d = M.dev, aed = $('mon').classList.contains('aed');
+    return { energy: d.energy, charged: d.charged, charging: d.charging, sync: d.sync, pace: d.pace, auto: d.auto, lead: d.lead, mode: aed ? 'aed' : 'manual', cpr: cpr.on, cprText: $('mCpr').textContent, live: LV.mode, allowed: stuOK, scen: M.p.scen || '', alarm: $('mAlarm').classList.contains('on') ? $('mAlarm').textContent : '' };
+  }
+  function sendStu() { if (M.sch && K.Link && K.Link.role === 'mon') K.Link.send({ type: 'stu', s: stuState() }); }
+  X.ctl = function (a) {
+    const id = STU_MAP[a]; if (!id) return;
+    if (!stuOK) { sendStu(); return; }
+    if (MANUAL_ONLY[a] && $('mon').classList.contains('aed')) { sendStu(); return; }
+    Snd.ensure(); $(id).click();
+    setTimeout(sendStu, 60); setTimeout(sendStu, 3200);
+  };
+  const origBanner = M.banner.bind(M);
+  M.banner = function (txt) { origBanner(txt); if (K.Link && K.Link.role === 'mon') K.Link.send({ type: 'banner', text: txt }); };
+  setInterval(sendStu, 1000);
+  setStu(stuOK);
 })();

@@ -1,6 +1,12 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '1.8.0';
+self.KFD_VERSION = '1.9.0';
 self.KFD_HISTORY = [
+  { v: '1.9.0', d: '2026-12-12', t: 'Student phone controls', n: [
+    'New Student controls option on the home screen: a student joins the monitor with the room code and runs its buttons from their phone',
+    'Defib (Analyze, energy, Charge, Shock, Sync, Disarm), CPR, Pacer (rate and mA), 12/15-lead, live leads, NIBP and lead select',
+    'Phone shows energy and charge status, pacer settings, CPR timer, alarms and monitor messages; Shock flashes when charged',
+    'Follows the monitor: AED mode hides manual controls; instructor can block student control in Menu',
+    'Instructor phone and student phone can be connected at the same time; student actions show in the instructor log'] },
   { v: '1.8.0', d: '2026-12-12', t: 'Reset monitor between scenarios', n: [
     'Menu → Tools → Reset monitor (end scenario), with a tap-again confirmation',
     'Instructor phone: End scenario & reset monitor button on the scenario page and the Live tab',
