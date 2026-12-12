@@ -1,6 +1,14 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '1.7.0';
+self.KFD_VERSION = '1.8.0';
 self.KFD_HISTORY = [
+  { v: '1.8.0', d: '2026-12-12', t: 'Reset monitor between scenarios', n: [
+    'Menu → Tools → Reset monitor (end scenario), with a tap-again confirmation',
+    'Instructor phone: End scenario & reset monitor button on the scenario page and the Live tab',
+    'Reset clears the patient (sensors off, "no patient" state), pacer, sync, charge, NIBP, alarms, CPR timer, live leads, trends and the scenario clock; energy returns to 360 J'] },
+  { v: '1.7.1', d: '2026-12-12', t: 'Alarms independent of the beep', n: [
+    'Sound button renamed Beep and now only mutes the heartbeat (QRS) beep',
+    'Alarms always sound at the alarm volume set in Alarm settings (0% mutes them)',
+    'Charge, shock and CPR metronome tones always play'] },
   { v: '1.7.0', d: '2026-12-12', t: 'Adjustable alarms and EMS blue theme', n: [
     'Menu → Alarms → Alarm settings: turn each alarm type on or off, set its priority (high, medium, low) and its adult and pediatric limits',
     'Alarm volume and heartbeat-beep volume with test tones',

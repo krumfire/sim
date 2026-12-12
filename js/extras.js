@@ -199,7 +199,7 @@
   // volume scaling for alarm tones and the QRS beep
   const vol = () => Math.max(0, AS.vol) / 70;
   const origBeep = Snd.beep.bind(Snd);
-  Snd.beep = function (spo2) { if (AS.beep <= 0) return; Snd.tone(400 + Math.max(0, (spo2 || 85) - 80) * 22, 0.09, 0.05 * AS.beep / 60, 'triangle'); };
+  Snd.beep = function (spo2) { if (!Snd.on || AS.beep <= 0) return; Snd.tone(400 + Math.max(0, (spo2 || 85) - 80) * 22, 0.09, 0.05 * AS.beep / 60, 'triangle'); };
   const TONES = { hi: () => [0, 180, 360].forEach(ms => setTimeout(() => Snd.tone(960, 0.12, 0.09 * vol(), 'square'), ms)), med: () => [0, 260].forEach(ms => setTimeout(() => Snd.tone(660, 0.14, 0.07 * vol(), 'triangle'), ms)), low: () => Snd.tone(520, 0.2, 0.06 * vol(), 'sine') };
   function setAl(on) { AL.on = on; LS.set('alarms', on); $('alOn').classList.toggle('on', on); $('alOff').classList.toggle('on', !on); if (!on) clearAl(); }
   $('alOn').addEventListener('click', () => setAl(true)); $('alOff').addEventListener('click', () => setAl(false)); setAl(AL.on);
@@ -236,14 +236,14 @@
   function renderAS() {
     const sl = (k, lab, min, max, step, unit) => `<div class="r"><label for="as_${k}">${lab}</label><div class="sl"><input type="range" id="as_${k}" min="${min}" max="${max}" step="${step}" value="${AS[k]}"><output id="ao_${k}">${AS[k]}${unit}</output></div></div>`;
     const card = k => { const t = AS.t[k], n = AL_NAMES[k]; return `<div class="card ${t.on ? '' : 'off'}" data-k="${k}"><div class="ch"><b>${n[0]}</b><div class="pri">${['hi', 'med', 'low'].map(p => `<button data-p="${p}" class="${t.pri === p ? 'on' : ''}">${p === 'hi' ? 'High' : p === 'med' ? 'Medium' : 'Low'}</button>`).join('')}<button class="tog ${t.on ? 'on' : ''}">${t.on ? 'On' : 'Off'}</button></div></div>${n[1] ? `<div class="lims"><span class="lt">Alarm when ${n[1]}</span><label>Adult <input class="num" type="number" inputmode="numeric" data-w="a" value="${t.a}"></label><label>Peds <input class="num" type="number" inputmode="numeric" data-w="p" value="${t.p}"></label></div>` : (k === 'apnea' ? `<div class="lims">Alarm after no breaths for ${AS.apneaDelay} s (set below)</div>` : '')}</div>`; };
-    $('asBody').innerHTML = `<h4>Volume</h4>${sl('vol', 'Alarm volume', 0, 100, 5, '%')}${sl('beep', 'Heartbeat (QRS) beep', 0, 100, 5, '%')}
+    $('asBody').innerHTML = `<h4>Volume</h4>${sl('vol', 'Alarm volume', 0, 100, 5, '%')}${sl('beep', 'Heartbeat (QRS) beep', 0, 100, 5, '%')}<p class="small" style="margin:2px 0 8px">The Beep button on the monitor turns the heartbeat beep on and off. Alarms always sound at the alarm volume — set it to 0% to mute them.</p>${''}
       <div class="row2b"><button data-test="hi">Test high</button><button data-test="med">Test medium</button><button data-test="low">Test low</button></div>
       <h4>Timing</h4>${sl('hiRep', 'High priority repeats every', 1, 15, 1, ' s')}${sl('medRep', 'Medium priority repeats every', 2, 30, 1, ' s')}${sl('lowRep', 'Low priority repeats every', 5, 60, 5, ' s')}${sl('silence', 'Silence button mutes for', 1, 5, 1, ' min')}${sl('apneaDelay', 'Apnea alarm after', 5, 60, 5, ' s')}
       <h4>Alarm types</h4>${Object.keys(AL_NAMES).map(card).join('')}
       <div class="row2b" style="grid-template-columns:1fr;margin-top:12px"><button id="asReset">Restore defaults</button></div>`;
     const B = $('asBody');
     B.querySelectorAll('input[type=range]').forEach(r => { const k = r.id.slice(3); r.addEventListener('input', () => { AS[k] = +r.value; $('ao_' + k).textContent = r.value + ({ vol: '%', beep: '%', silence: ' min' }[k] || ' s'); saveAS(); }); r.addEventListener('change', () => { if (k === 'apneaDelay') renderAS(); }); });
-    B.querySelectorAll('[data-test]').forEach(b => b.addEventListener('click', () => { Snd.ensure(); const on = Snd.on; Snd.on = true; TONES[b.dataset.test](); Snd.on = on; }));
+    B.querySelectorAll('[data-test]').forEach(b => b.addEventListener('click', () => { Snd.ensure(); TONES[b.dataset.test](); }));
     B.querySelectorAll('.card').forEach(c => {
       const k = c.dataset.k;
       c.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { AS.t[k].pri = b.dataset.p; saveAS(); renderAS(); }));
@@ -350,4 +350,33 @@
   window.addEventListener('resize', () => { if (LV.mode) liveSize(); });
   $('layClassic').addEventListener('click', () => { if (LV.mode) setTimeout(liveSize, 50); });
   $('layTouch').addEventListener('click', () => { if (LV.mode) setTimeout(liveSize, 50); });
+
+  // ---------- reset monitor (end scenario) ----------
+  X.resetMonitor = function (fromRemote) {
+    try { resetCpr(); } catch (e) { }
+    if (LV.mode) setLive(0);
+    const d = M.dev; d.energy = 360; d.charged = false; d.charging = false; d.sync = false; d.pace.on = false; d.pace.rate = 80; d.pace.ma = 0; d.auto = false; d.lead = 'II';
+    M.nibp = null; M.nibpBusy = false; $('vBp').textContent = '---/---'; $('sBp').textContent = 'press NIBP';
+    M.overlay('');
+    ['tl', 'trend', 'acq', 'alSet', 'hist'].forEach(id => { const e = $(id); if (e) e.classList.add('hide'); });
+    $('mon').classList.remove('hide');
+    AL.silencedUntil = 0; AL.apneaSince = 0; AL.last = ''; clearAl();
+    const idle = K.fromTuple(['No patient', 'nsr', 0, 0, 0, 0, '0/0', '', {}], null);
+    Object.assign(idle, { leadsOff: 1, spo2Off: 1, co2Off: 1, scen: '', label: '', age: 'adult' });
+    origApply(idle, 0);
+    T.scen = ''; T.lastLabel = ''; T.t0 = Date.now(); T.pts = []; T.evs = [];
+    M.startedAt = Date.now(); $('mScen').textContent = '';
+    M.updDev(); M.sendDev();
+    M.resize();
+    M.banner('Monitor reset — ready for the next scenario');
+    origEvent('reset', {});
+  };
+  const tools = $('mTrends').parentNode;
+  const rb = document.createElement('button'); rb.id = 'mReset'; rb.textContent = 'Reset monitor (end scenario)'; rb.style.gridColumn = '1/-1';
+  tools.insertBefore(rb, tools.firstChild);
+  rb.addEventListener('click', () => {
+    if (rb.dataset.armed !== '1') { rb.dataset.armed = '1'; rb.textContent = 'Tap again to reset — clears vitals, pacer, CPR timer and trends'; rb.style.background = '#7a1010'; setTimeout(() => { rb.dataset.armed = ''; rb.textContent = 'Reset monitor (end scenario)'; rb.style.background = ''; }, 4000); return; }
+    rb.dataset.armed = ''; rb.textContent = 'Reset monitor (end scenario)'; rb.style.background = '';
+    $('codeCard').classList.add('hide'); X.resetMonitor(false);
+  });
 })();

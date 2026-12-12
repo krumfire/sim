@@ -38,6 +38,7 @@ A training cardiac monitor plus a bank of 200 paramedic scenarios built on the
 
 ## Running a scenario
 - Scenarios tab → pick one → read the dispatch → tap state **1** to load the patient.
+- When finished, tap **End scenario & reset monitor** on the phone (or Menu → Reset monitor on the monitor) to clear everything for the next crew. Open Trends first if you want it for the debrief.
 - Tap later states as the crew treats (or doesn't). The "Change over" setting in
   the Live tab controls how fast vitals move between states.
 - Arrest states start with the CPR artifact off so the rhythm is readable; toggle

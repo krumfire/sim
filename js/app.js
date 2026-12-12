@@ -77,9 +77,9 @@
   const Snd = {
     ctx: null, on: LS.get('snd', true),
     ensure() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
-    tone(f, d, v, type) { if (!this.on || !this.ctx) return; const o = this.ctx.createOscillator(), gn = this.ctx.createGain(); o.type = type || 'sine'; o.frequency.value = f; gn.gain.value = v || 0.06; o.connect(gn); gn.connect(this.ctx.destination); const t = this.ctx.currentTime; gn.gain.setValueAtTime(v || 0.06, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d); o.start(t); o.stop(t + d + 0.02); },
-    beep(spo2) { this.tone(400 + Math.max(0, (spo2 || 85) - 80) * 22, 0.09, 0.05, 'triangle'); },
-    charge() { if (!this.on || !this.ctx) return; const o = this.ctx.createOscillator(), gn = this.ctx.createGain(); o.type = 'sawtooth'; gn.gain.value = 0.03; o.connect(gn); gn.connect(this.ctx.destination); const t = this.ctx.currentTime; o.frequency.setValueAtTime(300, t); o.frequency.linearRampToValueAtTime(1200, t + 3); o.start(t); o.stop(t + 3); this._c = o; },
+    tone(f, d, v, type) { if (!this.ctx) return; const o = this.ctx.createOscillator(), gn = this.ctx.createGain(); o.type = type || 'sine'; o.frequency.value = f; gn.gain.value = v || 0.06; o.connect(gn); gn.connect(this.ctx.destination); const t = this.ctx.currentTime; gn.gain.setValueAtTime(v || 0.06, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d); o.start(t); o.stop(t + d + 0.02); },
+    beep(spo2) { if (!this.on) return; this.tone(400 + Math.max(0, (spo2 || 85) - 80) * 22, 0.09, 0.05, 'triangle'); },
+    charge() { if (!this.ctx) return; const o = this.ctx.createOscillator(), gn = this.ctx.createGain(); o.type = 'sawtooth'; gn.gain.value = 0.03; o.connect(gn); gn.connect(this.ctx.destination); const t = this.ctx.currentTime; o.frequency.setValueAtTime(300, t); o.frequency.linearRampToValueAtTime(1200, t + 3); o.start(t); o.stop(t + 3); this._c = o; },
     ready() { this.tone(1000, 0.25, 0.05, 'square'); },
     shock() { this.tone(120, 0.35, 0.12, 'square'); }
   };
@@ -330,11 +330,12 @@
     openScen(id) {
       const s = SC.find(x => x.id === id); if (!s) return; this.cur = s; this.curState = -1; this.prompt = null;
       const P = $('pSc');
-      P.innerHTML = `<div class="row2" style="margin-top:0"><button id="back">‹ All scenarios</button><button id="prt">Print card</button></div>
+      P.innerHTML = `<div class="row2" style="margin-top:0"><button id="back">‹ All scenarios</button><button id="prt">Print card</button></div><div class="row2"><button class="resetM">End scenario &amp; reset monitor</button></div>
       <div class="det">${scenarioHTML(s, true)}</div>`;
       $('back').addEventListener('click', () => this.renderList());
       $('prt').addEventListener('click', () => { Bank.open([s.id]); setTimeout(() => window.print(), 300); });
       P.querySelectorAll('[data-si]').forEach(b => b.addEventListener('click', () => this.goState(+b.dataset.si)));
+      this.bindReset(P);
       P.scrollTop = 0;
     },
     goState(i, ramp) {
@@ -352,7 +353,7 @@
       const P = $('pLive'); const p = this.live;
       const rh = ECG.RHYTHMS, pats = ECG.PATTERNS;
       const sl = (k, lab, min, max, step) => `<div class="ctl"><label for="r_${k}">${lab}</label><input type="range" id="r_${k}" min="${min}" max="${max}" step="${step || 1}" value="${p[k]}"><output id="o_${k}">${p[k]}</output></div>`;
-      P.innerHTML = `${this.cur ? `<div class="small">Scenario: <b>${esc(this.cur.id)} · ${esc(this.cur.t)}</b></div><div class="stl" style="margin-top:6px">${this.cur.st.map((tp, i) => `<button data-si2="${i}" class="${i === this.curState ? 'cur' : ''}"><span>${i + 1}. ${esc(tp[0])}</span><span class="vt">${esc(ECG.RHYTHMS[tp[1]] || tp[1])} ${tp[2]} · ${tp[6]}</span></button>`).join('')}</div>` : '<p class="small">Pick a scenario, or drive the monitor by hand below.</p>'}
+      P.innerHTML = `<div class="row2" style="margin-top:0"><button class="resetM">End scenario &amp; reset monitor</button></div>${this.cur ? `<div class="small">Scenario: <b>${esc(this.cur.id)} · ${esc(this.cur.t)}</b></div><div class="stl" style="margin-top:6px">${this.cur.st.map((tp, i) => `<button data-si2="${i}" class="${i === this.curState ? 'cur' : ''}"><span>${i + 1}. ${esc(tp[0])}</span><span class="vt">${esc(ECG.RHYTHMS[tp[1]] || tp[1])} ${tp[2]} · ${tp[6]}</span></button>`).join('')}</div>` : '<p class="small">Pick a scenario, or drive the monitor by hand below.</p>'}
       <div class="row2"><label class="small" style="flex:0 0 auto;align-self:center">Change over</label><select id="rampSel">${[0, 5, 10, 30, 60, 120].map(v => `<option value="${v}" ${+this.ramp === v ? 'selected' : ''}>${v ? v + ' s' : 'instant'}</option>`).join('')}</select></div>
       <div class="row2"><select id="rhSel">${Object.keys(rh).map(k => `<option value="${k}" ${p.rhythm === k ? 'selected' : ''}>${rh[k]}</option>`).join('')}</select></div>
       <div class="row2"><select id="patSel">${Object.keys(pats).map(k => `<option value="${k}" ${p.pattern === k ? 'selected' : ''}>12-lead: ${pats[k].name}</option>`).join('')}</select></div>
@@ -365,6 +366,7 @@
       <div class="row2"><button id="push12">Push 12-lead</button><button id="push15">Push 15-lead</button></div>
       <div class="row2"><button id="pushTr">Show trends on monitor</button></div>`;
       const push = () => this.send(this.live, +this.ramp);
+      this.bindReset(P);
       P.querySelectorAll('[data-si2]').forEach(b => b.addEventListener('click', () => { this.goState(+b.dataset.si2); this.renderLive(); }));
       $('rampSel').addEventListener('change', e => { this.ramp = +e.target.value; LS.set('ramp', this.ramp); });
       $('rhSel').addEventListener('change', e => { this.live.rhythm = e.target.value; if (ECG.PULSELESS_ONLY[e.target.value]) { this.live.sbp = 0; this.live.dbp = 0; } push(); this.renderLive(); });
@@ -378,12 +380,22 @@
       $('pushTr').addEventListener('click', () => Link.send({ type: 'trends' }));
       if (this.cur && this.curState >= 0) { const tp = this.cur.st[this.curState]; const o = tp[8] || {}; const rev = []; if (o.g != null) rev.push('BGL ' + o.g + ' mg/dL'); if (o.tF != null) rev.push('Temp ' + o.tF + '°F'); if (o.co != null) rev.push('SpCO ' + o.co + '%'); if (rev.length) { $('revBox').innerHTML = rev.map(r => `<button class="revb">${esc(r)}</button>`).join(''); document.querySelectorAll('.revb').forEach(b => b.addEventListener('click', () => Link.send({ type: 'overlay', text: b.textContent }))); } }
     },
+    bindReset(P) {
+      P.querySelectorAll('.resetM').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.armed !== '1') { b.dataset.armed = '1'; const t0 = b.innerHTML; b.textContent = 'Tap again to reset the monitor'; b.style.background = '#7a1010'; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.innerHTML = t0; b.style.background = ''; } }, 3500); return; }
+        Link.send({ type: 'reset' }); this.curState = -1; this.live = Object.assign({}, DEF); this.prompt = null;
+        document.querySelectorAll('[data-si],[data-si2]').forEach(x => x.classList.remove('cur'));
+        const pr = $('prompt'); if (pr) pr.remove();
+        b.dataset.armed = ''; b.textContent = 'Monitor reset ✓'; b.style.background = '';
+        this.log('Monitor reset — scenario ended');
+      }));
+    },
     log(txt) {
       const t = new Date(); this.logs.unshift(pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + ':' + pad2(t.getSeconds()) + '  ' + txt);
       $('logList').innerHTML = this.logs.slice(0, 200).map(l => `<div>${esc(l)}</div>`).join('');
     },
     onEvent(m) {
-      const L = { shock: () => `SHOCK ${m.energy} J${m.sync ? ' (sync)' : ''} — rhythm was ${ECG.RHYTHMS[m.rhythm] || m.rhythm}`, pace: () => `Pacer ${m.on ? 'ON' : 'off'} ${m.rate} ppm ${m.ma} mA`, nibp: () => 'NIBP ' + (m.auto ? 'auto cycle' : 'pressed'), '12lead': () => '12-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern) + ')', '15lead': () => '15-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern || 'view') + ')', transmit: () => (m.f15 ? '15' : '12') + '-lead transmitted', sync: () => 'Sync ' + (m.on ? 'ON' : 'off'), analyze: () => 'ANALYZE — ' + m.result + ' (rhythm ' + (ECG.RHYTHMS[m.rhythm] || m.rhythm) + ')', cpr: () => m.lap ? `CPR 2-min cycle complete → cycle ${m.cycle}` : (m.on ? `CPR started (cycle ${m.cycle})` : 'CPR paused / hands off'), alarm: () => 'ALARM: ' + m.text };
+      const L = { shock: () => `SHOCK ${m.energy} J${m.sync ? ' (sync)' : ''} — rhythm was ${ECG.RHYTHMS[m.rhythm] || m.rhythm}`, pace: () => `Pacer ${m.on ? 'ON' : 'off'} ${m.rate} ppm ${m.ma} mA`, nibp: () => 'NIBP ' + (m.auto ? 'auto cycle' : 'pressed'), '12lead': () => '12-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern) + ')', '15lead': () => '15-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern || 'view') + ')', transmit: () => (m.f15 ? '15' : '12') + '-lead transmitted', sync: () => 'Sync ' + (m.on ? 'ON' : 'off'), analyze: () => 'ANALYZE — ' + m.result + ' (rhythm ' + (ECG.RHYTHMS[m.rhythm] || m.rhythm) + ')', reset: () => 'Monitor reset', cpr: () => m.lap ? `CPR 2-min cycle complete → cycle ${m.cycle}` : (m.on ? `CPR started (cycle ${m.cycle})` : 'CPR paused / hands off'), alarm: () => 'ALARM: ' + m.text };
       if (m.ev === 'cpr' && !m.lap) this.live.cpr = m.on ? 1 : 0;
       this.log((L[m.ev] || (() => m.ev))());
       // shock → prompt for the scenario's after-shock state
@@ -455,6 +467,7 @@
     if (m.type === 'patient') M.apply(m.p, m.ramp || 0);
     else if (m.type === 'overlay') M.overlay(m.text);
     else if (m.type === 'trends') { window.KFDX && KFDX.showTrends(); }
+    else if (m.type === 'reset') { window.KFDX && KFDX.resetMonitor(true); }
     else if (m.type === 'show12') { TL.open(M.live(), !!m.f15); M.event(m.f15 ? '15lead' : '12lead', { pattern: M.p.pattern, pushed: 1 }); }
     else if (m.type === 'hello') { M.sendDev(); $('codeCard').classList.add('hide'); }
   }
