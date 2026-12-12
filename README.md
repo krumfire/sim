@@ -33,7 +33,7 @@ A training cardiac monitor plus a bank of 200 paramedic scenarios built on the
 A student can run the monitor's buttons from their own phone: home screen → **Student controls** → enter the room code. They get Defib (Analyze, energy, Charge, Shock, Sync, Disarm), CPR, Pacer and ECG & BP pages; every press happens on the monitor, and the student's actions appear in the instructor log. The phone shows charge status, pacer settings, the CPR timer, alarms and monitor messages, and hides manual controls in AED mode. Turn it off any time in the monitor's Menu → Student phone control → Blocked. The instructor phone and a student phone can be connected at the same time.
 
 ## Linking the phone to the monitor
-1. On the monitor device tap **Start monitor**. It shows a 4-character room code.
+1. On the monitor device tap **Start monitor**. It shows a 4-character room code. Each monitor gets a new code automatically the first time it starts each day, and Menu → New room code changes it any time.
 2. On your phone tap **Instructor remote**, enter the code, **Connect**.
 3. Both devices need an internet connection to find each other (WebRTC via the free
    PeerJS broker). If a school or hospital network blocks it, use phone hotspot

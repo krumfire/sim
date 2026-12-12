@@ -1,6 +1,10 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '1.9.0';
+self.KFD_VERSION = '1.9.1';
 self.KFD_HISTORY = [
+  { v: '1.9.1', d: '2026-12-12', t: 'New room code button and daily codes', n: [
+    'Each monitor gets a fresh room code automatically the first time it starts each day (a monitor left running keeps its code until restarted)',
+    'Menu → Room code → New room code makes a fresh code (tap twice to confirm); connected phones disconnect and rejoin with the new code',
+    'Pacer button on the student phone simply reads Pacer and toggles pacing on and off'] },
   { v: '1.9.0', d: '2026-12-12', t: 'Student phone controls', n: [
     'New Student controls option on the home screen: a student joins the monitor with the room code and runs its buttons from their phone',
     'Defib (Analyze, energy, Charge, Shock, Sync, Disarm), CPR, Pacer (rate and mA), 12/15-lead, live leads, NIBP and lead select',

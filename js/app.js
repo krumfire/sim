@@ -500,11 +500,13 @@
 
   // ================= START =================
   function startMonitor() {
-    const code = LS.get('code', null) || genCode(); LS.set('code', code);
+    const today = (() => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); })();
+    let code = LS.get('code', null);
+    if (!code || LS.get('codeDate', '') !== today) { code = genCode(); LS.set('code', code); LS.set('codeDate', today); }
     Link.onMsg = monitorMsg;
     Link.onStatus = (s) => {
       const dot = $('mDot'); dot.className = 'dot ' + (s === 'on' ? 'on' : s === 'wait' ? 'wait' : '');
-      $('codeStat').textContent = s === 'on' ? 'Instructor connected' : s === 'nopeer' ? 'Peer link unavailable — use solo controls' : s === 'taken' ? 'Code busy — reload to get a new one' : s === 'err' ? 'Link error — retrying' : 'Waiting for instructor…';
+      $('codeStat').textContent = s === 'on' ? 'Instructor connected' : s === 'nopeer' ? 'Peer link unavailable — use solo controls' : s === 'taken' ? 'Code busy — tap New room code' : s === 'err' ? 'Link error — retrying' : 'Waiting for instructor…';
       if (s === 'taken') LS.set('code', null);
       if (s === 'on') setTimeout(() => $('codeCard').classList.add('hide'), 800);
     };
@@ -514,6 +516,23 @@
     Ins.drawer = true; // drawer available from menu
     Link.local = null;
   }
+  function newRoomCode() {
+    const old = Link.code; let c; do { c = genCode(); } while (c === old);
+    LS.set('code', c); { const d = new Date(); LS.set('codeDate', d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate())); }
+    try { Link.conns.forEach(x => { try { x.close(); } catch (e) { } }); } catch (e) { }
+    Link.conns = []; clearTimeout(Link._rt);
+    try { Link.bc && Link.bc.close(); } catch (e) { } Link.bc = null;
+    try { Link.peer && Link.peer.destroy(); } catch (e) { } Link.peer = null;
+    $('roomBig').textContent = c; $('codeBig').textContent = c;
+    Link.startMonitor(c);
+    M.banner('New room code ' + c + ' — reconnect phones');
+  }
+  $('newCode').addEventListener('click', () => {
+    const b = $('newCode');
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Tap again — connected phones will need the new code'; b.style.background = '#7a1010'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'New room code'; b.style.background = ''; }, 4000); return; }
+    b.dataset.armed = ''; b.textContent = 'New room code'; b.style.background = '';
+    newRoomCode();
+  });
   function startIns() {
     const code = ($('codeIn').value || '').trim().toUpperCase(); if (code.length !== 4) { $('codeIn').focus(); $('codeIn').style.borderColor = '#ff3b3b'; return; }
     LS.set('lastIns', code);

@@ -1,6 +1,11 @@
 # KFD Sim Monitor changelog
 
-Current version: **1.9.0**. The same list appears in the app under Version history.
+Current version: **1.9.1**. The same list appears in the app under Version history.
+
+## 1.9.1 — New room code button and daily codes (2026-12-12)
+- Each monitor gets a fresh room code automatically the first time it starts each day (a monitor left running keeps its code until restarted)
+- Menu → Room code → New room code makes a fresh code (tap twice to confirm); connected phones disconnect and rejoin with the new code
+- Pacer button on the student phone simply reads Pacer and toggles pacing on and off
 
 ## 1.9.0 — Student phone controls (2026-12-12)
 - New Student controls option on the home screen: a student joins the monitor with the room code and runs its buttons from their phone
