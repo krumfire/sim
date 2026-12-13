@@ -79,14 +79,16 @@
   const T = { t0: Date.now(), pts: [], evs: [], scen: '' };
   X.trend = T;
   const el = () => (Date.now() - T.t0) / 1000;
-  function addEv(txt) { T.evs.push({ t: el(), txt }); if (!$('trend').classList.contains('hide')) X.drawTrends(); }
+  function addEv(txt, data) { T.evs.push({ t: el(), txt, data }); if (!$('trend').classList.contains('hide')) X.drawTrends(); }
   function clearTrends() { T.t0 = Date.now(); T.pts = []; T.evs = []; T.lastLabel = ''; resetCpr(); }
   const origEvent = M.event.bind(M);
   M.event = function (ev, extra) {
     origEvent(ev, extra); extra = extra || {};
     const L = { shock: () => `Shock ${extra.energy} J${extra.sync ? ' sync' : ''}`, pace: () => `Pacer ${extra.on ? 'on' : 'off'} ${extra.rate}/${extra.ma} mA`, nibp: () => 'NIBP', '12lead': () => '12-lead', '15lead': () => '15-lead', transmit: () => 'ECG transmitted', sync: () => 'Sync ' + (extra.on ? 'on' : 'off'), analyze: () => 'Analyze: ' + extra.result, cpr: () => extra.on ? 'CPR started' : `CPR paused (cycle ${extra.cycle})`, alarm: () => 'Alarm: ' + extra.text };
     if (ev === 'pace' && T.evs.length && /^Pacer/.test(T.evs[T.evs.length - 1].txt) && el() - T.evs[T.evs.length - 1].t < 4) T.evs.pop();
-    addEv((L[ev] || (() => ev))());
+    const snap = (ev === '12lead' || ev === '15lead' || ev === 'transmit') ? { pattern: extra.pattern || M.p.pattern || 'normal', rhythm: M.p.rhythm, hr: M.p.hr, f15: ev === '15lead' || !!extra.f15 } : null;
+    if (ev === 'teach') return;
+    addEv((L[ev] || (() => ev))(), snap);
   };
   const origApply = M.apply.bind(M);
   M.apply = function (p, ramp) {
@@ -115,7 +117,9 @@
     const line = (k, col, lo, hi) => { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); let on = false; T.pts.forEach(p => { if (p[k] == null) { if (k !== 'bp') on = false; return; } const X0 = px(p.t), Y = py(p[k], lo, hi); on ? x.lineTo(X0, Y) : x.moveTo(X0, Y); on = true; }); x.stroke(); };
     line('hr', '#3dff6e', 0, 220); line('sp', '#38d6ff', 0, 220); line('co', '#ffd23d', 0, 220);
     x.fillStyle = '#f2f2f2'; T.pts.forEach(p => { if (p.bp) { x.beginPath(); x.arc(px(p.t), py(p.bp, 0, 220), 4, 0, 7); x.fill(); } });
-    $('trEv').innerHTML = T.evs.length ? T.evs.slice().reverse().map(e => `<div><b>${mmss(e.t)}</b>  ${esc(e.txt)}</div>`).join('') : '<div class="small">No events yet.</div>';
+    const rev = T.evs.slice().reverse();
+    $('trEv').innerHTML = rev.length ? rev.map((e, i) => `<div><b>${mmss(e.t)}</b>  ${esc(e.txt)}${e.data ? ` <button class="trTeach" data-i="${i}" style="min-height:34px;font-size:13px;margin-left:6px">ECG findings</button>` : ''}</div>`).join('') : '<div class="small">No events yet.</div>';
+    $('trEv').querySelectorAll('.trTeach').forEach(b => b.addEventListener('click', () => { const e = rev[+b.dataset.i]; K.TL.open(Object.assign({}, M.live(), e.data), !!e.data.f15, true); }));
     $('trInfo').textContent = (T.scen ? T.scen + ' · ' : '') + 'elapsed ' + mmss(el());
   };
   X.showTrends = function () { $('trend').classList.remove('hide'); requestAnimationFrame(X.drawTrends); };

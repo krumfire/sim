@@ -1,6 +1,11 @@
 # KFD Sim Monitor changelog
 
-Current version: **1.9.2**. The same list appears in the app under Version history.
+Current version: **2.0.0**. The same list appears in the app under Version history.
+
+## 2.0.0 — Teaching ECG findings (2026-12-13)
+- Findings view on the 12/15-lead printout: key findings circled in red and numbered, with Identify, Interpret and Treat (KFD protocols, page numbers) beside the tracing
+- Shown on the monitor screen for the class; covers all 24 12-lead patterns plus rhythm notes
+- Open it from the instructor phone (each 12/15-lead in the Log, or Live → Show ECG findings on monitor), from the debrief Trends screen, or with the Findings button on any printout
 
 ## 1.9.2 — Cleaner home screen (2026-12-13)
 - Removed the decorative ECG strip from the home screen

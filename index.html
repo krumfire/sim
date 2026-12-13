@@ -168,16 +168,28 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 
 <!-- ============ 12-LEAD ============ -->
 <style>
-#tl{position:fixed;inset:0;z-index:40;background:#fff;color:#111;display:flex;flex-direction:column}
+#tl{position:fixed;inset:0;z-index:48;background:#fff;color:#111;display:flex;flex-direction:column}
 #tl .h{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #ddd;flex-wrap:wrap;color:#111}
 #tl .h b{font-size:16px}#tl .h .sp{flex:1}
 #tl .h button{background:#f2f2f2;color:#111;border-color:#ccc}
 #tl .rd{font-weight:800;font-size:15px;padding:0 10px 6px;color:#111}
-#tl .pv{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+#tl .tlwrap{flex:1;display:flex;min-height:0}
+#tl .pv{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;min-width:0}
 #tl canvas{display:block;width:100%;min-width:900px}
+#tl.teach canvas{min-width:0}
+#tlTeach.on{background:#0a5bd3!important;color:#fff!important;border-color:#0a5bd3!important}
+#tlPanel{width:min(38%,560px);flex:none;overflow-y:auto;-webkit-overflow-scrolling:touch;border-left:2px solid #ddd;padding:12px 16px 24px;color:#111;font-size:clamp(15px,1.45vw,21px);line-height:1.4}
+#tlPanel h2{font-size:clamp(20px,2vw,30px);margin:0 0 6px;color:#111}
+#tlPanel h3{font-size:clamp(14px,1.2vw,17px);margin:14px 0 4px;color:#0a4fb5;text-transform:none}
+#tlPanel ol,#tlPanel ul{margin:4px 0;padding-left:0;list-style:none}#tlPanel li{margin:6px 0;display:flex;gap:8px}
+#tlPanel .num{flex:none;width:1.7em;height:1.7em;border-radius:50%;background:#e00000;color:#fff;font-weight:800;display:grid;place-items:center;font-size:.85em}
+#tlPanel .dot2{flex:none;width:.5em;height:.5em;border-radius:50%;background:#0a4fb5;margin-top:.55em}
+#tlPanel .lds{font-weight:800}
+#tlPanel .ref{font-size:.75em;color:#555;margin-top:12px}
+@media (max-width:900px){#tl .tlwrap{flex-direction:column}#tlPanel{width:auto;border-left:0;border-top:2px solid #ddd;max-height:48%}#tl.teach canvas{min-width:720px}}
 #acq{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#1b2328;border:1px solid #3d8bff;padding:18px 26px;border-radius:12px;font-weight:800;font-size:20px;z-index:30;text-align:center}
 </style>
-<section id="tl" class="hide"><div class="h"><b id="tlT">12-Lead ECG</b><span id="tlInfo"></span><span class="sp"></span><button id="tl15">Show 15-lead</button><button id="tlTx">Transmit</button><button id="tlClose">Close</button></div><div class="rd" id="tlRead"></div><div class="pv"><canvas id="c12"></canvas></div></section>
+<section id="tl" class="hide"><div class="h"><b id="tlT">12-Lead ECG</b><span id="tlInfo"></span><span class="sp"></span><button id="tlTeach">Findings</button><button id="tl15">Show 15-lead</button><button id="tlTx">Transmit</button><button id="tlClose">Close</button></div><div class="rd" id="tlRead"></div><div class="tlwrap"><div class="pv"><canvas id="c12"></canvas></div><aside id="tlPanel" class="hide"></aside></div></section>
 <div id="acq" class="hide"><span>Acquiring 12-lead…</span><div id="acqT" style="font-size:14px;color:#9fb;margin-top:6px"></div></div>
 
 <!-- ============ INSTRUCTOR ============ -->
@@ -269,6 +281,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 <script src="js/ecg.js"></script>
 <script src="scenarios/all.js"></script>
 <script src="js/version.js"></script>
+<script src="js/teach.js"></script>
 <script src="js/app.js"></script>
 <script src="js/extras.js"></script>
 <script src="js/student.js"></script>

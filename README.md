@@ -24,6 +24,9 @@ A training cardiac monitor plus a bank of 200 paramedic scenarios built on the
 - **Alarms** (adjust each type, priority, limits, volume and timing under Menu → Alarms → Alarm settings): lethal rhythm (VF/VT, asystole), HR, SpO2, EtCO2/RR/apnea and NIBP systolic limits, adult or pediatric. **Silence** mutes for 2 minutes; Menu turns alarms on/off.
 - **Trends**: HR, SpO2, EtCO2 and NIBP plotted over time with every shock, analysis, CPR cycle, pacer change, 12/15-lead, alarm and scenario state marked — use it for debrief. The phone can open it on the monitor (Live → Show trends on monitor).
 
+## Teaching ECG findings
+Any 12/15-lead can be shown in **Findings** view on the monitor: the key findings are circled in red and numbered on the tracing, with an Identify / Interpret / Treat panel (KFD protocol page numbers) beside it, sized for the class to read. Open it from the instructor phone (the button under each 12/15-lead in the Log, or Live → Show ECG findings on monitor), from the debrief Trends screen (button next to each 12/15-lead event), or with the **Findings** button on any printout. Teaching content lives in `js/teach.js`.
+
 ## Put it online (GitHub Pages)
 1. Create a repo (for example `bjohnson316/kfd-sim`) and upload everything in this folder.
 2. Settings → Pages → deploy from the `main` branch, root folder.

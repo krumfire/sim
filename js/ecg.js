@@ -317,6 +317,7 @@
       }
       out[L] = arr;
     });
+    out._beats = all;
     return out;
   }
   G.ECG = { LEADS, PATTERNS: P, RHYTHMS: RH, Scheduler, ecgSample, plethSample, co2Sample, hrFrom, perfusing, twelveLead, PULSELESS_ONLY };

@@ -1,6 +1,10 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '1.9.2';
+self.KFD_VERSION = '2.0.0';
 self.KFD_HISTORY = [
+  { v: '2.0.0', d: '2026-12-13', t: 'Teaching ECG findings', n: [
+    'Findings view on the 12/15-lead printout: key findings circled in red and numbered, with Identify, Interpret and Treat (KFD protocols, page numbers) beside the tracing',
+    'Shown on the monitor screen for the class; covers all 24 12-lead patterns plus rhythm notes',
+    'Open it from the instructor phone (each 12/15-lead in the Log, or Live → Show ECG findings on monitor), from the debrief Trends screen, or with the Findings button on any printout'] },
   { v: '1.9.2', d: '2026-12-13', t: 'Cleaner home screen', n: [
     'Removed the decorative ECG strip from the home screen'] },
   { v: '1.9.1', d: '2026-12-12', t: 'New room code button and daily codes', n: [
