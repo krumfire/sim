@@ -1,6 +1,8 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '1.9.1';
+self.KFD_VERSION = '1.9.2';
 self.KFD_HISTORY = [
+  { v: '1.9.2', d: '2026-12-13', t: 'Cleaner home screen', n: [
+    'Removed the decorative ECG strip from the home screen'] },
   { v: '1.9.1', d: '2026-12-12', t: 'New room code button and daily codes', n: [
     'Each monitor gets a fresh room code automatically the first time it starts each day (a monitor left running keeps its code until restarted)',
     'Menu → Room code → New room code makes a fresh code (tap twice to confirm); connected phones disconnect and rejoin with the new code',

@@ -478,26 +478,6 @@
   }
   function genCode() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
 
-  // ================= HOME PREVIEW =================
-  function homePreview() {
-    const c = $('homeEcg'); const st = Object.assign({}, DEF, { hr: 72 }); const sch = new ECG.Scheduler(() => st); const t0 = performance.now() / 1000;
-    let last = null, lastT = 0;
-    const fit = () => { const r = c.getBoundingClientRect(); c.width = r.width * 2; c.height = r.height * 2; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); };
-    fit(); window.addEventListener('resize', fit);
-    const loop = () => {
-      if ($('home').classList.contains('hide')) return;
-      const t = performance.now() / 1000 - t0; sch.advance(t + 0.05); const x = c.getContext('2d'); const W = c.width, H = c.height;
-      x.strokeStyle = '#3dff6e'; x.lineWidth = 3;
-      for (let tt = lastT; tt < t; tt += 1 / 120) {
-        const px = ((tt % 5) / 5) * W; x.fillStyle = '#000'; x.fillRect(px, 0, 24, H);
-        const v = ECG.ecgSample(sch, 'II', tt, st); const y = H * 0.7 - v * H * 0.4;
-        if (last && px > last[0]) { x.beginPath(); x.moveTo(last[0], last[1]); x.lineTo(px, y); x.stroke(); } last = [px, y];
-      }
-      lastT = t; requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
-  }
-
   // ================= START =================
   function startMonitor() {
     const today = (() => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); })();
@@ -566,7 +546,7 @@
   $('goSolo').addEventListener('click', startSolo);
   $('goBank').addEventListener('click', () => Bank.open());
   const hash = location.hash.replace('#', '');
-  if (hash === 'monitor') startMonitor(); else if (hash === 'solo') startSolo(); else if (hash === 'bank') Bank.open(); else homePreview();
+  if (hash === 'monitor') startMonitor(); else if (hash === 'solo') startSolo(); else if (hash === 'bank') Bank.open();
   if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => { }); }
   window.KFDSIM = { M, Ins, Link, Bank, TL, fromTuple, Snd, LS };
 })();

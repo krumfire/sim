@@ -1,6 +1,9 @@
 # KFD Sim Monitor changelog
 
-Current version: **1.9.1**. The same list appears in the app under Version history.
+Current version: **1.9.2**. The same list appears in the app under Version history.
+
+## 1.9.2 — Cleaner home screen (2026-12-13)
+- Removed the decorative ECG strip from the home screen
 
 ## 1.9.1 — New room code button and daily codes (2026-12-12)
 - Each monitor gets a fresh room code automatically the first time it starts each day (a monitor left running keeps its code until restarted)
