@@ -166,18 +166,19 @@
     if (analyzing) return; Snd.ensure();
     const s = M.live();
     if (s.leadsOff) { M.banner('Connect pads'); return; }
-    if (s.cpr) { M.banner('Motion detected — stop CPR'); M.event('analyze', { result: 'motion detected (CPR not paused)' }); return; }
-    analyzing = true; M.dev.sync = false; M.updDev(); M.banner('Analyzing — stand clear');
-    let n = 0; const iv = setInterval(() => { n++; if (M.live().cpr) { clearInterval(iv); analyzing = false; M.banner('Motion detected — stop CPR'); M.event('analyze', { result: 'motion detected' }); return; } if (n >= 5) { clearInterval(iv); finish(); } }, 1000);
+    const thruCpr = M.is35() && s.cpr;
+    if (s.cpr && !thruCpr) { M.banner('Motion detected — stop CPR'); M.event('analyze', { result: 'motion detected (CPR not paused)' }); return; }
+    analyzing = true; M.dev.sync = false; M.updDev(); M.banner(thruCpr ? 'Analyzing during compressions — continue CPR' : 'Analyzing — stand clear');
+    let n = 0; const iv = setInterval(() => { n++; if (M.live().cpr && !thruCpr) { clearInterval(iv); analyzing = false; M.banner('Motion detected — stop CPR'); M.event('analyze', { result: 'motion detected' }); return; } if (n >= 5) { clearInterval(iv); finish(); } }, 1000);
     function finish() {
       analyzing = false; const s2 = M.live(); const rh = s2.rhythm;
       const shockable = rh === 'vf' || rh === 'fvf' || rh === 'tdp' || (rh === 'vt' && (s2.hr || 0) >= 150) || (rh === 'wpwaf' && (s2.hr || 0) >= 180);
       if (shockable) {
         const peds = s2.age && s2.age !== 'adult';
         if (!M.dev.energy || $('mon').classList.contains('aed')) M.dev.energy = peds ? 50 : 360;
-        M.updDev(); M.banner('Shock advised — charging'); M.event('analyze', { result: 'shock advised' });
+        M.updDev(); M.banner(s2.cpr ? 'Shock advised — continue compressions while charging' : 'Shock advised — charging'); M.event('analyze', { result: 'shock advised' + (thruCpr ? ' (analyzed during CPR)' : '') });
         $('bCharge').click();
-      } else { M.banner('No shock advised — resume CPR if no pulse'); M.event('analyze', { result: 'no shock advised' }); }
+      } else { M.banner(s2.cpr ? 'No shock advised — continue CPR' : 'No shock advised — resume CPR if no pulse'); M.event('analyze', { result: 'no shock advised' + (thruCpr ? ' (analyzed during CPR)' : '') }); }
     }
   });
 
@@ -305,7 +306,7 @@
   const L12 = [['I', 'II', 'III', 'aVR', 'aVL', 'aVF'], ['V1', 'V2', 'V3', 'V4', 'V5', 'V6']];
   const L15 = [['I', 'II', 'III', 'aVR', 'aVL'], ['aVF', 'V1', 'V2', 'V3', 'V4'], ['V5', 'V6', 'V4R', 'V8', 'V9']];
   function liveSize() {
-    const c = LV.c, r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    if (!LV.c) return; const c = LV.c, r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     c.width = Math.max(10, r.width * d); c.height = Math.max(10, r.height * d); LV.d = d;
     const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); LV.prev = {}; LV.lastT = null; liveFrame(true);
   }
@@ -350,8 +351,8 @@
     liveSize(); if (!LV.loop) { LV.loop = true; requestAnimationFrame(() => liveFrame()); }
     M.event(mode === 2 ? '15lead' : '12lead', { pattern: M.p.pattern, live: 1 });
   }
-  X.setLive = setLive;
-  $('bLive').addEventListener('click', () => setLive((LV.mode + 1) % 3));
+  X.setLive = setLive; window.KX = X;
+  $('bLive').addEventListener('click', () => { if (!M.is35()) return; setLive((LV.mode + 1) % 3); });
   window.addEventListener('resize', () => { if (LV.mode) liveSize(); });
   $('layClassic').addEventListener('click', () => { if (LV.mode) setTimeout(liveSize, 50); });
   $('layTouch').addEventListener('click', () => { if (LV.mode) setTimeout(liveSize, 50); });
@@ -396,8 +397,9 @@
   $('stuOn').addEventListener('click', () => setStu(true)); $('stuOff').addEventListener('click', () => setStu(false));
   function stuState() {
     const d = M.dev, aed = $('mon').classList.contains('aed');
-    return { energy: d.energy, charged: d.charged, charging: d.charging, sync: d.sync, pace: d.pace, auto: d.auto, lead: d.lead, mode: aed ? 'aed' : 'manual', cpr: cpr.on, cprText: $('mCpr').textContent, live: LV.mode, allowed: stuOK, scen: M.p.scen || '', alarm: $('mAlarm').classList.contains('on') ? $('mAlarm').textContent : '' };
+    return { energy: d.energy, charged: d.charged, charging: d.charging, sync: d.sync, pace: d.pace, auto: d.auto, lead: d.lead, mode: aed ? 'aed' : 'manual', cpr: cpr.on, cprText: $('mCpr').textContent, live: LV.mode, m35: M.is35(), allowed: stuOK, scen: M.p.scen || '', alarm: $('mAlarm').classList.contains('on') ? $('mAlarm').textContent : '' };
   }
+  X.sendStu = () => sendStu();
   function sendStu() { if (M.sch && K.Link && K.Link.role === 'mon') K.Link.send({ type: 'stu', s: stuState() }); }
   X.ctl = function (a) {
     const id = STU_MAP[a]; if (!id) return;

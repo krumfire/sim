@@ -19,6 +19,10 @@ button{font:inherit;color:inherit;background:var(--pan2);border:1px solid #2a343
 button:active{filter:brightness(1.4)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0b1013;border:1px solid #2a343b;border-radius:8px;min-height:44px;padding:0 10px}
 .hide{display:none!important}
+body.lp15 #b15,body.lp15 #bLive,body.lp15 #tl15,body.lp15 #cLive{display:none!important}
+.lp15n{background:#3a2a00;border:1px solid #a07a00;border-radius:8px;padding:8px 10px;margin:8px 0;color:#fff}
+.lay2{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:6px 8px}.lay2 small{font-size:11px;font-weight:400;opacity:.85;margin-top:2px}
+.lnote{font-size:13px;color:#cfd8de;margin-top:6px;line-height:1.35}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -139,9 +143,9 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
  <div class="top"><span class="dot" id="mDot"></span><b>KFD SIM</b><span id="mScen"></span><span class="sp"></span><span id="mPace"></span><span id="mClock"></span><span id="roomBig"></span><button id="mMenu" style="min-height:34px">Menu</button></div>
  <div class="mid">
   <div class="waves" id="waves">
-   <div class="wv"><span class="lab" style="color:var(--ecg)" id="leadLab">II</span><span class="lab2" id="ecgInfo">x1.0  25 mm/s</span><canvas id="cEcg"></canvas></div>
-   <div class="wv"><span class="lab" style="color:var(--spo2)">SpO2 Pleth</span><canvas id="cSp"></canvas></div>
-   <div class="wv"><span class="lab" style="color:var(--co2)">CO2 mmHg</span><span class="lab2">12.5 mm/s</span><canvas id="cCo"></canvas></div>
+   <div class="wv"><span class="lab" style="color:var(--ecg)" id="leadLab">II</span><span class="lab2" id="ecgInfo">x1.0  25 mm/s</span><canvas id="cEcg" class="wch"></canvas></div>
+   <div class="wv"><span class="lab" style="color:var(--spo2)">SpO2 Pleth</span><canvas id="cSp" class="wch"></canvas></div>
+   <div class="wv"><span class="lab" style="color:var(--co2)">CO2 mmHg</span><span class="lab2">12.5 mm/s</span><canvas id="cCo" class="wch"></canvas></div>
   </div>
   <div class="tiles">
    <div class="tile" id="tHR"><span class="k">HR</span><span class="u">bpm</span><div class="v" id="vHR">---</div><div class="s" id="sHR"></div></div>
@@ -159,7 +163,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
  <div id="codeCard" class="hide"><div class="menu">
   <div class="mh"><b>Menu <span id="menuVer" style="font-size:13px;color:var(--mut);font-weight:600"></span></b><button id="ccClose">Close</button></div>
   <section class="ms code"><div class="ml">Room code</div><div class="c" id="codeBig">----</div><p id="codeStat">Waiting for instructor…</p><p>Enter this code on the instructor or student phone. A new code is made automatically each day.</p><button id="newCode" style="margin-top:10px">New room code</button></section>
-  <section class="ms"><div class="ml">Screen layout</div><div class="seg"><button id="layClassic">Classic</button><button id="layTouch">Touchscreen</button></div></section>
+  <section class="ms"><div class="ml">Screen layout</div><div class="seg"><button id="layClassic" class="lay2">Classic<small>Similar to LIFEPAK 15</small></button><button id="layTouch" class="lay2">Touchscreen<small>Similar to LIFEPAK 35</small></button></div><div id="layNote" class="lnote"></div><div class="lnote" style="font-size:11px;color:#8a99a3">LIFEPAK is a trademark of Stryker. This training app is not made, endorsed or approved by Stryker; layouts are only similar in features.</div></section>
   <section class="ms"><div class="ml">Defibrillator mode</div><div class="seg"><button id="modeMan">Manual</button><button id="modeAed">AED</button></div></section>
   <section class="ms"><div class="ml">Alarms</div><div class="seg"><button id="alOn">On</button><button id="alOff">Off</button></div></section>
   <section class="ms"><div class="ml">Tools</div><div class="grid2"><button id="mTrends">Trends &amp; events</button><button id="cprReset">Reset CPR timer</button><button id="ccSolo">Instructor controls here</button><button id="mHist">Version history</button><button id="mHome">Exit to home</button></div></section>
@@ -284,6 +288,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0
 <script src="js/teach.js"></script>
 <script src="js/app.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/channels.js"></script>
 <script src="js/student.js"></script>
 </body>
 </html>

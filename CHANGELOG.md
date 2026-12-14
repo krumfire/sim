@@ -1,6 +1,23 @@
 # KFD Sim Monitor changelog
 
-Current version: **2.0.0**. The same list appears in the app under Version history.
+Current version: **2.2.1**. The same list appears in the app under Version history.
+
+## 2.2.1 — Layout names linked to the real monitors (2026-12-14)
+- Menu → Screen layout now reads Classic (similar to LIFEPAK 15) and Touchscreen (similar to LIFEPAK 35), with a note that the app is not made or endorsed by Stryker
+
+## 2.2.0 — More channels, pressures, temperatures, ST map (2026-12-14)
+- Touchscreen shows 5 waveform channels (Classic keeps 3); choose what each channel shows in Menu → Waveform channels: pleth, CO2, any ECG lead, or a pressure
+- Invasive pressures: P1 arterial line (waveform, systolic/diastolic and mean), P2 CVP, P3 ICP with CPP; Classic offers P1–P2, Touchscreen P1–P3
+- Temperatures: T1 on Classic, T1–T3 on Touchscreen, in °F with °C below; T1 follows the scenario temperature
+- Turn each line or probe on in Menu → Pressure and temperature; the instructor sets CVP, ICP and T1–T3 on the Live tab
+- Touchscreen ST map on the 12/15-lead printout and the live 12/15-lead view: ST elevation and depression drawn for limb and chest leads, with a summary of affected leads
+
+## 2.1.0 — Layout features match each monitor (2026-12-14)
+- Classic now has only the 12-lead monitor features: no 15-lead and no live 12/15-lead view (buttons removed on the monitor, the printout and the student phone)
+- On Classic, a 15-lead request from the instructor or a debrief link opens a 12-lead; the findings panel explains how to move electrodes for V4R and V8–V9
+- Touchscreen keeps 15-lead and live 12/15-lead, and adds analyze during compressions in AED mode
+- Pediatric energy starts at 1 J on Touchscreen and 2 J on Classic
+- Menu shows which features each layout has
 
 ## 2.0.0 — Teaching ECG findings (2026-12-13)
 - Findings view on the 12/15-lead printout: key findings circled in red and numbered, with Identify, Interpret and Treat (KFD protocols, page numbers) beside the tracing

@@ -10,7 +10,7 @@
   const mmss = s => { s = Math.max(0, Math.floor(s)); return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60); };
 
   // ---------------- default patient ----------------
-  const DEF = { rhythm: 'nsr', hr: 78, spo2: 98, rr: 14, etco2: 38, sbp: 128, dbp: 78, pattern: 'normal', cap: '', cpr: 0, leadsOff: 0, spo2Off: 0, co2Off: 0, capTh: 60, pacePerf: 1, arate: 78, ratio: 3, label: '', scen: '' };
+  const DEF = { rhythm: 'nsr', hr: 78, spo2: 98, rr: 14, etco2: 38, sbp: 128, dbp: 78, pattern: 'normal', cap: '', cpr: 0, leadsOff: 0, spo2Off: 0, co2Off: 0, capTh: 60, pacePerf: 1, arate: 78, ratio: 3, label: '', scen: '', cvp: 8, icp: 10, tF: 98.6 };
   const NUM = ['hr', 'spo2', 'rr', 'etco2', 'sbp', 'dbp'];
   function fromTuple(tp, sc) {
     const o = tp[8] || {}; const bp = String(tp[6] || '0/0').split('/');
@@ -18,7 +18,7 @@
       label: tp[0], rhythm: tp[1], hr: +tp[2] || 0, spo2: +tp[3] || 0, rr: +tp[4] || 0, etco2: +tp[5] || 0, sbp: +bp[0] || 0, dbp: +bp[1] || 0,
       pattern: o.pat || (sc && sc.age !== 'adult' ? 'peds' : 'normal'), cap: o.cap || '', cpr: o.cpr ? 1 : 0, capTh: o.capTh == null ? 60 : o.capTh, pacePerf: o.pp === 0 ? 0 : 1,
       arate: o.arate || 78, ratio: o.ratio || 3, co2Off: o.co2Off ? 1 : 0, spo2Off: o.spo2Off ? 1 : 0, leadsOff: 0, wide: o.wide ? 1 : 0, noRead: o.noRead ? 1 : 0,
-      scen: sc ? sc.id + ' · ' + sc.t : '', age: sc ? sc.age : 'adult'
+      scen: sc ? sc.id + ' · ' + sc.t : '', age: sc ? sc.age : 'adult', tF: o.tF || 98.6
     });
   }
 
@@ -104,7 +104,7 @@
     },
     live() { const s = this.p; s.pace = this.dev.pace; return s; },
     resize() {
-      ['cEcg', 'cSp', 'cCo'].forEach(id => {
+      Array.from(document.querySelectorAll('#waves canvas.wch')).map(c => c.id).forEach(id => {
         const c = $(id), r = c.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
         c.width = Math.max(10, Math.round(r.width * d)); c.height = Math.max(10, Math.round(r.height * d));
         const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
@@ -143,9 +143,17 @@
         const lb = vb[vb.length - 1];
         if (lb.t0 <= t && lb !== this._lb) { this._lb = lb; if (!s.leadsOff && !s.cpr && lb.k !== 'agonal') { Snd.beep(ECG.perfusing(s) ? s.spo2 : 0); this._sm = t; } }
       }
-      this.draw('cEcg', t, 6, (tt) => { if (tt < this.shockArt) return (tt < this.shockArt - 0.5 ? 2.5 * Math.sin(tt * 90) : 0); return ECG.ecgSample(this.sch, this.dev.lead, tt, s); }, 'var(--ecg)', '#3dff6e', -1.6, 2.2);
-      this.draw('cSp', t, 6, (tt) => ECG.plethSample(this.sch, tt, ECG.perfusing(s) ? s : Object.assign({}, s, { sbp: 0 })), '#38d6ff', '#38d6ff', -0.1, 1.5);
-      this.draw('cCo', t, 12, (tt) => ECG.co2Sample(this.sch, tt, s), '#ffd23d', '#ffd23d', 0, 60);
+      const shockFn = (lead) => (tt) => { if (tt < this.shockArt) return (tt < this.shockArt - 0.5 ? 2.5 * Math.sin(tt * 90) : 0); return ECG.ecgSample(this.sch, lead, tt, s); };
+      const perfS = ECG.perfusing(s) ? s : Object.assign({}, s, { sbp: 0 });
+      (this.slots || [{ id: 'cEcg', kind: 'ecg' }, { id: 'cSp', kind: 'pleth' }, { id: 'cCo', kind: 'co2' }]).forEach(sl => {
+        if (sl.kind === 'ecg') this.draw(sl.id, t, 6, shockFn(sl.lead || this.dev.lead), 'var(--ecg)', '#3dff6e', -1.6, 2.2);
+        else if (sl.kind === 'pleth') this.draw(sl.id, t, 6, (tt) => ECG.plethSample(this.sch, tt, perfS), '#38d6ff', '#38d6ff', -0.1, 1.5);
+        else if (sl.kind === 'co2') this.draw(sl.id, t, 12, (tt) => ECG.co2Sample(this.sch, tt, s), '#ffd23d', '#ffd23d', 0, 60);
+        else if (sl.kind === 'art') this.draw(sl.id, t, 6, sl.on ? (tt) => ECG.artSample(this.sch, tt, perfS.sbp ? s : Object.assign({}, s, { sbp: 0 })) : () => null, '', '#ff4d4d', 0, sl.hi || 160);
+        else if (sl.kind === 'cvp') this.draw(sl.id, t, 6, sl.on ? (tt) => ECG.cvpSample(this.sch, tt, s) : () => null, '', '#5ab0ff', 0, sl.hi || 20);
+        else if (sl.kind === 'icp') this.draw(sl.id, t, 6, sl.on ? (tt) => ECG.icpSample(this.sch, tt, s) : () => null, '', '#d98cff', 0, sl.hi || 30);
+      });
+      if (this.onFrame) this.onFrame(t, s);
       this.numerics(s);
       requestAnimationFrame(() => this.frame());
     },
@@ -207,7 +215,8 @@
     },
     sendDev() { Link.send({ type: 'dev', dev: this.dev, label: this.p.label }); },
     event(ev, extra) { Link.send(Object.assign({ type: 'event', ev, rhythm: this.p.rhythm, label: this.p.label, hr: this.p.hr, pattern: this.p.pattern }, extra || {})); },
-    energySteps() { return this.p.age && this.p.age !== 'adult' ? [2, 4, 5, 7, 10, 15, 20, 30, 50, 70, 85, 100, 120, 150, 200] : [100, 120, 150, 200, 300, 360]; },
+    is35() { return $('mon').classList.contains('touch'); },
+    energySteps() { return this.p.age && this.p.age !== 'adult' ? (this.is35() ? [1, 2] : [2]).concat([4, 5, 7, 10, 15, 20, 30, 50, 70, 85, 100, 120, 150, 200]) : [100, 120, 150, 200, 300, 360]; },
     bind() {
       if (this._b) return; this._b = 1; const d = this.dev; const B = (id, f) => $(id).addEventListener('click', () => { Snd.ensure(); f(); this.updDev(); this.sendDev(); });
       B('bEp', () => { const st = this.energySteps(); const i = st.findIndex(v => v > d.energy); d.energy = i < 0 ? st[st.length - 1] : st[i]; d.charged = false; });
@@ -232,7 +241,7 @@
       B('b12', () => this.acquire12(false));
       B('b15', () => this.acquire12(true));
       $('mMenu').addEventListener('click', () => { $('codeCard').classList.remove('hide'); });
-      const setLay = (l) => { $('mon').classList.toggle('touch', l === 'touch'); $('layClassic').classList.toggle('on', l !== 'touch'); $('layTouch').classList.toggle('on', l === 'touch'); LS.set('layout', l); requestAnimationFrame(() => this.resize()); };
+      const setLay = (l) => { $('mon').classList.toggle('touch', l === 'touch'); document.body.classList.toggle('lp15', l !== 'touch'); $('layNote').textContent = l === 'touch' ? 'Touchscreen (similar to LIFEPAK 35) features: 5 waveform channels, 12- and 15-lead with ST map, live 12/15-lead view, pressures P1–P3 and temperatures T1–T3, analyze during CPR (AED), energy 1–360 J' : 'Classic (similar to LIFEPAK 15) features: 3 waveform channels, 12-lead only (no 15-lead, live view or ST map), pressures P1–P2 and temperature T1, CPR must pause to analyze, energy 2–360 J'; if (l !== 'touch' && window.KX && KX.setLive) KX.setLive(0); if (this.dev) { const st = this.energySteps(); if (!st.includes(this.dev.energy) && this.dev.energy < st[0]) this.dev.energy = st[0]; } if (window.KX && KX.sendStu) KX.sendStu(); $('layClassic').classList.toggle('on', l !== 'touch'); $('layTouch').classList.toggle('on', l === 'touch'); LS.set('layout', l); requestAnimationFrame(() => this.resize()); };
       $('layClassic').addEventListener('click', () => setLay('classic'));
       $('layTouch').addEventListener('click', () => setLay('touch'));
       setLay(LS.get('layout', 'classic'));
@@ -242,6 +251,7 @@
     },
     banner(txt) { let b = this._ban; if (!b) { b = this._ban = document.createElement('div'); b.className = 'banner'; $('mon').appendChild(b); } b.textContent = txt; b.style.display = ''; clearTimeout(this._bt); this._bt = setTimeout(() => b.style.display = 'none', 3500); },
     acquire12(f15) {
+      if (f15 && !this.is35()) { this.banner('15-lead not available on Classic — acquiring 12-lead'); f15 = false; }
       const s = this.live();
       if (s.leadsOff) { this.banner('Attach 12-lead electrodes'); return; }
       $('acq').firstElementChild.textContent = f15 ? 'Acquiring 15-lead…' : 'Acquiring 12-lead…';
@@ -254,7 +264,7 @@
   // ================= 12-LEAD PRINTOUT =================
   const TL = {
     s: null, fifteen: false,
-    open(s, f15, teach) { this.s = JSON.parse(JSON.stringify(s)); this.fifteen = !!f15; this.teach = !!teach; $('tl').classList.remove('hide'); this.render(); },
+    open(s, f15, teach) { this.s = JSON.parse(JSON.stringify(s)); this.want15 = !!f15; this.fifteen = !!f15 && M.is35(); this.teach = !!teach; $('tl').classList.remove('hide'); this.render(); },
     render() {
       const s = this.s, c = $('c12'); const pat = ECG.PATTERNS[s.pattern] || ECG.PATTERNS.normal;
       const cols = this.fifteen ? 5 : 4, seg = this.fifteen ? 2 : 2.5;
@@ -316,13 +326,14 @@
       $('tlPanel').innerHTML = `<h2>${esc(tp.title)}</h2>
         <h3>Identify</h3><ol>${(tp.marks || []).map(m => `<li><span class="num">${m.n}</span><span><span class="lds">${esc(m.leads.join(', '))}:</span> ${esc(m.what)}</span></li>`).join('') || '<li><span class="dot2"></span><span>No acute ST/T findings to circle.</span></li>'}
         ${rhy ? `<li><span class="dot2"></span><span><span class="lds">Rhythm:</span> ${esc(rhy.id)}</span></li>` : ''}</ol>
+        ${!this.fifteen && (tp.marks || []).some(m => m.leads.some(L => ['V4R', 'V8', 'V9'].includes(L))) ? `<p class="lp15n">12-lead only on Classic: to see V4R, move the V4 electrode to the right 5th intercostal space; to see V8–V9, move V5–V6 to the posterior positions, then acquire another 12-lead and write the moved leads on the printout.</p>` : ''}
         <h3>Interpret</h3><p style="margin:4px 0">${esc(tp.interp)}</p>
         <h3>Treat (KFD protocols)</h3><ul>${(tp.treat || []).map(t => `<li><span class="dot2"></span><span>${esc(t)}</span></li>`).join('')}${rhy && rhy.tx ? `<li><span class="dot2"></span><span><b>Rhythm:</b> ${esc(rhy.tx)}</span></li>` : ''}</ul>
         <div class="ref">KFD 2026: ${esc(refs)}</div>`;
     }
   };
   $('tlTeach').addEventListener('click', () => { TL.teach = !TL.teach; TL.render(); });
-  $('tl15').addEventListener('click', () => { TL.fifteen = !TL.fifteen; TL.render(); if (TL.fifteen) M.event('15lead', {}); });
+  $('tl15').addEventListener('click', () => { if (!M.is35()) return; TL.fifteen = !TL.fifteen; TL.render(); if (TL.fifteen) M.event('15lead', {}); });
   $('tlTx').addEventListener('click', () => { M.event('transmit', { pattern: TL.s && TL.s.pattern, f15: TL.fifteen }); M.banner((TL.fifteen ? '15' : '12') + '-lead transmitted'); });
   $('tlClose').addEventListener('click', () => { $('tl').classList.add('hide'); });
 
@@ -390,7 +401,8 @@
     renderLive() {
       const P = $('pLive'); const p = this.live;
       const rh = ECG.RHYTHMS, pats = ECG.PATTERNS;
-      const sl = (k, lab, min, max, step) => `<div class="ctl"><label for="r_${k}">${lab}</label><input type="range" id="r_${k}" min="${min}" max="${max}" step="${step || 1}" value="${p[k]}"><output id="o_${k}">${p[k]}</output></div>`;
+      const pv = k => p[k] == null ? (k === 't2' || k === 't3' ? (p.tF == null ? 98.6 : p.tF) : ({ cvp: 8, icp: 10, tF: 98.6 }[k])) : p[k];
+      const sl = (k, lab, min, max, step) => `<div class="ctl"><label for="r_${k}">${lab}</label><input type="range" id="r_${k}" min="${min}" max="${max}" step="${step || 1}" value="${pv(k)}"><output id="o_${k}">${pv(k)}</output></div>`;
       P.innerHTML = `<div class="row2" style="margin-top:0"><button class="resetM">End scenario &amp; reset monitor</button></div>${this.cur ? `<div class="small">Scenario: <b>${esc(this.cur.id)} · ${esc(this.cur.t)}</b></div><div class="stl" style="margin-top:6px">${this.cur.st.map((tp, i) => `<button data-si2="${i}" class="${i === this.curState ? 'cur' : ''}"><span>${i + 1}. ${esc(tp[0])}</span><span class="vt">${esc(ECG.RHYTHMS[tp[1]] || tp[1])} ${tp[2]} · ${tp[6]}</span></button>`).join('')}</div>` : '<p class="small">Pick a scenario, or drive the monitor by hand below.</p>'}
       <div class="row2"><label class="small" style="flex:0 0 auto;align-self:center">Change over</label><select id="rampSel">${[0, 5, 10, 30, 60, 120].map(v => `<option value="${v}" ${+this.ramp === v ? 'selected' : ''}>${v ? v + ' s' : 'instant'}</option>`).join('')}</select></div>
       <div class="row2"><select id="rhSel">${Object.keys(rh).map(k => `<option value="${k}" ${p.rhythm === k ? 'selected' : ''}>${rh[k]}</option>`).join('')}</select></div>
@@ -398,6 +410,8 @@
       ${sl('hr', 'HR', 0, 250)}${sl('spo2', 'SpO2', 50, 100)}${sl('rr', 'Resp', 0, 60)}${sl('etco2', 'EtCO2', 0, 99)}${sl('sbp', 'Systolic', 0, 260)}${sl('dbp', 'Diastolic', 0, 160)}
       <div class="tg" id="tgl">${[['cpr', 'CPR artifact'], ['leadsOff', 'Leads off'], ['spo2Off', 'SpO2 off'], ['co2Off', 'CO2 off']].map(t => `<button data-k="${t[0]}" class="${p[t[0]] ? 'on' : ''}">${t[1]}</button>`).join('')}<button data-k="cap" class="${p.cap === 'shark' ? 'on' : ''}">Shark-fin CO2</button><button id="noPulse">Pulseless (BP 0)</button></div>
       ${sl('capTh', 'Capture mA', 0, 200, 10)}
+      <h3 style="font-size:15px;color:#ffffff;margin:14px 0 4px">Lines and probes (shown when connected on the monitor)</h3>
+      ${sl('cvp', 'CVP', 0, 30)}${sl('icp', 'ICP', 0, 60)}${sl('tF', 'Temp T1 °F', 80, 108, 0.1)}${sl('t2', 'Temp T2 °F', 80, 108, 0.1)}${sl('t3', 'Temp T3 °F', 80, 108, 0.1)}
       <h3 style="font-size:15px;color:#ffffff;margin:14px 0 4px">Show a value on the monitor</h3>
       <div class="tg" id="revBox"><span class="small">Choose a scenario state to get its values.</span></div>
       <div class="row2"><input id="ovTxt" placeholder="e.g. BGL 38 mg/dL"><button id="ovGo">Show</button><button id="ovClr">Clear</button></div>
@@ -410,7 +424,7 @@
       $('rampSel').addEventListener('change', e => { this.ramp = +e.target.value; LS.set('ramp', this.ramp); });
       $('rhSel').addEventListener('change', e => { this.live.rhythm = e.target.value; if (ECG.PULSELESS_ONLY[e.target.value]) { this.live.sbp = 0; this.live.dbp = 0; } push(); this.renderLive(); });
       $('patSel').addEventListener('change', e => { this.live.pattern = e.target.value; push(); });
-      ['hr', 'spo2', 'rr', 'etco2', 'sbp', 'dbp', 'capTh'].forEach(k => { const r = $('r_' + k); r.addEventListener('input', () => { $('o_' + k).textContent = r.value; }); r.addEventListener('change', () => { this.live[k] = +r.value; push(); }); });
+      ['hr', 'spo2', 'rr', 'etco2', 'sbp', 'dbp', 'capTh', 'cvp', 'icp', 'tF', 't2', 't3'].forEach(k => { const r = $('r_' + k); r.addEventListener('input', () => { $('o_' + k).textContent = r.value; }); r.addEventListener('change', () => { this.live[k] = +r.value; push(); }); });
       $('tgl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'noPulse') { this.live.sbp = 0; this.live.dbp = 0; push(); this.renderLive(); return; } const k = b.dataset.k; if (k === 'cap') this.live.cap = this.live.cap === 'shark' ? '' : 'shark'; else this.live[k] = this.live[k] ? 0 : 1; push(); this.renderLive(); });
       $('ovGo').addEventListener('click', () => Link.send({ type: 'overlay', text: $('ovTxt').value }));
       $('ovClr').addEventListener('click', () => Link.send({ type: 'overlay', text: '' }));
@@ -514,7 +528,7 @@
     else if (m.type === 'reset') { window.KFDX && KFDX.resetMonitor(true); }
     else if (m.type === 'teach') { TL.open(Object.assign({}, M.live(), m.s), !!m.s.f15, true); M.event('teach', { pattern: m.s.pattern }); }
     else if (m.type === 'ctl') { window.KFDX && KFDX.ctl && KFDX.ctl(m.a); }
-    else if (m.type === 'show12') { TL.open(M.live(), !!m.f15); M.event(m.f15 ? '15lead' : '12lead', { pattern: M.p.pattern, pushed: 1 }); }
+    else if (m.type === 'show12') { const f = !!m.f15 && M.is35(); if (m.f15 && !f) M.banner('Classic has no 15-lead — showing 12-lead'); TL.open(M.live(), f); M.event(f ? '15lead' : '12lead', { pattern: M.p.pattern, pushed: 1 }); }
     else if (m.type === 'hello') { M.sendDev(); $('codeCard').classList.add('hide'); }
   }
   function insMsg(m) {

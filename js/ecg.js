@@ -300,6 +300,54 @@
     if (s.pace && s.pace.on) return s.pace.ma >= (s.capTh == null ? 60 : s.capTh) && s.capTh !== -1 && s.sbp > 0;
     return (s.sbp || 0) > 0;
   }
+
+  // ---------- invasive pressures ----------
+  function perfBeat(b) { return b.v && b.perf && b.k !== 'p' && b.k !== 'spike'; }
+  function artSample(sch, t, s) {
+    const sbp = s.sbp || 0, dbp = s.dbp || 0; let v = null;
+    if (sbp > 0) {
+      const bs = sch.beats; let shp = 0;
+      for (let i = bs.length - 1; i >= 0; i--) {
+        const b = bs[i]; const x = t - b.t0 - (b.k === 'n' ? (b.noP ? 0.12 : 0.24) : 0.12);
+        if (x > 2) break; if (!perfBeat(b) || x < 0) continue;
+        let y;
+        if (x < 0.09) y = Math.sin((x / 0.09) * Math.PI / 2);
+        else if (x < 0.3) y = 1 - 0.42 * ((x - 0.09) / 0.21);
+        else if (x < 0.34) y = 0.58 - 0.06 * Math.sin(((x - 0.3) / 0.04) * Math.PI);
+        else if (x < 0.4) y = 0.58 + 0.05 * Math.sin(((x - 0.34) / 0.06) * Math.PI);
+        else { const rr = 60 / Math.max(30, s.hr || 70), f = Math.max(0, 1 - (x - 0.4) / Math.max(0.15, rr - 0.44)); y = 0.58 * (Math.exp(2.2 * f) - 1) / (Math.exp(2.2) - 1); }
+        shp = Math.max(shp, y);
+      }
+      v = dbp + (sbp - dbp) * shp;
+    } else v = 6 + 1.5 * Math.sin(t * 0.8);
+    if (s.cpr) v = Math.max(v, 12 + 48 * Math.pow(Math.max(0, Math.sin(t * 2 * Math.PI * 1.85)), 1.6));
+    return v + (rnd() - 0.5) * 0.6;
+  }
+  function cvpSample(sch, t, s) {
+    const c = s.cvp == null ? 8 : s.cvp; let v = c;
+    const bs = sch.beats;
+    for (let i = bs.length - 1; i >= 0; i--) { const b = bs[i]; const x = t - b.t0; if (x > 1.2) break; if (!b.v || x < 0) continue; if (b.k === 'n' && !b.noP) v += 1.6 * g(x, 0.12, 0.04); if (b.k !== 'p' && b.k !== 'spike') v += 0.9 * g(x, 0.32, 0.04) + 1.2 * g(x, 0.62, 0.07); }
+    const rr = Math.max(4, s.rr || 12); v -= 1.2 * Math.sin(t * 2 * Math.PI * rr / 60);
+    if (s.cpr) v += 10 * Math.max(0, Math.sin(t * 2 * Math.PI * 1.85));
+    return v + (rnd() - 0.5) * 0.3;
+  }
+  function icpSample(sch, t, s) {
+    const c = s.icp == null ? 10 : s.icp; let v = c; const k = 1 + c / 25;
+    const bs = sch.beats;
+    for (let i = bs.length - 1; i >= 0; i--) { const b = bs[i]; const x = t - b.t0 - 0.25; if (x > 1.2) break; if (!perfBeat(b) || x < 0) continue; v += k * (2.2 * g(x, 0.06, 0.03) + (c > 20 ? 2.6 : 1.4) * g(x, 0.16, 0.04) + 0.9 * g(x, 0.3, 0.04)); }
+    const rr = Math.max(4, s.rr || 12); v += 0.8 * Math.sin(t * 2 * Math.PI * rr / 60);
+    return v + (rnd() - 0.5) * 0.3;
+  }
+  // ST deviation (mm) at J+40 ms for one lead; null when not measurable
+  const NO_ST = { vf: 1, fvf: 1, asys: 1, vt: 1, tdp: 1, agonal: 1, pvt: 1 };
+  function stDev(s, lead) {
+    if (NO_ST[s.rhythm] || (s.pace && s.pace.on)) return null;
+    const pat = P[s.pattern] || P.normal;
+    const b = { k: 'n', t0: 0, v: 1, perf: 1, pr: 0.16, wide: s.wide };
+    const wide = (s.wide || pat.wide || pat.lbbb) ? 1 : 0; const qrs = wide ? 0.14 : (pat.rbbb ? 0.12 : 0.085);
+    const j = 0.16 + qrs; const base = beatValue(b, 0.13, lead, s);
+    return Math.round((beatValue(b, j + 0.04, lead, s) - base) * 100) / 10;
+  }
   // build a static 10-second 12-lead
   function twelveLead(s, leads) {
     const st = Object.assign({}, s, { cpr: 0, leadsOff: 0 });
@@ -320,5 +368,5 @@
     out._beats = all;
     return out;
   }
-  G.ECG = { LEADS, PATTERNS: P, RHYTHMS: RH, Scheduler, ecgSample, plethSample, co2Sample, hrFrom, perfusing, twelveLead, PULSELESS_ONLY };
+  G.ECG = { artSample, cvpSample, icpSample, stDev, LEADS, PATTERNS: P, RHYTHMS: RH, Scheduler, ecgSample, plethSample, co2Sample, hrFrom, perfusing, twelveLead, PULSELESS_ONLY };
 })(window);

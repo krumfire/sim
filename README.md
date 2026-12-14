@@ -24,6 +24,12 @@ A training cardiac monitor plus a bank of 200 paramedic scenarios built on the
 - **Alarms** (adjust each type, priority, limits, volume and timing under Menu → Alarms → Alarm settings): lethal rhythm (VF/VT, asystole), HR, SpO2, EtCO2/RR/apnea and NIBP systolic limits, adult or pediatric. **Silence** mutes for 2 minutes; Menu turns alarms on/off.
 - **Trends**: HR, SpO2, EtCO2 and NIBP plotted over time with every shock, analysis, CPR cycle, pacer change, 12/15-lead, alarm and scenario state marked — use it for debrief. The phone can open it on the monitor (Live → Show trends on monitor).
 
+## Screen layouts and features
+Menu → Screen layout. **Classic** (similar to LIFEPAK 15) has that monitor's feature set: 12-lead only (no 15-lead, no live 12-lead view), CPR must pause for the AED to analyze, energy 2–360 J. **Touchscreen** (similar to LIFEPAK 35) has that monitor's features: 12- and 15-lead, live 12/15-lead view, AED analysis during compressions, energy 1–360 J. LIFEPAK is a Stryker trademark; this app is not made or endorsed by Stryker. The student phone follows the layout. On Classic, a 15-lead request opens a 12-lead, and the findings panel explains how to move electrodes for V4R and V8–V9.
+
+## Channels, pressures, temperatures, ST map
+Menu → Pressure and temperature turns on P1 ART, P2 CVP, P3 ICP and temperature probes (Classic: P1–P2 and T1; Touchscreen: P1–P3 and T1–T3). Menu → Waveform channels picks what each channel shows (Classic 3 channels, Touchscreen 5): pleth, CO2, any ECG lead or a connected pressure. The arterial line follows the patient's systolic/diastolic and shows the mean; ICP shows CPP when an arterial line is connected. T1 follows the scenario temperature; the instructor sets CVP, ICP and T1–T3 on the Live tab. On Touchscreen, the 12/15-lead printout and the live 12/15-lead view show an ST map (ST at J+40 ms drawn for limb and chest leads, with affected leads listed). Code: `js/channels.js`.
+
 ## Teaching ECG findings
 Any 12/15-lead can be shown in **Findings** view on the monitor: the key findings are circled in red and numbered on the tracing, with an Identify / Interpret / Treat panel (KFD protocol page numbers) beside it, sized for the class to read. Open it from the instructor phone (the button under each 12/15-lead in the Log, or Live → Show ECG findings on monitor), from the debrief Trends screen (button next to each 12/15-lead event), or with the **Findings** button on any printout. Teaching content lives in `js/teach.js`.
 

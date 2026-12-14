@@ -67,6 +67,7 @@
 #stu .sgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #stu .sgrid3{display:grid;grid-template-columns:1fr minmax(84px,1fr) 1fr;gap:10px;align-items:center}
 #stu .sval{text-align:center;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+#stu.lp15 [data-a="l15"],#stu.lp15 #sLive{display:none!important}
 #stu.aed .man,#stu.aed #sTabPace,#stu.aed [data-g="3"].sg .sgrid2:first-child,#stu.aed #sLive,#stu.aed #sAuto,#stu.aed #sLead{display:none!important}
 #stu.aed .stabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 #stu.blocked .spages,#stu.blocked .stabs{opacity:.35;pointer-events:none}
@@ -77,7 +78,7 @@
   function render() {
     const root = $('stu');
     if (!S) return;
-    root.classList.toggle('aed', S.mode === 'aed'); root.classList.toggle('blocked', !S.allowed);
+    root.classList.toggle('aed', S.mode === 'aed'); root.classList.toggle('blocked', !S.allowed); root.classList.toggle('lp15', S.m35 === false);
     const e = $('sEnergy');
     e.textContent = S.charging ? 'Charging ' + S.energy + ' J…' : S.charged ? S.energy + ' J CHARGED' : (S.mode === 'aed' ? 'AED mode' : (S.energy || '---') + ' J');
     e.classList.toggle('charged', !!S.charged);
