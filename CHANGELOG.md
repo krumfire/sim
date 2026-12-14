@@ -1,6 +1,10 @@
 # KFD Sim Monitor changelog
 
-Current version: **2.5.1**. The same list appears in the app under Version history.
+Current version: **2.5.2**. The same list appears in the app under Version history.
+
+## 2.5.2 — Classic number column (2026-12-14)
+- Classic keeps every number in one column at the far left: HR (a little shorter), SpO2, CO2, then a taller NIBP, then any pressures or temperatures
+- Classic waveforms use the full height beside that column; upright phones now use the same left column
 
 ## 2.5.1 — Classic numbers beside their waveforms (2026-12-14)
 - Classic now also shows HR, SpO2 and CO2 to the left of their own waveforms; NIBP, temperature and pressures sit in a row under the waveforms

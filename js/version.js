@@ -1,6 +1,9 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '2.5.1';
+self.KFD_VERSION = '2.5.2';
 self.KFD_HISTORY = [
+  { v: '2.5.2', d: '2026-12-14', t: 'Classic number column', n: [
+    'Classic keeps every number in one column at the far left: HR (a little shorter), SpO2, CO2, then a taller NIBP, then any pressures or temperatures',
+    'Classic waveforms use the full height beside that column; upright phones now use the same left column'] },
   { v: '2.5.1', d: '2026-12-14', t: 'Classic numbers beside their waveforms', n: [
     'Classic now also shows HR, SpO2 and CO2 to the left of their own waveforms; NIBP, temperature and pressures sit in a row under the waveforms',
     'The side button columns are unchanged; upright phones keep the numbers in a row'] },

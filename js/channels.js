@@ -138,6 +138,10 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
 #mon.side .tstrip .tile{flex:1 1 0;min-width:0;min-height:62px!important;border:2px solid currentColor;border-radius:10px;padding:2px 8px}
 #mon.side .tstrip .tile .u{display:none}#mon.side .tstrip .tile .v{margin-top:14px}
 @media (max-height:520px){#mon.side .tstrip .tile{min-height:44px!important}#mon.side .tile .k,#mon.side .tile .s{font-size:10px}#mon.side .tile .u{display:none}}
+
+#mon.side:not(.touch) .tiles .tile{border-bottom:1px solid var(--line)}
+#mon.side:not(.touch) #tBp{border-top:1px solid var(--line)}
+@media (max-width:700px) and (orientation:portrait){#mon.side:not(.touch) .mid{grid-template-columns:minmax(104px,30%) minmax(0,1fr)!important}#mon.side:not(.touch) .tile .k{font-size:11px}#mon.side:not(.touch) .tile .u{display:none}#mon.side:not(.touch) .tile .s{font-size:10px}}
 `;
   document.head.appendChild(st);
 
@@ -182,7 +186,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
       T.appendChild(d);
     });
     const n = 4 + act.length;
-    const side = !(innerWidth <= 700 && innerHeight > innerWidth);
+    const side = m === 'lp15' || !(innerWidth <= 700 && innerHeight > innerWidth);
     $('mon').classList.toggle('side', side);
     T.style.gridTemplateRows = ''; T.style.gridTemplateColumns = '';
     if (side) {
@@ -191,6 +195,17 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
       const tileFor = x => x === 'ecg' ? 'tHR' : x === 'pleth' ? 'tSp' : x === 'co2' ? 'tCo' : (PRES[x] && isOn(x)) ? 'tx_' + x : null;
       const used = new Set();
       sl.forEach((x, i) => { const id = tileFor(x); if (id && $(id) && !used.has(id)) { used.add(id); $(id).style.gridRow = String(i + 1); } });
+      if (m === 'lp15') {
+        // Classic: every number stays in the far-left column — HR/SpO2/CO2 beside their waveforms, then a tall NIBP row, then any others
+        const extra = Array.from(T.querySelectorAll('.tile')).filter(t => !used.has(t.id) && t.id !== 'tBp');
+        $('tBp').style.gridRow = String(sl.length + 1);
+        extra.forEach((t, i) => { t.style.gridRow = String(sl.length + 2 + i); });
+        // numbers column runs on its own rows (like the real unit); waveforms keep the full height
+        T.style.gridTemplateRows = ['1.15fr'].concat(Array(sl.length - 1).fill('1fr')).concat(['1.4fr']).concat(extra.map(() => '0.8fr')).join(' ');
+        W.style.gridTemplateRows = '1.7fr ' + Array(sl.length - 1).fill('1fr').join(' '); T.style.gridTemplateColumns = 'minmax(0,1fr)';
+        strip.classList.add('empty');
+        updTiles(); requestAnimationFrame(fitSide); return;
+      }
       // rows with no numeric of their own (extra ECG leads) take NIBP and temperatures; the rest go in the strip
       const free = sl.map((x, i) => i).filter(i => !sl[i] || !Array.from(used).some(id => $(id).style.gridRow === String(i + 1)));
       Array.from(T.querySelectorAll('.tile')).forEach(t => {
