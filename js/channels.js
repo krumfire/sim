@@ -41,8 +41,103 @@
 #tlStA .sum{font-size:15px;line-height:1.35;margin-top:6px}
 #tl .h #tlSt.on{background:var(--acc);border-color:var(--acc);color:#fff}
 body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
-#liveSt{position:absolute;right:6px;top:6px;width:min(300px,40%);height:150px;z-index:4;border:1px solid #2a343b;border-radius:10px;pointer-events:none}
-@media (max-width:900px){#tlStA{width:auto;border-left:0;border-top:2px solid #ddd;max-height:46%}#tlStA canvas{height:260px!important}}
+/* Classic: therapy keys on one side of the screen, monitoring keys on the other */
+@media not all and (max-width:700px) and (orientation:portrait){
+ #mon:not(.touch){grid-template-columns:minmax(96px,8.5%) minmax(0,1fr) minmax(118px,10.5%);grid-template-rows:auto minmax(0,1.25fr) minmax(0,1fr)}
+ #mon:not(.touch) .top{grid-column:1/-1;grid-row:1}
+ #mon:not(.touch) .mid{grid-column:2;grid-row:2/4}
+ #mon:not(.touch) #mBar{display:contents}
+ #mon:not(.touch) #mBar>.grp{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:6px;padding:8px 6px;border:0;background:#05080a;overflow-y:auto;overflow-x:hidden;min-height:0}
+ #mon:not(.touch) #mBar>.grp>*{width:100%;min-width:0;padding:0 4px;font-size:14px}
+ #mon:not(.touch) #mBar>.grp .val{grid-column:1/-1;order:-1;text-align:center;font-size:17px;padding:2px 0}
+ #mon:not(.touch) #mBar>.grp:nth-child(1){grid-column:3;grid-row:2;border-left:1px solid var(--line)}
+ #mon:not(.touch) #mBar>.grp:nth-child(3){grid-column:3;grid-row:3;border-left:1px solid var(--line);border-top:1px solid var(--line)}
+ #mon:not(.touch) #mBar>.grp:nth-child(2){grid-column:1;grid-row:2;border-right:1px solid var(--line);grid-template-columns:1fr}
+ #mon:not(.touch) #mBar>.grp:nth-child(4){grid-column:1;grid-row:3;border-right:1px solid var(--line);border-top:1px solid var(--line);grid-template-columns:1fr}
+ #mon:not(.touch) #bAnalyze,#mon:not(.touch) #bCharge,#mon:not(.touch) #bShock,#mon:not(.touch) #bPace{grid-column:1/-1}
+ #mon:not(.touch) #bCharge,#mon:not(.touch) #bShock{min-height:56px;font-size:17px}
+ #mon:not(.touch).aed #mBar>.grp:nth-child(1){grid-row:2/4}
+ #mon:not(.touch).aed #mBar>.grp:nth-child(2){grid-row:2/4}
+ #mon:not(.touch).swap{grid-template-columns:minmax(118px,10.5%) minmax(0,1fr) minmax(96px,8.5%)}
+ #mon:not(.touch).swap #mBar>.grp:nth-child(1),#mon:not(.touch).swap #mBar>.grp:nth-child(3){grid-column:1;border-left:0;border-right:1px solid var(--line)}
+ #mon:not(.touch).swap #mBar>.grp:nth-child(2),#mon:not(.touch).swap #mBar>.grp:nth-child(4){grid-column:3;border-right:0;border-left:1px solid var(--line)}
+ #mon:not(.touch) .tiles{border-left:1px solid var(--line)}
+}
+@media not all and (max-width:700px) and (orientation:portrait){ @media (max-height:520px){
+ #mon:not(.touch){grid-template-columns:minmax(150px,19%) minmax(0,1fr) minmax(112px,13%);grid-template-rows:auto repeat(3,minmax(0,1fr))}
+ #mon:not(.touch).swap{grid-template-columns:minmax(112px,13%) minmax(0,1fr) minmax(150px,19%)}
+ #mon:not(.touch) .mid{grid-row:2/5}
+ #mon:not(.touch) #mBar>.grp{gap:4px;padding:4px;border-top:0!important}
+ #mon:not(.touch) #mBar>.grp>*{min-height:34px;font-size:12px}
+ #mon:not(.touch) #mBar>.grp .val{font-size:14px}
+ #mon:not(.touch) #mBar>.grp:nth-child(1){grid-row:2/5}
+ #mon:not(.touch) #mBar>.grp:nth-child(2){grid-row:2;grid-template-columns:1fr 1fr}
+ #mon:not(.touch) #mBar>.grp:nth-child(3){grid-column:1;grid-row:3;border-left:0;border-right:1px solid var(--line);grid-template-columns:1fr auto 1fr}
+ #mon:not(.touch) #mBar>.grp:nth-child(3) .val{grid-column:auto;order:0;font-size:12px;min-width:0}
+ #mon:not(.touch) #mBar>.grp:nth-child(3) #bPace{grid-column:1/-1}
+ #mon:not(.touch) #mBar>.grp:nth-child(4){grid-row:4;grid-template-columns:1fr 1fr}
+ #mon:not(.touch) #mBar>.grp:nth-child(2),#mon:not(.touch) #mBar>.grp:nth-child(4){border-top:1px solid var(--line)}
+ #mon:not(.touch).swap #mBar>.grp:nth-child(3){grid-column:3;border-right:0;border-left:1px solid var(--line)}
+ #mon:not(.touch) #bCharge,#mon:not(.touch) #bShock{min-height:44px;font-size:14px}
+} }
+
+/* Touchscreen: therapy hard keys in a narrow column right of the screen; other functions as soft keys along the bottom of the screen */
+@media not all and (max-width:700px) and (orientation:portrait){
+ #mon.touch{grid-template-columns:minmax(0,7fr) minmax(0,3fr) minmax(0,7fr) minmax(104px,9%)!important;grid-template-rows:auto minmax(0,1fr) auto!important}
+ #mon.touch .top{grid-column:1/-1;grid-row:1}
+ #mon.touch .mid{grid-column:1/4;grid-row:2;padding:6px 6px 0}
+ #mon.touch #mBar{display:contents}
+ #mon.touch #mBar>.grp{display:flex!important;flex-direction:row;gap:5px;padding:6px 3px;border:0;background:#05080a;min-width:0;align-items:stretch;grid-row:3;overflow:hidden}
+ #mon.touch #mBar>.grp>*{flex:1 1 0;min-width:0;width:auto;min-height:48px;font-size:13px;line-height:1.1;padding:0 3px;border-radius:10px;grid-column:auto;order:0}
+ #mon.touch #mBar>.grp .val{display:flex;align-items:center;justify-content:center;font-size:13px;flex:0.9 1 0}
+ #mon.touch #mBar>.grp:nth-child(4){grid-column:1;padding-left:6px}
+ #mon.touch #mBar>.grp:nth-child(2){grid-column:2;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+ #mon.touch #mBar>.grp:nth-child(3){grid-column:3}
+ #mon.touch #mBar #bPace{flex:1.3 1 0}
+ #mon.touch #mBar>.grp:nth-child(1){grid-column:4;grid-row:2/4;display:grid!important;grid-template-columns:1fr 1fr;align-content:start;gap:8px;padding:10px 8px;border-left:1px solid var(--line);overflow-y:auto}
+ #mon.touch #mBar>.grp:nth-child(1)>*{min-height:44px;font-size:14px;width:100%}
+ #mon.touch #mBar #vJ{order:1;grid-column:1/-1;font-size:20px;min-height:30px}
+ #mon.touch #mBar #bEm{order:2}#mon.touch #mBar #bEp{order:3}
+ #mon.touch #mBar #bCharge{order:4;grid-column:1/-1;min-height:72px;font-size:17px;border-radius:14px}
+ #mon.touch #mBar #bShock{order:5;grid-column:1/-1;min-height:72px;font-size:17px;border-radius:14px}
+ #mon.touch #mBar #bAnalyze{order:6;grid-column:1/-1;min-height:52px}
+ #mon.touch #mBar #bSync{order:7;font-size:13px}#mon.touch #mBar #bDis{order:8;font-size:13px}#mon.touch #mBar #bSync,#mon.touch #mBar #bDis{grid-column:1/-1;min-height:40px}
+ #mon.touch.aed #mBar>.grp:nth-child(2){grid-column:2/4}
+ #mon.touch.aed #mBar>.grp:nth-child(3){display:none!important}
+}
+@media not all and (max-width:700px) and (orientation:portrait){ @media (max-height:520px){
+ #mon.touch #mBar>.grp>*{min-height:38px;font-size:11px}
+ #mon.touch #mBar>.grp:nth-child(1){gap:5px;padding:6px}
+ #mon.touch #mBar>.grp:nth-child(1)>*{min-height:34px;font-size:12px}
+ #mon.touch #mBar #bCharge,#mon.touch #mBar #bShock{min-height:46px;font-size:14px}
+ #mon.touch #mBar #bAnalyze{min-height:38px}
+ #mon.touch #mBar #vJ{font-size:15px;min-height:22px}
+} }
+
+@media not all and (max-width:700px) and (orientation:portrait){ @media (max-width:1100px) and (min-height:521px){
+ #mon.touch{grid-template-rows:auto minmax(0,1fr) auto auto!important}
+ #mon.touch #mBar>.grp:nth-child(4){grid-column:1/4;grid-row:3}
+ #mon.touch #mBar>.grp:nth-child(2){grid-column:1;grid-row:4;border:0;padding-left:6px}
+ #mon.touch #mBar>.grp:nth-child(3){grid-column:2/4;grid-row:4}
+ #mon.touch #mBar>.grp:nth-child(1){grid-row:2/5}
+ #mon.touch #mBar>.grp:not(:nth-child(1))>*{font-size:12px}
+ #mon.touch.aed #mBar>.grp:nth-child(2){grid-column:1/4}
+} }
+@media not all and (max-width:700px) and (orientation:portrait){ @media (max-height:520px){ #mon.touch #mBar>.grp:not(:nth-child(1))>*{font-size:10.5px;padding:0 1px;letter-spacing:-.2px} } }
+
+/* Numerics beside their own waveform (both layouts, except upright phones) */
+.tstrip{display:none}
+#mon.side .mid{grid-template-columns:minmax(118px,19%) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;gap:6px}
+#mon.side .tiles{order:0;grid-column:1;grid-row:1;display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#05080a;min-height:0}
+#mon.side .waves{grid-column:2;grid-row:1}
+#mon.side:not(.touch) .mid{gap:0}#mon.side:not(.touch) .tiles{border-radius:0;border-width:0 1px 0 0}#mon.side:not(.touch) .waves{border-right:0}#mon.side:not(.touch) .tstrip{padding:0;gap:0;border-top:1px solid var(--line)}#mon.side:not(.touch) .tstrip .tile{border:0;border-left:5px solid currentColor;border-right:1px solid var(--line);border-radius:0;background:#070a0c}
+#mon.side .tiles .tile{min-height:0!important;border:0;border-bottom:1px solid var(--line);border-left:5px solid currentColor;border-radius:0;background:#070a0c;padding:2px 8px;grid-column:1}
+#mon.side .tile .v{margin-top:8px;line-height:1}
+#mon.side .tstrip{display:flex;grid-column:1/3;grid-row:2;gap:6px;min-height:0}
+#mon.side .tstrip.empty{display:none}
+#mon.side .tstrip .tile{flex:1 1 0;min-width:0;min-height:62px!important;border:2px solid currentColor;border-radius:10px;padding:2px 8px}
+#mon.side .tstrip .tile .u{display:none}#mon.side .tstrip .tile .v{margin-top:14px}
+@media (max-height:520px){#mon.side .tstrip .tile{min-height:44px!important}#mon.side .tile .k,#mon.side .tile .s{font-size:10px}#mon.side .tile .u{display:none}}
 `;
   document.head.appendChild(st);
 
@@ -75,8 +170,10 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
     W.style.gridTemplateRows = (m === 'lp35' ? '1.5fr ' : '2.1fr ') + Array(sl.length - 1).fill('1fr').join(' ');
     M.slots = out;
     // tiles
-    const T = document.querySelector('#mon .tiles');
-    T.querySelectorAll('.xtile').forEach(t => t.remove());
+    const T = document.querySelector('#mon .tiles'), mid = document.querySelector('#mon .mid');
+    document.querySelectorAll('#mon .xtile').forEach(t => t.remove());
+    let strip = $('tStrip'); if (!strip) { strip = document.createElement('div'); strip.id = 'tStrip'; strip.className = 'tstrip'; mid.appendChild(strip); }
+    ['tHR', 'tSp', 'tCo', 'tBp'].forEach(id => { const t = $(id); t.style.gridRow = ''; t.querySelector('.v').style.fontSize = ''; T.appendChild(t); });
     act.forEach(k => {
       const d = document.createElement('div'); d.className = 'tile xtile'; d.id = 'tx_' + k;
       const P = PRES[k];
@@ -85,18 +182,47 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
       T.appendChild(d);
     });
     const n = 4 + act.length;
-    T.classList.toggle('many', n > 5);
+    const side = !(innerWidth <= 700 && innerHeight > innerWidth);
+    $('mon').classList.toggle('side', side);
     T.style.gridTemplateRows = ''; T.style.gridTemplateColumns = '';
-    const cols = getComputedStyle(T).gridTemplateColumns.split(' ').length > 1;
-    const short = M.is35() && innerHeight < 520 && n > 4; T.classList.toggle('short', short);
-    if (short) T.style.gridTemplateColumns = `repeat(${n},minmax(0,1fr))`;
-    else if (cols || M.is35()) T.style.gridTemplateColumns = `repeat(${Math.min(n, innerWidth < 700 ? 4 : n > 6 ? Math.ceil(n / 2) : n)},minmax(0,1fr))`;
-    else if (T.clientHeight / n < 66) { T.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))'; T.style.gridTemplateRows = `repeat(${Math.ceil(n / 2)},minmax(0,1fr))`; }
-    else T.style.gridTemplateRows = '1.3fr ' + Array(n - 1).fill('1fr').join(' ');
-    updTiles();
+    if (side) {
+      // numerics beside their own waveform; the rest in a strip under the waveforms
+      T.classList.remove('many', 'short');
+      const tileFor = x => x === 'ecg' ? 'tHR' : x === 'pleth' ? 'tSp' : x === 'co2' ? 'tCo' : (PRES[x] && isOn(x)) ? 'tx_' + x : null;
+      const used = new Set();
+      sl.forEach((x, i) => { const id = tileFor(x); if (id && $(id) && !used.has(id)) { used.add(id); $(id).style.gridRow = String(i + 1); } });
+      // rows with no numeric of their own (extra ECG leads) take NIBP and temperatures; the rest go in the strip
+      const free = sl.map((x, i) => i).filter(i => !sl[i] || !Array.from(used).some(id => $(id).style.gridRow === String(i + 1)));
+      Array.from(T.querySelectorAll('.tile')).forEach(t => {
+        if (used.has(t.id)) return;
+        const noWave = t.id === 'tBp' || /^tx_t/.test(t.id);
+        if (noWave && free.length) { t.style.gridRow = String(free.shift() + 1); used.add(t.id); return; }
+        strip.appendChild(t);
+      });
+      T.style.gridTemplateRows = W.style.gridTemplateRows; T.style.gridTemplateColumns = 'minmax(0,1fr)';
+      strip.classList.toggle('empty', !strip.children.length);
+    } else {
+      const cols = getComputedStyle(T).gridTemplateColumns.split(' ').length > 1;
+      T.classList.toggle('many', n > 4 || innerWidth <= 700);
+      const short = m === 'lp35' && innerHeight < 520; T.classList.toggle('short', short);
+      if (short) T.style.gridTemplateColumns = `repeat(${n},minmax(0,1fr))`;
+      else if (cols || m === 'lp35') T.style.gridTemplateColumns = `repeat(${Math.min(n, innerWidth < 700 ? 4 : n > 6 ? Math.ceil(n / 2) : n)},minmax(0,1fr))`;
+      else if (T.clientHeight / n < 66) { T.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))'; T.style.gridTemplateRows = `repeat(${Math.ceil(n / 2)},minmax(0,1fr))`; }
+      else T.style.gridTemplateRows = '1.3fr ' + Array(n - 1).fill('1fr').join(' ');
+    }
+    updTiles(); requestAnimationFrame(fitSide);
+  }
+  function fitSide() {
+    if (!$('mon').classList.contains('side')) return;
+    document.querySelectorAll('#mon .tiles .tile, #tStrip .tile').forEach(t => {
+      const v = t.querySelector('.v'); const h = t.clientHeight, w = t.clientWidth; if (!h || !w) return;
+      const len = Math.max(3, (v.textContent || '').length);
+      const strip = t.parentElement.id === 'tStrip';
+      v.style.fontSize = Math.max(13, Math.min(h * (strip ? 0.36 : 0.5), (w - 20) / (len * 0.62), 92)) + 'px';
+    });
   }
   const origResize = M.resize.bind(M);
-  M.resize = function () { build(); origResize(); };
+  M.resize = function () { build(); origResize(); requestAnimationFrame(fitSide); };
 
   // ---------- numbers ----------
   function artRange() {
@@ -122,6 +248,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
     if (isOn('p2')) set('p2', Math.round(s.cvp == null ? 8 : s.cvp), 'mean');
     if (isOn('p3')) { const icp = Math.round(s.icp == null ? 10 : s.icp); set('p3', icp, map != null ? 'CPP ' + (map - icp) : 'mean'); }
     const tc = { t1: s.tF, t2: s.t2 == null ? s.tF : s.t2, t3: s.t3 == null ? s.tF : s.t3 };
+    fitSide();
     ['t1', 't2', 't3'].forEach(k => { if (isOn(k)) { const f = tc[k] == null ? 98.6 : tc[k]; set(k, fmtT(f), fmtT((f - 32) / 1.8) + ' °C'); } });
   }
   setInterval(updTiles, 600);
@@ -138,6 +265,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
     const a = avail(), sl = cfg();
     sec.innerHTML = `<div class="ml">Pressure and temperature (${model() === 'lp35' ? 'P1–P3, T1–T3' : 'P1–P2, T1'})</div>
       <div class="tgw">${a.p.map(k => `<button data-ch="${k}" class="${on[k] ? 'on' : ''}">${PRES[k].lab}</button>`).join('')}${a.t.map(k => `<button data-ch="${k}" class="${on[k] ? 'on' : ''}">Temp ${TEMPS[k]}</button>`).join('')}</div>
+      ${model() === 'lp15' ? `<div class="ml" style="margin-top:12px">Button sides</div><div class="seg"><button id="sideR" class="${swap ? '' : 'on'}">Therapy keys right</button><button id="sideL" class="${swap ? 'on' : ''}">Therapy keys left</button></div>` : ''}
       <div class="ml" style="margin-top:12px">Waveform channels (${a.n})</div>
       <div class="slr"><span>1</span><span style="font-weight:400">ECG — lead chosen with the Lead button</span></div>
       ${sl.slice(1).map((x, i) => `<label class="slr"><span>${i + 2}</span><select data-slot="${i + 1}">${slotOpts(x)}</select></label>`).join('')}
@@ -153,8 +281,12 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
     sec.querySelectorAll('select[data-slot]').forEach(s => s.addEventListener('change', () => {
       const m = model(), c = cfg(); c[+s.dataset.slot] = s.value; slots[m] = c; LS.set(m === 'lp35' ? 'slots35' : 'slots15', c); apply();
     }));
+    if ($('sideR')) { $('sideR').addEventListener('click', () => setSwap(false)); $('sideL').addEventListener('click', () => setSwap(true)); }
     $('slotDef').addEventListener('click', () => { const m = model(); slots[m] = DEFSLOTS[m].slice(); LS.set(m === 'lp35' ? 'slots35' : 'slots15', slots[m]); apply(); });
   }
+  let swap = LS.get('swapSides', false);
+  function setSwap(v) { swap = v; LS.set('swapSides', v); $('mon').classList.toggle('swap', v); renderMenu(); M.resize(); }
+  $('mon').classList.toggle('swap', swap);
   function apply() { renderMenu(); build(true); M.resize(); }
   renderMenu();
   ['layClassic', 'layTouch'].forEach(id => $(id).addEventListener('click', () => { renderMenu(); setTimeout(() => { build(true); M.resize(); stLive(); }, 30); }));

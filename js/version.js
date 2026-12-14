@@ -1,6 +1,21 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '2.2.1';
+self.KFD_VERSION = '2.5.1';
 self.KFD_HISTORY = [
+  { v: '2.5.1', d: '2026-12-14', t: 'Classic numbers beside their waveforms', n: [
+    'Classic now also shows HR, SpO2 and CO2 to the left of their own waveforms; NIBP, temperature and pressures sit in a row under the waveforms',
+    'The side button columns are unchanged; upright phones keep the numbers in a row'] },
+  { v: '2.5.0', d: '2026-12-14', t: 'Touchscreen numbers beside their waveforms', n: [
+    'Touchscreen shows each number to the left of its own waveform: HR beside the ECG, SpO2 beside the pleth, CO2 beside capnography, and each pressure beside its trace',
+    'Rows with no number of their own (extra ECG leads) hold NIBP and temperatures; anything left over sits in a strip under the waveforms',
+    'Numbers resize to fit their row; upright phones keep the numbers in a row across the top'] },
+  { v: '2.4.0', d: '2026-12-14', t: 'Touchscreen keys placed like the newer monitor', n: [
+    'Touchscreen now has a narrow column of therapy keys right of the screen, top to bottom: energy, Charge, Shock, Analyze, then Sync and Disarm',
+    'All other functions are soft keys along the bottom of the screen: 12/15-lead, live view, NIBP, Auto, Lead, Beep, then CPR, Trends, Silence, then the pacer controls',
+    'Tablets in portrait and smaller laptops get two rows of soft keys; AED mode hides the pacer keys'] },
+  { v: '2.3.0', d: '2026-12-14', t: 'Classic keys on both sides of the screen', n: [
+    'Classic now puts the therapy keys (Analyze, energy, Charge, Shock, Sync, Disarm, Pacer, rate, mA) in a column on the right of the screen and the monitoring keys (CPR, Trends, Silence, 12-Lead, NIBP, Auto, Lead, Beep) on the left',
+    'Menu → Button sides swaps the two columns if your units are set up the other way',
+    'Landscape phones use a compact version of the same layout so Shock stays on screen; portrait phones keep the soft-key tabs'] },
   { v: '2.2.1', d: '2026-12-14', t: 'Layout names linked to the real monitors', n: [
     'Menu → Screen layout now reads Classic (similar to LIFEPAK 15) and Touchscreen (similar to LIFEPAK 35), with a note that the app is not made or endorsed by Stryker'] },
   { v: '2.2.0', d: '2026-12-14', t: 'More channels, pressures, temperatures, ST map', n: [

@@ -1,6 +1,25 @@
 # KFD Sim Monitor changelog
 
-Current version: **2.2.1**. The same list appears in the app under Version history.
+Current version: **2.5.1**. The same list appears in the app under Version history.
+
+## 2.5.1 — Classic numbers beside their waveforms (2026-12-14)
+- Classic now also shows HR, SpO2 and CO2 to the left of their own waveforms; NIBP, temperature and pressures sit in a row under the waveforms
+- The side button columns are unchanged; upright phones keep the numbers in a row
+
+## 2.5.0 — Touchscreen numbers beside their waveforms (2026-12-14)
+- Touchscreen shows each number to the left of its own waveform: HR beside the ECG, SpO2 beside the pleth, CO2 beside capnography, and each pressure beside its trace
+- Rows with no number of their own (extra ECG leads) hold NIBP and temperatures; anything left over sits in a strip under the waveforms
+- Numbers resize to fit their row; upright phones keep the numbers in a row across the top
+
+## 2.4.0 — Touchscreen keys placed like the newer monitor (2026-12-14)
+- Touchscreen now has a narrow column of therapy keys right of the screen, top to bottom: energy, Charge, Shock, Analyze, then Sync and Disarm
+- All other functions are soft keys along the bottom of the screen: 12/15-lead, live view, NIBP, Auto, Lead, Beep, then CPR, Trends, Silence, then the pacer controls
+- Tablets in portrait and smaller laptops get two rows of soft keys; AED mode hides the pacer keys
+
+## 2.3.0 — Classic keys on both sides of the screen (2026-12-14)
+- Classic now puts the therapy keys (Analyze, energy, Charge, Shock, Sync, Disarm, Pacer, rate, mA) in a column on the right of the screen and the monitoring keys (CPR, Trends, Silence, 12-Lead, NIBP, Auto, Lead, Beep) on the left
+- Menu → Button sides swaps the two columns if your units are set up the other way
+- Landscape phones use a compact version of the same layout so Shock stays on screen; portrait phones keep the soft-key tabs
 
 ## 2.2.1 — Layout names linked to the real monitors (2026-12-14)
 - Menu → Screen layout now reads Classic (similar to LIFEPAK 15) and Touchscreen (similar to LIFEPAK 35), with a note that the app is not made or endorsed by Stryker
