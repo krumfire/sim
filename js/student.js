@@ -1,130 +1,174 @@
-/* KFD Sim Monitor — student phone controls */
+/* KFD Sim Monitor — student phone controls.
+   The phone mirrors the monitor's layout: Classic (LIFEPAK 15-style keys left and right of the screen)
+   or Touchscreen (therapy keys right of the screen, category keys along the bottom). */
 (function () {
   'use strict';
   const K = window.KFDSIM; if (!K) return;
   const { Link, LS } = K;
   const $ = id => document.getElementById(id);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const B = (a, label, cls, extra) => `<button data-a="${a}" class="sb ${cls || ''}" ${extra || ''}>${label}</button>`;
+  const V = (lab, minus, val, plus, cls) => `<div class="kc ${cls || ''}"><span class="kl">${lab}</span><span class="val ${val}"></span>${B(minus, '−')}${B(plus, '+')}</div>`;
+  const LED = '<span class="led"></span>';
 
   const sec = document.createElement('section'); sec.id = 'stu'; sec.className = 'hide';
   sec.innerHTML = `
-  <div class="sh"><span class="dot" id="sDot"></span><b>Student controls</b><span class="small" id="sStat">connecting…</span><span class="sp"></span><button id="sHome">Home</button></div>
-  <div class="sread">
-    <div class="sbig" id="sEnergy">--- J</div>
-    <div class="sline" id="sLine1">Waiting for the monitor…</div>
-    <div class="sline" id="sLine2"></div>
-    <div class="salarm hide" id="sAlarm"></div>
-  </div>
+  <div class="sh"><span class="dot" id="sDot"></span><b>Student</b><span class="small" id="sStat" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">connecting…</span><span class="sp"></span><span class="small" id="sModel" style="white-space:nowrap;border:1px solid #3d8bff;border-radius:8px;padding:2px 6px"></span><button id="sHome">Home</button></div>
   <div class="sban hide" id="sBan"></div>
   <button class="sb shome hide" id="sHomeMon" data-a="home">Close <span id="sOvName">printout</span> — back to monitor</button>
-  <div class="stabs" id="sTabs"><button data-g="0" class="on">Defib</button><button data-g="1">CPR</button><button data-g="2" id="sTabPace">Pacer</button><button data-g="3" id="sTabEcg">ECG &amp; BP</button><button data-g="4">Events</button></div>
-  <div class="spages">
-    <div class="sg on" data-g="0">
-      <button data-a="analyze" class="sb blue">Analyze</button>
-      <div class="sgrid3 man"><button data-a="em" class="sb">Energy −</button><div class="sval" id="sJ">--- J</div><button data-a="ep" class="sb">Energy +</button></div>
-      <button data-a="charge" class="sb amber big man">Charge</button>
-      <button data-a="shock" class="sb red big" id="sShock">Shock</button>
-      <div class="sgrid2 man"><button data-a="sync" class="sb" id="sSync">Sync</button><button data-a="disarm" class="sb">Disarm</button></div>
-    </div>
-    <div class="sg" data-g="1">
-      <button data-a="cpr" class="sb big" id="sCpr">Start CPR</button>
-      <div class="sline" id="sCprT" style="text-align:center"></div>
-      <button data-a="sil" class="sb" id="sSil"><span class="led"></span>Silence alarms</button>
-      <div class="sgrid2"><button data-a="trends" class="sb">Trends on monitor</button><button data-a="code" class="sb">Code summary</button></div>
-    </div>
-    <div class="sg" data-g="2">
-      <button data-a="pace" class="sb big" id="sPace">Pacer</button>
-      <div class="sgrid3"><button data-a="rm" class="sb">Rate −</button><div class="sval" id="sRate">80 ppm</div><button data-a="rp" class="sb">Rate +</button></div>
-      <div class="sgrid3"><button data-a="mm" class="sb">mA −</button><div class="sval" id="sMa">0 mA</div><button data-a="mp" class="sb">mA +</button></div>
-      <button class="sb" id="sPause">Pause (hold)</button>
-    </div>
-    <div class="sg" data-g="3">
-      <div class="sgrid2"><button data-a="l12" class="sb">12-Lead</button><button data-a="l15" class="sb">15-Lead</button></div>
-      <button data-a="live" class="sb" id="sLive">Live 12/15</button>
-      <div class="sgrid2"><button data-a="nibp" class="sb">NIBP</button><button data-a="auto" class="sb" id="sAuto">Auto 5m</button></div>
-      <button data-a="auto10" class="sb" id="sAuto10">Auto 10m</button>
-      <button data-a="lead" class="sb" id="sLead">Lead: II</button>
-      <div class="sgrid2 stx"><button data-a="tx" class="sb">Transmit</button><button data-a="print" class="sb">Print strip</button></div>
-      <button data-a="home" class="sb">Close printout — back to monitor</button>
-    </div>
-    <div class="sg" data-g="4">
-      <div class="sline" style="text-align:center">Tap a drug or event when it is given — it is time-stamped on the monitor.</div>
-      <div id="sEvList"></div>
-      <div class="sline" style="text-align:left;margin-top:6px"><b>Logged</b></div>
-      <div id="sEvRec" class="sline" style="text-align:left;white-space:pre-line;font-variant-numeric:tabular-nums"></div>
+  <div id="sWait" class="sline" style="text-align:center;padding:30px 12px">Waiting for the monitor…</div>
+
+  <!-- Classic: data keys left of the screen, everything else in two columns on the right -->
+  <div id="sL15" class="hide">
+    <div class="sread"><div class="sbig xBig"></div><div class="sline xLine1"></div><div class="sline xLine2"></div><div class="salarm hide xAlarm"></div></div>
+    <div class="l15">
+      <div class="l15L">${B('l12', '12-Lead', 'man')}${B('tx', 'Transmit')}${B('code', 'Code Summary')}${B('print', 'Print')}</div>
+      <div class="l15R">
+        ${B('analyze', 'Analyze', 'blue')}${V('Energy', 'em', 'xJ', 'ep', 'man')}
+        ${B('cpr', 'CPR', 'xCpr')}${B('charge', 'Charge', 'amber man')}
+        ${B('sync', 'Sync', 'xSync man')}${B('shock', 'Shock', 'red xShock')}
+        ${B('lead', 'Lead', 'xLead man')}${B('disarm', 'Disarm', 'man')}
+        ${B('nibp', 'NIBP')}${B('pace', 'Pacer', 'xPace man')}
+        ${B('auto', 'Auto 5m', 'xAuto man')}${V('Rate', 'rm', 'xRate', 'rp', 'man')}
+        ${B('sil', LED + 'Alarms', 'xSil')}${V('Current', 'mm', 'xMa', 'mp', 'man')}
+        <button class="sb" data-ev="1">Event</button><button class="sb man xPause" data-h="pause">Pause</button>
+        ${B('trends', 'Trends')}${B('snd', 'Beep', 'xSnd')}
+      </div>
     </div>
   </div>
-  <p class="small sfoot">Every button acts on the monitor screen. Watch the monitor for the rhythm and numbers.</p>`;
+
+  <!-- Touchscreen: hard keys right of the screen, category keys along the bottom -->
+  <div id="sL35" class="hide">
+    <div class="l35">
+      <div class="sread l35S"><div class="sbig xBig"></div><div class="sline xLine1"></div><div class="sline xLine2"></div><div class="salarm hide xAlarm"></div><div class="sline xLog" style="text-align:left;white-space:pre-line;font-size:13px;margin-top:10px"></div></div>
+      <div class="l35R">${V('Energy', 'em', 'xJ', 'ep', 'man')}${B('charge', 'Charge', 'amber man big')}${B('shock', 'Shock', 'red xShock big')}${B('analyze', 'Analyze', 'blue')}${B('disarm', 'Disarm', 'man')}</div>
+    </div>
+    <div class="cpop hide" id="sPop"></div>
+    <div class="cbar">
+      <button class="sb" data-cat="print" title="Print strip">⎙</button><button class="sb" data-cat="nibp">NIBP</button><button class="sb man" data-cat="12">12-Lead</button><button class="sb" data-cat="ev">Events</button><button class="sb xAlCat" data-cat="al">${LED}Alarms</button><button class="sb ther" data-cat="th">&#x26A1;&#xFE0E; Therapy</button>
+    </div>
+  </div>
+  <p class="small sfoot">These keys sit where they are on the monitor. Watch the monitor for the rhythm and numbers.</p>`;
   document.body.appendChild(sec);
+
   const st = document.createElement('style');
   st.textContent = `
-#stu{position:fixed;inset:0;display:flex;flex-direction:column;background:#070b0d;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#stu .sh{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}#stu .sh b{font-size:16px}#stu .sh .sp{flex:1}
-#stu .sread{margin:12px;padding:12px;border:1px solid #2a343b;border-radius:14px;background:#0c1114;text-align:center}
-#stu .sbig{font-size:clamp(30px,10vw,46px);font-weight:900;font-variant-numeric:tabular-nums}
+#stu{position:fixed;inset:0;display:flex;flex-direction:column;background:#070b0d;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);color:#fff}
+#stu .sh{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 12px;border-bottom:1px solid var(--line)}#stu .sh b{font-size:16px}#stu .sh .sp{flex:1}
+#stu .sread{margin:10px 12px;padding:10px;border:1px solid #2a343b;border-radius:14px;background:#0c1114;text-align:center}
+#stu .sbig{font-size:clamp(26px,9vw,42px);font-weight:900;font-variant-numeric:tabular-nums}
 #stu .sbig.charged{color:#fff;background:#b31212;border-radius:10px;animation:fl .6s infinite alternate}
-#stu .sline{font-size:15px;color:#cfd8de;margin-top:4px;min-height:1.2em}
+#stu .sline{font-size:14px;color:#cfd8de;margin-top:4px;min-height:1.1em}
 #stu .salarm{margin-top:8px;font-weight:800;background:#b31212;border-radius:8px;padding:4px 8px}
-#stu .sban{margin:0 12px 10px;padding:10px;border:1px solid #3d8bff;border-radius:10px;background:#0b2a55;font-weight:800;text-align:center}
-#stu .stabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 12px}
-#stu .stabs button{min-height:44px;font-weight:800;font-size:14px;padding:0 4px}
-#stu .stabs button.on{background:var(--acc);border-color:var(--acc)}
-#stu .spages{padding:12px}
-#stu .sg{display:none;flex-direction:column;gap:10px}#stu .sg.on{display:flex}
-#stu .sb{min-height:58px;font-size:18px;font-weight:800;border-radius:14px;width:100%}
-#stu .sb.big{min-height:76px;font-size:22px}
+#stu .sban{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 52px);z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.6);padding:10px;border:1px solid #3d8bff;border-radius:10px;background:#0b2a55;font-weight:800;text-align:center}
+#stu .shome{margin:0 12px 8px;width:auto;background:#0a3f8f;border-color:#3d8bff;font-size:15px;min-height:50px}
+#stu .sb{min-height:52px;font-size:15px;font-weight:800;border-radius:12px;width:100%;min-width:0;padding:0 4px;line-height:1.1}
+#stu .sb.big{min-height:64px;font-size:18px}
 #stu .sb.blue,#stu .sb.on{background:#0a3f8f;border-color:#3d8bff}
 #stu .sb.amber{background:#5a3b00;border-color:#a06b00}
 #stu .sb.red{background:#5a0f0f;border-color:#b52020}#stu .sb.red.ready{background:#ff3b3b;animation:fl .6s infinite alternate}
-#stu .sgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#stu .sgrid3{display:grid;grid-template-columns:1fr minmax(84px,1fr) 1fr;gap:10px;align-items:center}
-#stu .sval{text-align:center;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
-#stu.lp15 [data-a="l15"],#stu.lp15 #sLive{display:none!important}
-#stu.aed .man,#stu.aed #sTabPace,#stu.aed [data-g="3"].sg .sgrid2:first-child,#stu.aed #sLive,#stu.aed #sAuto,#stu.aed #sLead{display:none!important}
-#stu .stabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
-#stu.aed .stabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-#stu .stabs button{font-size:13px!important}
-#stu .shome{margin:0 12px 10px;width:auto;background:#0a3f8f;border-color:#3d8bff;font-size:16px;min-height:52px}
-#stu.aed #sPause,#stu.lp15 #sAuto10,#stu.aed #sAuto10{display:none!important}
-#stu #sEvList h5{margin:12px 0 6px;font-size:14px;color:#fff}
-#stu #sEvList .eg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#stu #sEvList .eg button{min-height:52px;font-size:14px;font-weight:700;border-radius:12px;line-height:1.15;padding:4px 6px}
-#stu #sSil .led{width:12px;height:12px}
-#stu #sSil.alarming{border-color:#ff3b3b}
-#stu #sSil.alarming .led{background:#ff2020;border-color:#ff8080;box-shadow:0 0 8px #ff2020;animation:ledb .45s infinite alternate}
-#stu #sPause.on{background:#0a3f8f;border-color:#3d8bff}
-#stu.blocked .spages,#stu.blocked .stabs{opacity:.35;pointer-events:none}
-#stu .sfoot{padding:0 14px 20px;text-align:center}`;
+#stu .kc{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;gap:2px 4px;border:1px solid #2a343b;border-radius:12px;padding:3px 4px 4px;background:#0b1013;min-height:52px}
+#stu .kc .kl{grid-column:1/-1;font-size:10px;font-weight:700;text-align:center;color:#cfd8de;letter-spacing:.04em;text-transform:uppercase}
+#stu .kc .val{grid-column:1/-1;font-size:15px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+#stu .kc .sb{min-height:34px;font-size:20px;border-radius:9px}
+#stu .led{display:inline-block;width:11px;height:11px;border-radius:50%;background:#3a1010;border:1px solid #6b2020;margin-right:6px;vertical-align:middle}
+#stu .alarming .led{background:#ff2020;border-color:#ff8080;box-shadow:0 0 8px #ff2020;animation:ledb .45s infinite alternate}
+@keyframes ledb{from{opacity:1}to{opacity:.15}}
+/* Classic */
+#stu .l15{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,2fr);gap:10px;padding:0 12px}
+#stu .l15L{display:flex;flex-direction:column;justify-content:center;gap:10px;border-right:1px solid var(--line);padding-right:10px}
+#stu .l15L .sb{font-size:13px}
+#stu .l15R{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#stu .l15R .sb{min-height:50px;font-size:14px}
+/* Touchscreen */
+#stu .l35{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;padding:0 12px 0 0}
+#stu .l35S{margin-right:0}
+#stu .l35R{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-left:1px solid var(--line);padding-left:8px}
+#stu .cbar{display:grid;grid-template-columns:.6fr 1fr 1.05fr 1fr 1.05fr 1.2fr;gap:5px;padding:10px 8px;position:sticky;bottom:0;background:#05080a;border-top:1px solid var(--line);margin-top:10px}
+#stu .cbar .sb{min-height:50px;font-size:11px;letter-spacing:.02em;text-transform:uppercase;padding:0 2px}
+#stu .cbar [data-cat="print"]{font-size:20px}
+#stu .cbar .ther{background:#e3d42b;color:#111;border-color:#e3d42b}
+#stu .cbar .sb.open{box-shadow:inset 0 0 0 3px #3d8bff}
+#stu .cpop{margin:10px 8px 0;padding:10px;border:1px solid #3d8bff;border-radius:14px;background:#0c1114}
+#stu .cpop .ph{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:8px}
+#stu .cpop .ph .sb{width:auto;min-height:36px;padding:0 12px;font-size:13px}
+#stu .cpop .pg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#stu .cpop h5{margin:10px 0 6px;font-size:13px}
+#stu .evg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#stu .evg .sb{font-size:13px;min-height:48px;font-weight:700}
+/* AED mode and model differences, like the monitor */
+#stu.aed .man,#stu.aed .xPause,#stu.aed .onlyMan{display:none!important}
+#stu:not(.m35) .only35{display:none!important}
+#stu.blocked #sL15,#stu.blocked #sL35{opacity:.35;pointer-events:none}
+#stu .sfoot{padding:10px 14px 20px;text-align:center}`;
   document.head.appendChild(st);
 
-  let S = null, banT = null, lastEv = '';
+  let S = null, banT = null, cat = null;
+  const setAll = (sel, fn) => $$('#stu ' + sel).forEach(fn);
+
+  // ---------- Touchscreen category menus (same contents as the monitor) ----------
+  const CATS = {
+    nibp: ['NIBP', () => B('nibp', 'Start NIBP') + B('auto', 'Auto 5m', 'xAuto man') + B('auto10', 'Auto 10m', 'xAuto10 man'), true],
+    12: ['12-Lead', () => B('l12', 'Acquire 12-lead') + B('l15', 'Acquire 15-lead') + B('live', 'Live 12/15', 'xLive') + B('tx', 'Transmit') + B('lead', 'Change ECG lead', 'xLead'), true],
+    ev: ['Events', () => `<button class="sb" data-ev="1">Drugs &amp; events</button>` + B('code', 'Code summary') + B('trends', 'Trends'), true],
+    al: ['Alarms', () => B('sil', LED + 'Silence alarms', 'xSil') + B('alcfg', 'Alarm settings') + B('snd', 'Beep', 'xSnd'), false],
+    th: ['Therapy', () => B('cpr', 'CPR', 'xCpr') + B('sync', 'Sync', 'xSync man') + B('pace', 'Pacer', 'xPace man') + `<button class="sb man xPause" data-h="pause">Pause (hold)</button>` + V('Pacing rate', 'rm', 'xRate', 'rp', 'man') + V('Current', 'mm', 'xMa', 'mp', 'man'), false]
+  };
+  function openCat(k) {
+    const p = $('sPop');
+    if (cat === k || !k) { cat = null; p.classList.add('hide'); $$('#stu .cbar .sb').forEach(b => b.classList.remove('open')); return; }
+    cat = k; const [title, html] = CATS[k]; $('sL35').insertBefore(p, $('sL35').querySelector('.cbar'));
+    p.innerHTML = `<div class="ph"><span>${title}</span><button class="sb" data-x="1">Close</button></div><div class="pg">${html()}</div>`;
+    p.dataset.close = CATS[k][2] ? '1' : '';
+    p.classList.remove('hide'); $$('#stu .cbar .sb').forEach(b => b.classList.toggle('open', b.dataset.cat === k));
+    render(); p.scrollIntoView({ block: 'nearest' });
+  }
+  function openEvents() {
+    const p = $('sPop'); cat = 'evlist'; const ev = (S && S.ev) || { drugs: [], acts: [], custom: [] };
+    const g = (t, arr) => arr && arr.length ? `<h5>${t}</h5><div class="evg">${arr.map(n => `<button class="sb" data-a="ev:${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
+    p.innerHTML = `<div class="ph"><span>Event — tap when given</span><button class="sb" data-x="1">Close</button></div>${g('ACLS drugs', ev.drugs)}${g('Interventions', ev.acts)}${g('Added on the monitor', ev.custom)}<h5>Logged</h5><div class="sline xLog" style="text-align:left;white-space:pre-line"></div>`;
+    p.dataset.close = '1'; p.classList.remove('hide');
+    // in Classic the list opens under the keys
+    if (S && !S.m35) $('sL15').appendChild(p); else $('sL35').insertBefore(p, $('sL35').querySelector('.cbar'));
+    render(); p.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  // ---------- state from the monitor ----------
   function render() {
-    const root = $('stu');
     if (!S) return;
-    root.classList.toggle('aed', S.mode === 'aed'); root.classList.toggle('blocked', !S.allowed); root.classList.toggle('lp15', S.m35 === false);
-    const e = $('sEnergy');
-    e.textContent = S.charging ? 'Charging ' + S.energy + ' J…' : S.charged ? S.energy + ' J CHARGED' : (S.mode === 'aed' ? 'AED mode' : (S.energy || '---') + ' J');
-    e.classList.toggle('charged', !!S.charged);
-    $('sJ').textContent = (S.energy || '---') + ' J';
-    $('sShock').classList.toggle('ready', !!S.charged);
-    $('sSync').classList.toggle('on', !!S.sync); $('sSync').textContent = S.sync ? 'Sync ON' : 'Sync';
+    const root = $('stu');
+    $('sWait').classList.add('hide');
+    root.classList.toggle('m35', !!S.m35); root.classList.toggle('aed', S.mode === 'aed'); root.classList.toggle('blocked', !S.allowed);
+    $('sL15').classList.toggle('hide', !!S.m35); $('sL35').classList.toggle('hide', !S.m35);
+    $('sModel').textContent = S.m35 ? (innerWidth < 400 ? 'Touch' : 'Touchscreen') : 'Classic';
     const p = S.pace || {};
-    $('sPace').classList.toggle('on', !!p.on); $('sPace').textContent = 'Pacer';
-    $('sRate').textContent = (p.rate || 80) + ' ppm'; $('sMa').textContent = (p.ma || 0) + ' mA';
-    $('sCpr').classList.toggle('on', !!S.cpr); $('sCpr').textContent = S.cpr ? 'Pause CPR' : 'Start CPR'; $('sCprT').textContent = S.cprText || '';
-    $('sLive').classList.toggle('on', S.live > 0); $('sLive').textContent = S.live === 1 ? 'Live: 12 (tap for 15)' : S.live === 2 ? 'Live: 15 (tap to close)' : 'Live 12/15';
-    $('sAuto').classList.toggle('on', !!S.auto && S.autoInt !== 600); $('sAuto10').classList.toggle('on', !!S.auto && S.autoInt === 600); $('sLead').textContent = 'Lead: ' + (S.lead || 'II');
-    $('sLine1').textContent = !S.allowed ? 'The instructor has paused student control' : (S.mode === 'aed' ? 'AED mode — Analyze, Shock, CPR' : [S.sync ? 'SYNC on' : '', p.on ? `Pacing ${p.rate} ppm ${p.ma} mA` : ''].filter(Boolean).join(' · ') || 'Manual mode');
-    $('sLine2').textContent = S.cprText || '';
-    $('sSil').classList.toggle('alarming', !!S.al);
+    setAll('.xBig', e => { e.textContent = S.charging ? 'Charging ' + S.energy + ' J…' : S.charged ? S.energy + ' J CHARGED' : (S.mode === 'aed' ? 'AED mode' : (S.energy || '---') + ' J'); e.classList.toggle('charged', !!S.charged); });
+    setAll('.xLine1', e => e.textContent = !S.allowed ? 'The instructor has paused student control' : (S.mode === 'aed' ? 'AED mode — Analyze, Shock, CPR' : [S.sync ? 'SYNC on' : '', p.on ? `Pacing ${p.rate} ppm ${p.ma} mA` : ''].filter(Boolean).join(' · ') || 'Manual mode'));
+    setAll('.xLine2', e => e.textContent = S.cprText || '');
+    setAll('.xAlarm', e => { e.textContent = S.alarm ? 'ALARM: ' + S.alarm : ''; e.classList.toggle('hide', !S.alarm); });
+    setAll('.xJ', e => e.textContent = (S.energy || '---') + ' J');
+    setAll('.xRate', e => e.textContent = (p.rate || 80) + ' ppm');
+    setAll('.xMa', e => e.textContent = (p.ma || 0) + ' mA');
+    setAll('.xShock', e => e.classList.toggle('ready', !!S.charged));
+    setAll('.xSync', e => { e.classList.toggle('on', !!S.sync); e.textContent = S.sync ? 'Sync ON' : 'Sync'; });
+    setAll('.xPace', e => e.classList.toggle('on', !!p.on));
+    setAll('.xCpr', e => { e.classList.toggle('on', !!S.cpr); e.textContent = S.cpr ? 'Pause CPR' : 'CPR'; });
+    setAll('.xLive', e => { e.classList.toggle('on', S.live > 0); e.textContent = S.live === 1 ? 'Live: 12 (tap for 15)' : S.live === 2 ? 'Live: 15 (tap to close)' : 'Live 12/15'; });
+    setAll('.xAuto', e => e.classList.toggle('on', !!S.auto && S.autoInt !== 600));
+    setAll('.xAuto10', e => e.classList.toggle('on', !!S.auto && S.autoInt === 600));
+    setAll('.xLead', e => e.textContent = (e.closest('.cpop') ? 'Change ECG lead: ' : 'Lead ') + (S.lead || 'II'));
+    setAll('.xSnd', e => e.classList.toggle('on', !!S.snd));
+    setAll('.xSil, .xAlCat', e => e.classList.toggle('alarming', !!S.al));
+    setAll('.xLog', e => e.textContent = (S.evRecent || []).length ? 'Logged:\n' + S.evRecent.join('\n') : '');
     $('sHomeMon').classList.toggle('hide', !S.ov); $('sOvName').textContent = S.ov || 'printout';
-    const evKey = JSON.stringify(S.ev || null);
-    if (S.ev && evKey !== lastEv) { lastEv = evKey; const g = (t, arr) => arr.length ? `<h5>${t}</h5><div class="eg">${arr.map(n => `<button data-a="ev:${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''; $('sEvList').innerHTML = g('ACLS drugs', S.ev.drugs) + g('Interventions', S.ev.acts) + g('Added on the monitor', S.ev.custom || []); }
-    $('sEvRec').textContent = (S.evRecent || []).join('\n') || 'Nothing yet.';
-    const al = $('sAlarm'); al.textContent = S.alarm ? 'ALARM: ' + S.alarm : ''; al.classList.toggle('hide', !S.alarm);
   }
   function onMsg(m) {
-    if (m.type === 'stu') { S = m.s; render(); }
+    if (m.type === 'stu') {
+      const was = S && S.m35; S = m.s;
+      if (was != null && was !== !!S.m35 && cat) openCat(null);
+      render();
+    }
     else if (m.type === 'banner') { const b = $('sBan'); b.textContent = m.text; b.classList.remove('hide'); clearTimeout(banT); banT = setTimeout(() => b.classList.add('hide'), 3500); try { navigator.vibrate && navigator.vibrate(60); } catch (e) { } }
   }
   function status(s, d) {
@@ -143,8 +187,21 @@
   $('codeStu').addEventListener('keydown', e => { if (e.key === 'Enter') start(); });
   $('codeStu').value = LS.get('lastStu', '') || '';
   $('sHome').addEventListener('click', () => { location.href = location.pathname; });
-  $('sTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const g = b.dataset.g; document.querySelectorAll('#sTabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('#stu .sg').forEach(x => x.classList.toggle('on', x.dataset.g === g)); });
-  const pz = $('sPause'); const pzOn = e => { e.preventDefault(); pz.classList.add('on'); Link.send({ type: 'ctl', a: 'pauseOn' }); }; const pzOff = () => { if (!pz.classList.contains('on')) return; pz.classList.remove('on'); Link.send({ type: 'ctl', a: 'pauseOff' }); };
-  pz.addEventListener('pointerdown', pzOn); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => pz.addEventListener(t, pzOff));
-  sec.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; Link.send({ type: 'ctl', a: b.dataset.a }); try { navigator.vibrate && navigator.vibrate(25); } catch (x) { } });
+
+  // ---------- taps ----------
+  const send = a => { Link.send({ type: 'ctl', a }); try { navigator.vibrate && navigator.vibrate(25); } catch (x) { } };
+  sec.addEventListener('click', e => {
+    const x = e.target.closest('[data-x]'); if (x) { const p = $('sPop'); p.classList.add('hide'); cat = null; $$('#stu .cbar .sb').forEach(b => b.classList.remove('open')); if (!S || S.m35) $('sL35').insertBefore(p, $('sL35').querySelector('.cbar')); return; }
+    const c = e.target.closest('[data-cat]'); if (c) { if (c.dataset.cat === 'print') { send('print'); return; } openCat(c.dataset.cat); return; }
+    if (e.target.closest('[data-ev]')) { openEvents(); return; }
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    send(b.dataset.a);
+    const p = b.closest('.cpop'); if (p && p.dataset.close && b.dataset.a !== 'live') setTimeout(() => { p.classList.add('hide'); cat = null; $$('#stu .cbar .sb').forEach(q => q.classList.remove('open')); if (!S || S.m35) $('sL35').insertBefore(p, $('sL35').querySelector('.cbar')); }, 150);
+  });
+  // Pause is held, like the real key
+  let held = null;
+  sec.addEventListener('pointerdown', e => { const h = e.target.closest('[data-h="pause"]'); if (!h) return; e.preventDefault(); held = h; h.classList.add('on'); send('pauseOn'); });
+  const release = () => { if (!held) return; held.classList.remove('on'); held = null; send('pauseOff'); };
+  ['pointerup', 'pointercancel'].forEach(t => sec.addEventListener(t, release));
+  sec.addEventListener('pointerleave', release, true);
 })();

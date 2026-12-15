@@ -387,7 +387,7 @@
   });
 
   // ---------- student phone control (monitor side) ----------
-  const STU_MAP = { analyze: 'bAnalyze', em: 'bEm', ep: 'bEp', charge: 'bCharge', shock: 'bShock', sync: 'bSync', disarm: 'bDis', pace: 'bPace', rm: 'bRm', rp: 'bRp', mm: 'bMm', mp: 'bMp', l12: 'b12', l15: 'b15', live: 'bLive', nibp: 'bNibp', auto: 'bAuto', lead: 'bLead', cpr: 'bCpr', trends: 'bTrend', auto10: 'bAuto10', sil: 'bSil', print: 'bPrint', tx: 'bTx', code: 'bCode' };
+  const STU_MAP = { analyze: 'bAnalyze', em: 'bEm', ep: 'bEp', charge: 'bCharge', shock: 'bShock', sync: 'bSync', disarm: 'bDis', pace: 'bPace', rm: 'bRm', rp: 'bRp', mm: 'bMm', mp: 'bMp', l12: 'b12', l15: 'b15', live: 'bLive', nibp: 'bNibp', auto: 'bAuto', lead: 'bLead', cpr: 'bCpr', trends: 'bTrend', auto10: 'bAuto10', sil: 'bSil', print: 'bPrint', tx: 'bTx', code: 'bCode', snd: 'bSnd', pacepause: 'bPauseP', alcfg: 'mAlSet' };
   const MANUAL_ONLY = { em: 1, ep: 1, charge: 1, sync: 1, disarm: 1, pace: 1, rm: 1, rp: 1, mm: 1, mp: 1, l12: 1, l15: 1, live: 1, auto: 1, auto10: 1, lead: 1 };
   let stuOK = LS.get('stuCtl', true);
   const stuSec = document.createElement('section'); stuSec.className = 'ms';
@@ -397,7 +397,7 @@
   $('stuOn').addEventListener('click', () => setStu(true)); $('stuOff').addEventListener('click', () => setStu(false));
   function stuState() {
     const d = M.dev, aed = $('mon').classList.contains('aed');
-    return { energy: d.energy, charged: d.charged, charging: d.charging, sync: d.sync, pace: d.pace, auto: d.auto, autoInt: d.autoInt || 300, lead: d.lead, mode: aed ? 'aed' : 'manual', cpr: cpr.on, cprText: $('mCpr').textContent, live: LV.mode, m35: M.is35(), ov: [['stripPr', 'Printed strip'], ['tl', '12-lead printout'], ['trend', 'Code summary / trends'], ['evPanel', 'Event list'], ['alSet', 'Alarm settings']].filter(([o]) => $(o) && !$(o).classList.contains('hide')).map(x => x[1]).join(', '), allowed: stuOK, al: $('mAlarm').classList.contains('on'), ev: window.KFD15 ? KFD15.lists() : null, evRecent: window.KFD15 ? KFD15.recent().slice(0, 6).map(r => r.clk + '  ' + r.name) : [], scen: M.p.scen || '', alarm: $('mAlarm').classList.contains('on') ? $('mAlarm').textContent : '' };
+    return { energy: d.energy, charged: d.charged, charging: d.charging, sync: d.sync, pace: d.pace, auto: d.auto, autoInt: d.autoInt || 300, lead: d.lead, mode: aed ? 'aed' : 'manual', cpr: cpr.on, cprText: $('mCpr').textContent, live: LV.mode, m35: M.is35(), snd: !!Snd.on, ov: [['stripPr', 'Printed strip'], ['tl', '12-lead printout'], ['trend', 'Code summary / trends'], ['evPanel', 'Event list'], ['alSet', 'Alarm settings']].filter(([o]) => $(o) && !$(o).classList.contains('hide')).map(x => x[1]).join(', '), allowed: stuOK, al: $('mAlarm').classList.contains('on'), ev: window.KFD15 ? KFD15.lists() : null, evRecent: window.KFD15 ? KFD15.recent().slice(0, 6).map(r => r.clk + '  ' + r.name) : [], scen: M.p.scen || '', alarm: $('mAlarm').classList.contains('on') ? $('mAlarm').textContent : '' };
   }
   X.sendStu = () => sendStu();
   function sendStu() { if (M.sch && K.Link && K.Link.role === 'mon') K.Link.send({ type: 'stu', s: stuState() }); }

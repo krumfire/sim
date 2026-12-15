@@ -1,6 +1,12 @@
 # KFD Sim Monitor changelog
 
-Current version: **2.9.2**. The same list appears in the app under Version history.
+Current version: **2.10.0**. The same list appears in the app under Version history.
+
+## 2.10.0 — Student phone matches the monitor layout (2026-12-14)
+- Student phone now shows the same key layout as the monitor it is connected to, and switches when the monitor changes layout
+- Classic: 12-Lead, Transmit, Code Summary and Print on the left; the two right-hand columns in the same order as the monitor (Analyze/Energy, CPR/Charge, Sync/Shock, Lead/Disarm, NIBP/Pacer, Auto/Rate, Alarms/Current, Event/Pause, Trends/Beep)
+- Touchscreen: energy, Charge, Shock, Analyze and Disarm on the right; Print, NIBP, 12-LEAD, EVENTS, ALARMS and THERAPY along the bottom with the same menus as the monitor
+- AED mode hides the same keys as the monitor; banners float over the keys so buttons do not jump
 
 ## 2.9.2 — Student can return to the monitor (2026-12-14)
 - Student phone: when a printed strip, 12/15-lead printout, code summary, event list or alarm settings is open on the monitor, a blue "Close … — back to monitor" button appears at the top
