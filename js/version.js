@@ -1,6 +1,14 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '2.7.0';
+self.KFD_VERSION = '2.8.0';
 self.KFD_HISTORY = [
+  { v: '2.8.0', d: '2026-12-14', t: 'Touchscreen category keys', n: [
+    'Touchscreen bottom row is now grouped like the newer monitor: NIBP, 12-LEAD, Print, EVENTS, ALARMS and a yellow THERAPY key; each opens a menu above it',
+    '12-LEAD: acquire 12-lead or 15-lead, live 12/15, transmit, change ECG lead. EVENTS: drugs & events, code summary, trends. ALARMS: silence, alarm settings, beep. THERAPY: CPR, sync, pacer with rate, current and pause. NIBP: start or auto',
+    'The ALARMS key flashes its red light during an alarm; the right column keeps energy, Charge, Shock, Analyze and Disarm',
+    'Menus close on a tap outside; Therapy and Alarms stay open while you adjust them; upright phones keep the soft-key tabs'] },
+  { v: '2.7.1', d: '2026-12-14', t: 'Same features on Touchscreen', n: [
+    'Touchscreen now has Transmit, Code Summary and Print under the therapy keys, Pause with the pacer soft keys, and the Event key',
+    'The Alarms key (with the flashing red light) replaces Silence on every layout and on phones; Shock glows when charged on both layouts'] },
   { v: '2.7.0', d: '2026-12-14', t: 'Classic keys like the LIFEPAK 15, Event drug log', n: [
     'Classic: left of the screen holds 12-Lead, Transmit, Code Summary and Print; everything else is in two columns right of the screen (monitoring keys inside, therapy keys outside)',
     'Alarms key with a red light that flashes while an alarm is sounding (press to silence)',

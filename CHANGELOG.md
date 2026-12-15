@@ -1,6 +1,16 @@
 # KFD Sim Monitor changelog
 
-Current version: **2.7.0**. The same list appears in the app under Version history.
+Current version: **2.8.0**. The same list appears in the app under Version history.
+
+## 2.8.0 — Touchscreen category keys (2026-12-14)
+- Touchscreen bottom row is now grouped like the newer monitor: NIBP, 12-LEAD, Print, EVENTS, ALARMS and a yellow THERAPY key; each opens a menu above it
+- 12-LEAD: acquire 12-lead or 15-lead, live 12/15, transmit, change ECG lead. EVENTS: drugs & events, code summary, trends. ALARMS: silence, alarm settings, beep. THERAPY: CPR, sync, pacer with rate, current and pause. NIBP: start or auto
+- The ALARMS key flashes its red light during an alarm; the right column keeps energy, Charge, Shock, Analyze and Disarm
+- Menus close on a tap outside; Therapy and Alarms stay open while you adjust them; upright phones keep the soft-key tabs
+
+## 2.7.1 — Same features on Touchscreen (2026-12-14)
+- Touchscreen now has Transmit, Code Summary and Print under the therapy keys, Pause with the pacer soft keys, and the Event key
+- The Alarms key (with the flashing red light) replaces Silence on every layout and on phones; Shock glows when charged on both layouts
 
 ## 2.7.0 — Classic keys like the LIFEPAK 15, Event drug log (2026-12-14)
 - Classic: left of the screen holds 12-Lead, Transmit, Code Summary and Print; everything else is in two columns right of the screen (monitoring keys inside, therapy keys outside)

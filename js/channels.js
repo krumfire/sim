@@ -123,7 +123,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
  #mon.touch #mBar>.grp:not(:nth-child(1))>*{font-size:12px}
  #mon.touch.aed #mBar>.grp:nth-child(2){grid-column:1/4}
 } }
-@media not all and (max-width:700px) and (orientation:portrait){ @media (max-height:520px){ #mon.touch #mBar>.grp:not(:nth-child(1))>*{font-size:10.5px;padding:0 1px;letter-spacing:-.2px} #mon.touch{grid-template-columns:minmax(0,6.5fr) minmax(0,5.5fr) minmax(0,6.5fr) minmax(104px,9%)!important} #mon.touch #mBar>.grp .val{white-space:normal;line-height:1;font-size:10px!important;text-align:center} } }
+@media not all and (max-width:700px) and (orientation:portrait){ @media (max-height:520px){ #mon.touch #mBar>.grp:not(:nth-child(1))>*{font-size:10.5px;padding:0 1px;letter-spacing:-.2px} #mon.touch{grid-template-columns:minmax(0,6fr) minmax(0,5fr) minmax(0,8fr) minmax(104px,9%)!important} #mon.touch #mBar>.grp .val{white-space:normal;line-height:1;font-size:10px!important;text-align:center} } }
 
 /* Numerics beside their own waveform (both layouts, except upright phones) */
 .tstrip{display:none}

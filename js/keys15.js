@@ -17,7 +17,26 @@
   // ---------- styles ----------
   const st = document.createElement('style');
   st.textContent = `
-#mon.touch #bTx,#mon.touch #bCode,#mon.touch #bPrint,#mon.touch #bPauseP{display:none!important}
+#t35Bar,#t35Pop{display:none}
+#mon.t35 #mBar>.grp:not(:nth-child(1)){display:none!important}
+#mon.t35 #t35Bar{display:grid;grid-column:1/4;grid-row:3;grid-template-columns:1fr 1.15fr .55fr 1.1fr 1.1fr 1.45fr;gap:6px;padding:6px;background:#05080a;min-width:0}
+#t35Bar button{min-height:52px;font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:10px;min-width:0;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:6px}
+#t35Bar button.on{background:#14324f;border-color:#3d8bff}
+#t35Bar #cTh{background:#e3d42b;color:#111;border-color:#e3d42b}#t35Bar #cTh.on{box-shadow:inset 0 0 0 3px #111}
+#t35Bar #cPr{font-size:20px;letter-spacing:0}
+#t35Bar #cAl.alarming .led{background:#ff2020;border-color:#ff8080;box-shadow:0 0 8px #ff2020;animation:ledb .45s infinite alternate}
+#mon.t35 #t35Pop.open{display:block;position:fixed;z-index:30;background:#0c1114;border:1px solid #3d8bff;border-radius:14px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.75);max-height:calc(100vh - 120px);overflow-y:auto}
+#t35Pop .ph{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:8px;color:#fff;letter-spacing:.04em}
+#t35Pop .ph button{min-height:34px;padding:0 12px}
+#t35Pop .pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#t35Pop .pg>button{min-height:56px;font-size:14px;font-weight:700;width:100%;min-width:0;padding:0 6px;line-height:1.15}
+#t35Pop .kc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 44px;gap:2px 4px;border:1px solid #2a343b;border-radius:10px;padding:3px 4px 4px;background:#0b1013}
+#t35Pop .pg>*{grid-column:auto!important;order:0!important}
+#t35Pop .kc .kl{grid-row:1;grid-column:1/-1;font-size:10px;font-weight:700;text-align:center;color:#cfd8de;letter-spacing:.04em;text-transform:uppercase}
+#t35Pop .kc .val{grid-row:2;grid-column:1/-1;font-size:15px;font-weight:800;text-align:center;white-space:nowrap}
+#t35Pop .kc button{grid-row:3;min-height:0;height:100%;font-size:20px;padding:0}
+#mon.aed #t35Pop #bPace{display:none!important}
+@media (max-height:520px){#t35Bar button{min-height:38px;font-size:11px;letter-spacing:0}#t35Pop .pg>button{min-height:42px;font-size:12px}#t35Pop .kc{grid-template-rows:auto auto 34px}#t35Pop .pg{gap:5px}}
 #mon.aed #bPauseP,#mon.aed .kpace,#mon.aed.k15 #bPace{display:none!important}
 #k15L,#k15R{display:none}
 #mon.k15{grid-template-columns:minmax(96px,8.5%) minmax(0,1fr) minmax(210px,19%)!important;grid-template-rows:auto minmax(0,1fr)!important}
@@ -34,7 +53,7 @@
 #k15R .kc .val{grid-column:1/-1;grid-row:2;font-size:14px;font-weight:800;text-align:center;min-width:0;padding:0;white-space:nowrap}
 #k15R .kc button{grid-row:3;min-height:0;height:100%;padding:0;font-size:18px;min-width:0}
 #k15R #bCharge,#k15R #bShock{font-size:15px}
-#mon.k15 #bShock.ready{animation:shk .6s infinite alternate}
+#bShock.ready{animation:shk .6s infinite alternate}
 @keyframes shk{to{filter:brightness(1.6)}}
 .led{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3a1010;border:1px solid #6b2020;margin-right:6px;vertical-align:middle}
 #bSil.alarming .led{background:#ff2020;border-color:#ff8080;box-shadow:0 0 8px #ff2020;animation:ledb .45s infinite alternate}
@@ -69,9 +88,13 @@
   const kR = document.createElement('div'); kR.id = 'k15R';
   $('mon').append(kL, kR);
   const cell = (cls, label, ...els) => { const d = document.createElement('div'); d.className = 'kc ' + cls; const l = document.createElement('span'); l.className = 'kl'; l.textContent = label; d.append(l, ...els); return d; };
-  let on = false, cE, cR, cM;
+  let on = 'none', cE, cR, cM;
+  const REF = {}; ['bNibp', 'b12', 'b15', 'bLead', 'bEvent', 'bCode', 'bTrend', 'bRm', 'bRp', 'bMm', 'bMp', 'bAuto', 'bLive', 'bTx', 'bSil', 'bSnd', 'bCpr', 'bSync', 'bPace', 'bPauseP'].forEach(i => REF[i] = $(i));
+  const el = id => REF[id] || $(id);
+  $('bSil').innerHTML = '<span class="led"></span>Alarms';
   const LBL = [['bRm', '−'], ['bRp', '+'], ['bMm', '−'], ['bMp', '+']];
-  function wanted() { return !M.is35() && !(innerWidth <= 700 && innerHeight > innerWidth); }
+  const phoneUp = () => innerWidth <= 700 && innerHeight > innerWidth;
+  function wanted() { return phoneUp() ? 'none' : (M.is35() ? 't35' : 'k15'); }
   function build() {
     kL.append($('b12'), $('bTx'), $('bCode'), $('bPrint'));
     cE = cell('kenergy', 'Energy', $('bEm'), $('vJ'), $('bEp'));
@@ -79,25 +102,73 @@
     cM = cell('kpace', 'Current', $('bMm'), $('vMa'), $('bMp'));
     // two columns, read across: inner (monitoring) | outer (therapy)
     kR.append($('bAnalyze'), cE, $('bCpr'), $('bCharge'), $('bSync'), $('bShock'), $('bLead'), $('bDis'), $('bNibp'), $('bPace'), $('bAuto'), cR, $('bSil'), cM, $('bEvent'), $('bPauseP'), $('bTrend'), $('bSnd'));
-    $('bSil').innerHTML = '<span class="led"></span>Alarms';
-    LBL.forEach(([id, t]) => { $(id).dataset.t0 = $(id).textContent; $(id).textContent = t; });
-    $('mon').classList.add('k15'); on = true;
+    LBL.forEach(([id, t]) => { const e = el(id); if (e.dataset.t0 == null) e.dataset.t0 = e.textContent; e.textContent = t; });
+    $('mon').classList.add('k15');
+  }
+  // ---------- Touchscreen: category soft keys, like the newer monitor (12-LEAD, EVENTS, ALARMS, THERAPY ...) ----------
+  const tBar = document.createElement('div'); tBar.id = 't35Bar';
+  const tPop = document.createElement('div'); tPop.id = 't35Pop';
+  const tHold = document.createElement('div'); tHold.style.display = 'none';
+  $('mon').append(tBar, tPop, tHold);
+  const park = () => tPop.querySelectorAll('.pg>*').forEach(c => tHold.appendChild(c));
+  const CATS = [
+    ['cNi', 'NIBP', 'NIBP', ['bNibp', 'bAuto'], true],
+    ['cTw', '12-Lead', '12-Lead', ['b12', 'b15', 'bLive', 'bTx', 'bLead'], true],
+    ['cPr', '⎙', null, null],
+    ['cEv', 'Events', 'Events', ['bEvent', 'bCode', 'bTrend'], true],
+    ['cAl', '<span class="led"></span>Alarms', 'Alarms', ['bSil', 'alCfgT', 'bSnd'], false],
+    ['cTh', '\u26A1\uFE0E Therapy', 'Therapy', ['bCpr', 'bSync', 'bPace', 'tRate', 'tCur', 'bPauseP'], false]];
+  const T35LBL = [['bNibp', 'Start NIBP'], ['b12', 'Acquire 12-lead'], ['b15', 'Acquire 15-lead'], ['bLead', 'Change ECG lead'], ['bEvent', 'Drugs & events'], ['bCode', 'Code summary'], ['bTrend', 'Trends']];
+  const alCfg = mk('alCfgT', 'Alarm settings'); alCfg.addEventListener('click', () => $('mAlSet').click());
+  let tR, tM, openCat = null;
+  CATS.forEach(([id, html]) => { const b = document.createElement('button'); b.id = id; b.innerHTML = html; tBar.appendChild(b); });
+  $('cPr').title = 'Print strip'; $('cPr').addEventListener('click', () => { closePop(); $('bPrint').click(); });
+  function closePop() { park(); tPop.classList.remove('open'); tBar.querySelectorAll('button').forEach(b => b.classList.remove('on')); openCat = null; }
+  function openPop(cat) {
+    const [id, , title, items, closeAfter] = cat;
+    if (openCat === id) { closePop(); return; }
+    closePop(); openCat = id; $(id).classList.add('on');
+    park(); tPop.innerHTML = `<div class="ph"><span>${title}</span><button class="pc">Close</button></div><div class="pg"></div>`;
+    const pg = tPop.querySelector('.pg');
+    items.forEach(k => { const e = k === 'tRate' ? tR : k === 'tCur' ? tM : k === 'alCfgT' ? alCfg : el(k); if (e) pg.appendChild(e); });
+    tPop.querySelector('.pc').addEventListener('click', closePop);
+    tPop.dataset.close = closeAfter ? '1' : '';
+    tPop.classList.add('open');
+    const r = $(id).getBoundingClientRect(), lim = G[0].getBoundingClientRect().left - 8;
+    tPop.style.width = Math.min(540, lim - 16) + 'px'; const w = tPop.offsetWidth;
+    tPop.style.left = Math.max(8, Math.min(lim - w, r.left + r.width / 2 - w / 2)) + 'px';
+    tPop.style.bottom = (innerHeight - r.top + 8) + 'px';
+  }
+  tPop.addEventListener('click', e => { const b = e.target.closest('.pg button'); if (b && tPop.dataset.close && b.id !== 'bLive') setTimeout(closePop, 120); });
+  document.addEventListener('pointerdown', e => { if (openCat && !tPop.contains(e.target) && !tBar.contains(e.target)) closePop(); });
+  CATS.forEach(c => { if (c[3]) $(c[0]).addEventListener('click', () => openPop(c)); });
+  function buildT35() {
+    tR = cell('kpace', 'Pacing rate', $('bRm'), $('vRate'), $('bRp'));
+    tM = cell('kpace', 'Current', $('bMm'), $('vMa'), $('bMp'));
+    T35LBL.concat(LBL).forEach(([id, t]) => { const e = el(id); if (e.dataset.t0 == null) e.dataset.t0 = e.textContent; e.textContent = t; });
+    $('bSil').innerHTML = '<span class="led"></span>Silence alarms';
+    CATS.forEach(c => (c[3] || []).forEach(k => { const e = k === 'tRate' ? tR : k === 'tCur' ? tM : k === 'alCfgT' ? alCfg : el(k) || $(k); if (e) tHold.appendChild(e); }));
+    $('mon').classList.add('t35');
   }
   function restore() {
     ORIG.forEach((kids, i) => kids.forEach(k => G[i].appendChild(k)));
-    [cE, cR, cM].forEach(c => c && c.remove());
-    $('bSil').textContent = 'Silence';
-    LBL.forEach(([id]) => { if ($(id).dataset.t0) $(id).textContent = $(id).dataset.t0; });
-    $('mon').classList.remove('k15'); on = false;
+    closePop && closePop();
+    [cE, cR, cM, tR, tM].forEach(c => c && c.remove()); cE = cR = cM = tR = tM = null;
+    alCfg.remove();
+    T35LBL.concat(LBL).forEach(([id]) => { const e = el(id); if (e.dataset.t0 != null) { e.textContent = e.dataset.t0; delete e.dataset.t0; } });
+    $('bSil').innerHTML = '<span class="led"></span>Alarms';
+    $('mon').classList.remove('t35');
+    $('mon').classList.remove('k15');
   }
-  function sync() { const w = wanted(); if (w && !on) build(); else if (!w && on) restore(); else return; requestAnimationFrame(() => M.resize()); }
-  const origResize = M.resize; M.resize = function () { const w = wanted(); if (w !== on) { if (w) build(); else restore(); } return origResize.apply(this, arguments); };
+  function apply(w) { restore(); if (w === 'k15') build(); else if (w === 't35') buildT35(); on = w; }
+  function sync() { const w = wanted(); if (w === on) return; apply(w); requestAnimationFrame(() => M.resize()); }
+  const origResize = M.resize; M.resize = function () { const w = wanted(); if (w !== on) apply(w); return origResize.apply(this, arguments); };
   ['layClassic', 'layTouch'].forEach(id => $(id).addEventListener('click', () => setTimeout(sync, 0)));
   window.addEventListener('resize', sync);
   setInterval(() => { if (!$('mon').classList.contains('hide')) sync(); }, 1000);
   // alarm LED + charged Shock key
   setInterval(() => {
-    $('bSil').classList.toggle('alarming', $('mAlarm').classList.contains('on'));
+    const al = $('mAlarm').classList.contains('on'); $('bSil').classList.toggle('alarming', al); $('cAl').classList.toggle('alarming', al);
     $('bShock').classList.toggle('ready', !!(M.dev && M.dev.charged));
   }, 250);
 
