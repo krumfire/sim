@@ -1,0 +1,183 @@
+/* KFD Sim Monitor — Classic (LIFEPAK 15-style) key arrangement, Event drug time-stamps, strip print, transmit, code summary.
+   Classic on tablets/laptops/landscape phones: data keys (12-Lead, Transmit, Code Summary, Print) left of the screen,
+   everything else in two columns right of the screen. Upright phones keep the soft-key tabs. */
+(function () {
+  const K = window.KFDSIM, M = K.M, LS = K.LS, ECG = window.ECG;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const mk = (id, txt) => { const b = document.createElement('button'); b.id = id; b.textContent = txt; return b; };
+  const bar = $('mBar'); const G = Array.from(bar.children); // [defib, cpr/trends/silence, pacer, ecg&bp]
+
+  // ---------- new keys (live in the normal groups so phones and Touchscreen get them too) ----------
+  G[1].appendChild(mk('bEvent', 'Event'));
+  G[2].appendChild(mk('bPauseP', 'Pause'));
+  G[3].append(mk('bTx', 'Transmit'), mk('bCode', 'Code Summary'), mk('bPrint', 'Print'));
+  const ORIG = G.map(g => Array.from(g.children));
+
+  // ---------- styles ----------
+  const st = document.createElement('style');
+  st.textContent = `
+#mon.touch #bTx,#mon.touch #bCode,#mon.touch #bPrint,#mon.touch #bPauseP{display:none!important}
+#mon.aed #bPauseP,#mon.aed .kpace,#mon.aed.k15 #bPace{display:none!important}
+#k15L,#k15R{display:none}
+#mon.k15{grid-template-columns:minmax(96px,8.5%) minmax(0,1fr) minmax(210px,19%)!important;grid-template-rows:auto minmax(0,1fr)!important}
+#mon.k15 #mBar,#mon.k15 #barTabs{display:none!important}
+#mon.k15 .top{grid-column:1/-1;grid-row:1}
+#mon.k15 .mid{grid-column:2!important;grid-row:2!important}
+#mon.k15 #k15L{grid-column:1;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:8px 6px;border-right:1px solid var(--line);background:#05080a;min-height:0}
+#mon.k15 #k15R{grid-column:3;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:6px;padding:8px;border-left:1px solid var(--line);background:#05080a;min-height:0}
+#k15L button{min-height:56px;width:100%;font-size:13px;font-weight:700;padding:0 4px;line-height:1.15;border-radius:8px}
+#mon.k15 #k15R>*{grid-column:auto!important;order:0!important}
+#k15R>button{min-height:0;height:100%;width:100%;font-size:13px;font-weight:700;padding:0 4px;line-height:1.1;border-radius:8px;min-width:0}
+#k15R .kc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:2px 4px;border:1px solid #2a343b;border-radius:8px;padding:2px 3px 3px;min-height:0;background:#0b1013}
+#k15R .kc .kl{grid-column:1/-1;font-size:10px;font-weight:700;text-align:center;color:#cfd8de;letter-spacing:.04em;text-transform:uppercase}
+#k15R .kc .val{grid-column:1/-1;grid-row:2;font-size:14px;font-weight:800;text-align:center;min-width:0;padding:0;white-space:nowrap}
+#k15R .kc button{grid-row:3;min-height:0;height:100%;padding:0;font-size:18px;min-width:0}
+#k15R #bCharge,#k15R #bShock{font-size:15px}
+#mon.k15 #bShock.ready{animation:shk .6s infinite alternate}
+@keyframes shk{to{filter:brightness(1.6)}}
+.led{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3a1010;border:1px solid #6b2020;margin-right:6px;vertical-align:middle}
+#bSil.alarming .led{background:#ff2020;border-color:#ff8080;box-shadow:0 0 8px #ff2020;animation:ledb .45s infinite alternate}
+@keyframes ledb{from{opacity:1}to{opacity:.15}}
+@media (max-height:520px){#k15L button{min-height:40px;font-size:11px}#mon.k15 #k15L{gap:6px}#k15R>button{font-size:11px}#mon.k15 #k15R{gap:3px;padding:4px}#k15R .kc{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,.8fr);grid-template-rows:minmax(0,1fr)}#k15R .kc .kl{display:none}#k15R .kc .val{grid-column:2;grid-row:1;font-size:11px;align-self:center}#k15R .kc button{grid-row:1;font-size:14px}#k15R .kc button:first-of-type{grid-column:1}#k15R .kc button:last-of-type{grid-column:3}#k15R #bCharge,#k15R #bShock{font-size:12px}#mon.k15{grid-template-columns:minmax(84px,10%) minmax(0,1fr) minmax(190px,24%)!important}}
+/* Event panel */
+#evPanel{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.9);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));color:#fff}
+#evPanel .card{max-width:900px;margin:0 auto;background:#0c1114;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+#evPanel .hh{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+#evPanel .hh b{font-size:18px}#evPanel .hh .sp{flex:1}#evPanel .clk{font-variant-numeric:tabular-nums;color:#cfd8de}
+#evPanel h4{margin:12px 0 6px;font-size:14px;color:#fff}
+#evPanel .eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+#evPanel .eg button{min-height:52px;font-size:14px;font-weight:700;text-align:left;padding:6px 10px;line-height:1.2;position:relative}
+#evPanel .eg button small{display:block;font-weight:400;font-size:11px;color:#9fb0ba}
+#evPanel .eg button .x{position:absolute;right:4px;top:2px;font-size:16px;color:#ff8080;padding:2px 6px}
+#evPanel .add{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:8px}
+#evPanel .add input{min-height:44px;font:inherit;padding:0 10px;border-radius:8px;border:1px solid #2a343b;background:#0b1013;color:#fff}
+#evPanel .rec{font-size:14px;line-height:1.5;color:#e8eef2;max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#070a0c}
+#evPanel .rec span{font-variant-numeric:tabular-nums;color:#9fb0ba;margin-right:8px}
+#evPanel .since{font-size:13px;color:#ffd23d;margin-top:6px}
+/* printed strip */
+#stripPr{position:fixed;inset:0;z-index:57;background:#e9e6df;display:flex;flex-direction:column;color:#111}
+#stripPr .ph{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #bbb;flex-wrap:wrap}
+#stripPr .ph b{font-size:17px}#stripPr .ph .sp{flex:1}#stripPr .ph button{color:#111;background:#fff;border-color:#aaa}
+#stripPr .pw{flex:1;overflow:auto;padding:12px;display:flex;align-items:flex-start;justify-content:center}
+#stripPr canvas{background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25);width:min(1400px,100%);height:auto}
+`;
+  document.head.appendChild(st);
+
+  // ---------- Classic key layout ----------
+  const kL = document.createElement('div'); kL.id = 'k15L';
+  const kR = document.createElement('div'); kR.id = 'k15R';
+  $('mon').append(kL, kR);
+  const cell = (cls, label, ...els) => { const d = document.createElement('div'); d.className = 'kc ' + cls; const l = document.createElement('span'); l.className = 'kl'; l.textContent = label; d.append(l, ...els); return d; };
+  let on = false, cE, cR, cM;
+  const LBL = [['bRm', '−'], ['bRp', '+'], ['bMm', '−'], ['bMp', '+']];
+  function wanted() { return !M.is35() && !(innerWidth <= 700 && innerHeight > innerWidth); }
+  function build() {
+    kL.append($('b12'), $('bTx'), $('bCode'), $('bPrint'));
+    cE = cell('kenergy', 'Energy', $('bEm'), $('vJ'), $('bEp'));
+    cR = cell('kpace', 'Rate', $('bRm'), $('vRate'), $('bRp'));
+    cM = cell('kpace', 'Current', $('bMm'), $('vMa'), $('bMp'));
+    // two columns, read across: inner (monitoring) | outer (therapy)
+    kR.append($('bAnalyze'), cE, $('bCpr'), $('bCharge'), $('bSync'), $('bShock'), $('bLead'), $('bDis'), $('bNibp'), $('bPace'), $('bAuto'), cR, $('bSil'), cM, $('bEvent'), $('bPauseP'), $('bTrend'), $('bSnd'));
+    $('bSil').innerHTML = '<span class="led"></span>Alarms';
+    LBL.forEach(([id, t]) => { $(id).dataset.t0 = $(id).textContent; $(id).textContent = t; });
+    $('mon').classList.add('k15'); on = true;
+  }
+  function restore() {
+    ORIG.forEach((kids, i) => kids.forEach(k => G[i].appendChild(k)));
+    [cE, cR, cM].forEach(c => c && c.remove());
+    $('bSil').textContent = 'Silence';
+    LBL.forEach(([id]) => { if ($(id).dataset.t0) $(id).textContent = $(id).dataset.t0; });
+    $('mon').classList.remove('k15'); on = false;
+  }
+  function sync() { const w = wanted(); if (w && !on) build(); else if (!w && on) restore(); else return; requestAnimationFrame(() => M.resize()); }
+  const origResize = M.resize; M.resize = function () { const w = wanted(); if (w !== on) { if (w) build(); else restore(); } return origResize.apply(this, arguments); };
+  ['layClassic', 'layTouch'].forEach(id => $(id).addEventListener('click', () => setTimeout(sync, 0)));
+  window.addEventListener('resize', sync);
+  setInterval(() => { if (!$('mon').classList.contains('hide')) sync(); }, 1000);
+  // alarm LED + charged Shock key
+  setInterval(() => {
+    $('bSil').classList.toggle('alarming', $('mAlarm').classList.contains('on'));
+    $('bShock').classList.toggle('ready', !!(M.dev && M.dev.charged));
+  }, 250);
+
+  // ---------- Pause (hold): pacing rate drops to 25% so the underlying rhythm shows ----------
+  let paused = null;
+  const pDown = e => { e.preventDefault(); const p = M.dev && M.dev.pace; if (!p || !p.on || paused) return; paused = p.rate; p.rate = Math.max(10, Math.round(p.rate / 4)); M.updDev(); M.banner('Pacing paused — rate ' + p.rate + ' ppm'); };
+  const pUp = () => { if (paused == null) return; M.dev.pace.rate = paused; paused = null; M.updDev(); M.banner('Pacing resumed'); };
+  $('bPauseP').addEventListener('pointerdown', pDown);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => $('bPauseP').addEventListener(t, pUp));
+
+  // ---------- Transmit / Code Summary ----------
+  $('bTx').addEventListener('click', () => {
+    const s = K.TL.s; if (!s) { M.banner('Acquire a 12-lead first'); return; }
+    M.event('transmit', { pattern: s.pattern, f15: K.TL.fifteen }); M.banner((K.TL.fifteen ? '15' : '12') + '-lead transmitted');
+  });
+  $('bCode').addEventListener('click', () => { if (window.KX && KX.showTrends) KX.showTrends(); else $('bTrend').click(); });
+
+  // ---------- Print: 10-second strip of the monitored lead ----------
+  const prt = document.createElement('div'); prt.id = 'stripPr'; prt.className = 'hide';
+  prt.innerHTML = '<div class="ph"><b>Printed strip</b><span id="stripInfo"></span><span class="sp"></span><button id="stripClose">Close</button></div><div class="pw"><canvas id="cStrip"></canvas></div>';
+  document.body.appendChild(prt);
+  $('stripClose').addEventListener('click', () => prt.classList.add('hide'));
+  $('bPrint').addEventListener('click', () => {
+    const s = Object.assign({}, M.live()); const lead = ECG.LEADS.includes(M.dev.lead) ? M.dev.lead : 'II';
+    const c = $('cStrip'), W = 2000, H = 430; c.width = W; c.height = H; const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    const mm = W / 252, top = 70, gh = H - top - 20; // 250 mm (10 s at 25 mm/s)
+    for (let i = 0; i * mm <= W; i++) { x.strokeStyle = i % 5 ? '#f6caca' : '#e58f8f'; x.lineWidth = i % 5 ? 1 : 1.6; x.beginPath(); x.moveTo(i * mm, top); x.lineTo(i * mm, top + gh); x.stroke(); }
+    for (let j = 0; j * mm <= gh; j++) { x.strokeStyle = j % 5 ? '#f6caca' : '#e58f8f'; x.lineWidth = j % 5 ? 1 : 1.6; x.beginPath(); x.moveTo(0, top + j * mm); x.lineTo(W, top + j * mm); x.stroke(); }
+    const now = new Date(); const hr = ECG.hrFrom(M.sch, s);
+    const vit = [`${now.toLocaleDateString()} ${now.toLocaleTimeString()}`, `Elapsed ${$('mClock').textContent}`, `HR ${hr == null ? '---' : hr}`, `SpO2 ${s.spo2Off || !ECG.perfusing(s) ? '---' : s.spo2 + '%'}`, `EtCO2 ${s.co2Off ? '---' : s.etco2}`, `NIBP ${$('vBp').textContent}`, `Lead ${lead}  x1.0  25 mm/s`];
+    x.fillStyle = '#111'; x.font = 'bold 26px system-ui'; x.fillText(vit.slice(0, 2).join('    '), 16, 32); x.font = '24px system-ui'; x.fillText(vit.slice(2).join('    '), 16, 60);
+    if (s.leadsOff) { x.font = 'bold 40px system-ui'; x.fillStyle = '#c00'; x.fillText('LEADS OFF', W / 2 - 110, top + gh / 2); }
+    else {
+      const d = ECG.twelveLead(Object.assign({}, s, { cpr: 0 }), [lead]); const arr = d[lead], fs = 250, mv = 10 * mm, base = top + gh * 0.58;
+      x.strokeStyle = '#111'; x.lineWidth = 2.2; x.lineJoin = 'round'; x.beginPath();
+      for (let i = 0; i < arr.length; i++) { const px = 4 * mm + (i / fs) * 25 * mm; const py = base - arr[i] * mv; if (i) x.lineTo(px, py); else x.moveTo(px, py); }
+      x.stroke();
+      x.strokeStyle = '#111'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(mm * 0.5, base); x.lineTo(mm * 1, base); x.lineTo(mm * 1, base - mv); x.lineTo(mm * 3, base - mv); x.lineTo(mm * 3, base); x.lineTo(mm * 3.8, base); x.stroke();
+    }
+    $('stripInfo').textContent = `Lead ${lead} · ${ECG.RHYTHMS[s.rhythm] || s.rhythm}`;
+    prt.classList.remove('hide'); M.event('print', { lead });
+  });
+
+  // ---------- Event: time-stamp drugs and interventions ----------
+  const DRUGS = [
+    ['Epinephrine 1 mg', '0.1 mg/mL IV/IO'], ['Epinephrine 0.01 mg/kg', 'peds IV/IO'], ['Amiodarone 300 mg', 'IV/IO'], ['Amiodarone 150 mg', 'IV/IO'], ['Amiodarone 5 mg/kg', 'peds'],
+    ['Magnesium sulfate 2 g', 'torsades'], ['Sodium bicarbonate 1 mEq/kg', 'IV/IO'], ['Calcium chloride 1 g', 'IV/IO'], ['Calcium gluconate 1 g', 'IV/IO'],
+    ['Atropine 1 mg', 'IV/IO'], ['Adenosine 12 mg', 'rapid push + flush'], ['Push-dose epi 10 mcg/mL', '0.5–2 mL'], ['Naloxone 2 mg', 'IV/IO'],
+    ['Dextrose 10% 250 mL', 'IV/IO'], ['Normal saline 500 mL', 'bolus']];
+  const ACTS = ['CPR started', 'Rhythm check', 'Pulse check', 'IO access', 'IV access', 'Advanced airway', 'ROSC', 'Re-arrest', 'Pacing started', 'Cardioversion', 'Termination of resuscitation'];
+  let custom = LS.get('evCustom', []); let recent = [];
+  const pan = document.createElement('div'); pan.id = 'evPanel'; pan.className = 'hide'; document.body.appendChild(pan);
+  const clock = () => $('mClock').textContent || '00:00';
+  function sinceEpi() { const e = recent.filter(r => /^Epinephrine 1 mg|^Epinephrine 0\.01/.test(r.name)); if (!e.length) return ''; const s = Math.floor((Date.now() - e[0].at) / 1000); return `Last epinephrine ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} ago (${e.length} given)`; }
+  function render() {
+    const btn = (n, sub, x) => `<button data-n="${esc(n)}">${esc(n)}${sub ? `<small>${esc(sub)}</small>` : ''}${x ? '<span class="x" data-del="' + esc(n) + '">×</span>' : ''}</button>`;
+    pan.innerHTML = `<div class="card"><div class="hh"><b>Event</b><span class="clk">Elapsed ${esc(clock())}</span><span class="sp"></span><button id="evClose">Close</button></div>
+      <div class="since">${esc(sinceEpi())}</div>
+      <h4>ACLS drugs — tap to time-stamp</h4><div class="eg">${DRUGS.map(d => btn(d[0], d[1])).join('')}</div>
+      <h4>Interventions</h4><div class="eg">${ACTS.map(a => btn(a)).join('')}</div>
+      <h4>Added by you</h4><div class="eg">${custom.length ? custom.map(c => btn(c, '', true)).join('') : '<span style="color:#9fb0ba;font-size:13px">None yet — add a drug or event below.</span>'}</div>
+      <div class="add"><input id="evNew" maxlength="60" placeholder="Add a drug or event, e.g. Fentanyl 50 mcg"><button id="evAdd">Add</button><button id="evOnce">Log once</button></div>
+      <h4>Logged this scenario</h4><div class="rec">${recent.length ? recent.map(r => `<div><span>${esc(r.clk)}</span>${esc(r.name)}</div>`).join('') : '<span style="color:#9fb0ba">Nothing yet.</span>'}</div></div>`;
+    $('evClose').addEventListener('click', () => pan.classList.add('hide'));
+    pan.querySelectorAll('.eg button[data-n]').forEach(b => b.addEventListener('click', e => {
+      const del = e.target.closest('[data-del]'); if (del) { e.stopPropagation(); custom = custom.filter(c => c !== del.dataset.del); LS.set('evCustom', custom); render(); return; }
+      log(b.dataset.n);
+    }));
+    const val = () => ($('evNew').value || '').trim();
+    $('evAdd').addEventListener('click', () => { const v = val(); if (!v) return; if (!custom.includes(v)) { custom.push(v); LS.set('evCustom', custom); } render(); });
+    $('evOnce').addEventListener('click', () => { const v = val(); if (v) log(v); });
+  }
+  function log(name) {
+    recent.unshift({ name, clk: clock(), at: Date.now() });
+    M.event('drug', { name, clk: clock() });
+    M.banner(name + ' — ' + clock());
+    pan.classList.add('hide');
+  }
+  $('bEvent').addEventListener('click', () => { render(); pan.classList.remove('hide'); });
+  const origReset = window.KX && KX.resetMonitor; if (origReset) KX.resetMonitor = function () { recent = []; return origReset.apply(this, arguments); };
+  window.KFD15 = { sync, log, recent: () => recent };
+})();

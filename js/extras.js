@@ -84,7 +84,7 @@
   const origEvent = M.event.bind(M);
   M.event = function (ev, extra) {
     origEvent(ev, extra); extra = extra || {};
-    const L = { shock: () => `Shock ${extra.energy} J${extra.sync ? ' sync' : ''}`, pace: () => `Pacer ${extra.on ? 'on' : 'off'} ${extra.rate}/${extra.ma} mA`, nibp: () => 'NIBP', '12lead': () => '12-lead', '15lead': () => '15-lead', transmit: () => 'ECG transmitted', sync: () => 'Sync ' + (extra.on ? 'on' : 'off'), analyze: () => 'Analyze: ' + extra.result, cpr: () => extra.on ? 'CPR started' : `CPR paused (cycle ${extra.cycle})`, alarm: () => 'Alarm: ' + extra.text };
+    const L = { drug: () => 'Event: ' + extra.name, print: () => 'Strip printed (' + extra.lead + ')', shock: () => `Shock ${extra.energy} J${extra.sync ? ' sync' : ''}`, pace: () => `Pacer ${extra.on ? 'on' : 'off'} ${extra.rate}/${extra.ma} mA`, nibp: () => 'NIBP', '12lead': () => '12-lead', '15lead': () => '15-lead', transmit: () => 'ECG transmitted', sync: () => 'Sync ' + (extra.on ? 'on' : 'off'), analyze: () => 'Analyze: ' + extra.result, cpr: () => extra.on ? 'CPR started' : `CPR paused (cycle ${extra.cycle})`, alarm: () => 'Alarm: ' + extra.text };
     if (ev === 'pace' && T.evs.length && /^Pacer/.test(T.evs[T.evs.length - 1].txt) && el() - T.evs[T.evs.length - 1].t < 4) T.evs.pop();
     const snap = (ev === '12lead' || ev === '15lead' || ev === 'transmit') ? { pattern: extra.pattern || M.p.pattern || 'normal', rhythm: M.p.rhythm, hr: M.p.hr, f15: ev === '15lead' || !!extra.f15 } : null;
     if (ev === 'teach') return;

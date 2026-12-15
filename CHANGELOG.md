@@ -1,6 +1,14 @@
 # KFD Sim Monitor changelog
 
-Current version: **2.6.2**. The same list appears in the app under Version history.
+Current version: **2.7.0**. The same list appears in the app under Version history.
+
+## 2.7.0 — Classic keys like the LIFEPAK 15, Event drug log (2026-12-14)
+- Classic: left of the screen holds 12-Lead, Transmit, Code Summary and Print; everything else is in two columns right of the screen (monitoring keys inside, therapy keys outside)
+- Alarms key with a red light that flashes while an alarm is sounding (press to silence)
+- Event key: tap an ACLS drug or intervention to time-stamp it; add your own drugs or events; shows time since the last epinephrine; entries appear in the instructor log and the code summary
+- Print shows a 10-second strip of the monitored lead with time and vitals; Transmit sends the last 12-lead; Code Summary opens the event and trend summary
+- Pause: hold to drop the pacing rate to a quarter so the underlying rhythm shows
+- Touchscreen and phones also get the Event key
 
 ## 2.6.2 — Pink respiration (2026-12-14)
 - Respiration waveform and its label are now pink

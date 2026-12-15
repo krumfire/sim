@@ -83,7 +83,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
 
 /* Touchscreen: therapy hard keys in a narrow column right of the screen; other functions as soft keys along the bottom of the screen */
 @media not all and (max-width:700px) and (orientation:portrait){
- #mon.touch{grid-template-columns:minmax(0,7fr) minmax(0,3fr) minmax(0,7fr) minmax(104px,9%)!important;grid-template-rows:auto minmax(0,1fr) auto!important}
+ #mon.touch{grid-template-columns:minmax(0,7fr) minmax(0,4fr) minmax(0,7fr) minmax(104px,9%)!important;grid-template-rows:auto minmax(0,1fr) auto!important}
  #mon.touch .top{grid-column:1/-1;grid-row:1}
  #mon.touch .mid{grid-column:1/4;grid-row:2;padding:6px 6px 0}
  #mon.touch #mBar{display:contents}
@@ -123,7 +123,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
  #mon.touch #mBar>.grp:not(:nth-child(1))>*{font-size:12px}
  #mon.touch.aed #mBar>.grp:nth-child(2){grid-column:1/4}
 } }
-@media not all and (max-width:700px) and (orientation:portrait){ @media (max-height:520px){ #mon.touch #mBar>.grp:not(:nth-child(1))>*{font-size:10.5px;padding:0 1px;letter-spacing:-.2px} } }
+@media not all and (max-width:700px) and (orientation:portrait){ @media (max-height:520px){ #mon.touch #mBar>.grp:not(:nth-child(1))>*{font-size:10.5px;padding:0 1px;letter-spacing:-.2px} #mon.touch{grid-template-columns:minmax(0,6.5fr) minmax(0,5.5fr) minmax(0,6.5fr) minmax(104px,9%)!important} #mon.touch #mBar>.grp .val{white-space:normal;line-height:1;font-size:10px!important;text-align:center} } }
 
 /* Numerics beside their own waveform (both layouts, except upright phones) */
 .tstrip{display:none}
@@ -281,7 +281,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
     const a = avail(), sl = cfg();
     sec.innerHTML = `<div class="ml">Pressure and temperature (${model() === 'lp35' ? 'P1–P3, T1–T3' : 'P1–P2, T1'})</div>
       <div class="tgw">${a.p.map(k => `<button data-ch="${k}" class="${on[k] ? 'on' : ''}">${PRES[k].lab}</button>`).join('')}${a.t.map(k => `<button data-ch="${k}" class="${on[k] ? 'on' : ''}">Temp ${TEMPS[k]}</button>`).join('')}</div>
-      ${model() === 'lp15' ? `<div class="ml" style="margin-top:12px">Button sides</div><div class="seg"><button id="sideR" class="${swap ? '' : 'on'}">Therapy keys right</button><button id="sideL" class="${swap ? 'on' : ''}">Therapy keys left</button></div>` : ''}
+      ${false ? `<div class="ml" style="margin-top:12px">Button sides</div><div class="seg"><button id="sideR" class="${swap ? '' : 'on'}">Therapy keys right</button><button id="sideL" class="${swap ? 'on' : ''}">Therapy keys left</button></div>` : ''}
       <div class="ml" style="margin-top:12px">Waveform channels (${a.n})</div>
       <div class="slr"><span>1</span><span style="font-weight:400">ECG — lead chosen with the Lead button</span></div>
       ${sl.slice(1).map((x, i) => `<label class="slr"><span>${i + 2}</span><select data-slot="${i + 1}">${(i + 2 === a.n && model() === 'lp35' ? `<option value="off" ${x === 'off' ? 'selected' : ''}>Off (4 channels)</option>` : '') + slotOpts(x)}</select></label>`).join('')}
@@ -302,7 +302,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
   }
   let swap = LS.get('swapSides', false);
   function setSwap(v) { swap = v; LS.set('swapSides', v); $('mon').classList.toggle('swap', v); renderMenu(); M.resize(); }
-  $('mon').classList.toggle('swap', swap);
+  $('mon').classList.remove('swap'); LS.set('swapSides', false);
   function apply() { renderMenu(); build(true); M.resize(); }
   renderMenu();
   ['layClassic', 'layTouch'].forEach(id => $(id).addEventListener('click', () => { renderMenu(); setTimeout(() => { build(true); M.resize(); stLive(); }, 30); }));
