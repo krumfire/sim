@@ -18,8 +18,10 @@
   const st = document.createElement('style');
   st.textContent = `
 #t35Bar,#t35Pop{display:none}
+#mon:not(.t35) #bAuto10{display:none!important}
+#mon.aed #bAuto10{display:none!important}
 #mon.t35 #mBar>.grp:not(:nth-child(1)){display:none!important}
-#mon.t35 #t35Bar{display:grid;grid-column:1/4;grid-row:3;grid-template-columns:1fr 1.15fr .55fr 1.1fr 1.1fr 1.45fr;gap:6px;padding:6px;background:#05080a;min-width:0}
+#mon.t35 #t35Bar{display:grid;grid-column:1/4;grid-row:3;grid-template-columns:.55fr 1fr 1.15fr 1.1fr 1.1fr 1.45fr;gap:6px;padding:6px;background:#05080a;min-width:0}
 #t35Bar button{min-height:52px;font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:10px;min-width:0;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:6px}
 #t35Bar button.on{background:#14324f;border-color:#3d8bff}
 #t35Bar #cTh{background:#e3d42b;color:#111;border-color:#e3d42b}#t35Bar #cTh.on{box-shadow:inset 0 0 0 3px #111}
@@ -89,7 +91,7 @@
   $('mon').append(kL, kR);
   const cell = (cls, label, ...els) => { const d = document.createElement('div'); d.className = 'kc ' + cls; const l = document.createElement('span'); l.className = 'kl'; l.textContent = label; d.append(l, ...els); return d; };
   let on = 'none', cE, cR, cM;
-  const REF = {}; ['bNibp', 'b12', 'b15', 'bLead', 'bEvent', 'bCode', 'bTrend', 'bRm', 'bRp', 'bMm', 'bMp', 'bAuto', 'bLive', 'bTx', 'bSil', 'bSnd', 'bCpr', 'bSync', 'bPace', 'bPauseP'].forEach(i => REF[i] = $(i));
+  const REF = {}; ['bNibp', 'b12', 'b15', 'bLead', 'bEvent', 'bCode', 'bTrend', 'bRm', 'bRp', 'bMm', 'bMp', 'bAuto', 'bAuto10', 'bLive', 'bTx', 'bSil', 'bSnd', 'bCpr', 'bSync', 'bPace', 'bPauseP'].forEach(i => REF[i] = $(i));
   const el = id => REF[id] || $(id);
   $('bSil').innerHTML = '<span class="led"></span>Alarms';
   const LBL = [['bRm', '−'], ['bRp', '+'], ['bMm', '−'], ['bMp', '+']];
@@ -112,9 +114,9 @@
   $('mon').append(tBar, tPop, tHold);
   const park = () => tPop.querySelectorAll('.pg>*').forEach(c => tHold.appendChild(c));
   const CATS = [
-    ['cNi', 'NIBP', 'NIBP', ['bNibp', 'bAuto'], true],
-    ['cTw', '12-Lead', '12-Lead', ['b12', 'b15', 'bLive', 'bTx', 'bLead'], true],
     ['cPr', '⎙', null, null],
+    ['cNi', 'NIBP', 'NIBP', ['bNibp', 'bAuto', 'bAuto10'], true],
+    ['cTw', '12-Lead', '12-Lead', ['b12', 'b15', 'bLive', 'bTx', 'bLead'], true],
     ['cEv', 'Events', 'Events', ['bEvent', 'bCode', 'bTrend'], true],
     ['cAl', '<span class="led"></span>Alarms', 'Alarms', ['bSil', 'alCfgT', 'bSnd'], false],
     ['cTh', '\u26A1\uFE0E Therapy', 'Therapy', ['bCpr', 'bSync', 'bPace', 'tRate', 'tCur', 'bPauseP'], false]];
@@ -174,7 +176,7 @@
 
   // ---------- Pause (hold): pacing rate drops to 25% so the underlying rhythm shows ----------
   let paused = null;
-  const pDown = e => { e.preventDefault(); const p = M.dev && M.dev.pace; if (!p || !p.on || paused) return; paused = p.rate; p.rate = Math.max(10, Math.round(p.rate / 4)); M.updDev(); M.banner('Pacing paused — rate ' + p.rate + ' ppm'); };
+  const pDown = e => { if (e) e.preventDefault(); const p = M.dev && M.dev.pace; if (!p || !p.on || paused) return; paused = p.rate; p.rate = Math.max(10, Math.round(p.rate / 4)); M.updDev(); M.banner('Pacing paused — rate ' + p.rate + ' ppm'); };
   const pUp = () => { if (paused == null) return; M.dev.pace.rate = paused; paused = null; M.updDev(); M.banner('Pacing resumed'); };
   $('bPauseP').addEventListener('pointerdown', pDown);
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => $('bPauseP').addEventListener(t, pUp));
@@ -250,5 +252,5 @@
   }
   $('bEvent').addEventListener('click', () => { render(); pan.classList.remove('hide'); });
   const origReset = window.KX && KX.resetMonitor; if (origReset) KX.resetMonitor = function () { recent = []; return origReset.apply(this, arguments); };
-  window.KFD15 = { sync, log, recent: () => recent };
+  window.KFD15 = { sync, log, recent: () => recent, pause: v => v ? pDown() : pUp(), lists: () => ({ drugs: DRUGS.map(d => d[0]), acts: ACTS, custom }) };
 })();

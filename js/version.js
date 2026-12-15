@@ -1,6 +1,14 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '2.8.0';
+self.KFD_VERSION = '2.9.1';
 self.KFD_HISTORY = [
+  { v: '2.9.1', d: '2026-12-14', t: 'Auto 10 NIBP, print key moved', n: [
+    'Touchscreen NIBP menu adds Auto 10m (cuff every 10 minutes); Auto 5m and Auto 10m switch between each other, tap again to stop',
+    'Student phone shows Auto 10m on Touchscreen',
+    'Print key moved to the far left of the Touchscreen bottom row'] },
+  { v: '2.9.0', d: '2026-12-14', t: 'Student phone has every control', n: [
+    'New Events tab on the student phone: tap an ACLS drug or intervention (including ones added on the monitor) to time-stamp it on the monitor; shows what has been logged',
+    'CPR tab: Silence alarms (light flashes during an alarm) and Code summary; Pacer tab: Pause (hold); ECG & BP tab: Transmit and Print strip',
+    'All new student actions follow the Allowed/Blocked student-control setting'] },
   { v: '2.8.0', d: '2026-12-14', t: 'Touchscreen category keys', n: [
     'Touchscreen bottom row is now grouped like the newer monitor: NIBP, 12-LEAD, Print, EVENTS, ALARMS and a yellow THERAPY key; each opens a menu above it',
     '12-LEAD: acquire 12-lead or 15-lead, live 12/15, transmit, change ECG lead. EVENTS: drugs & events, code summary, trends. ALARMS: silence, alarm settings, beep. THERAPY: CPR, sync, pacer with rate, current and pause. NIBP: start or auto',

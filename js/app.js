@@ -192,7 +192,7 @@
       $('mClock').textContent = mmss((Date.now() - this.startedAt) / 1000);
     },
     tick1s() {
-      if (this.dev.auto && !this.nibpBusy) { this._autoN = (this._autoN || 0) + 1; if (this._autoN >= 300) { this._autoN = 0; this.doNibp(true); } }
+      if (this.dev.auto && !this.nibpBusy) { this._autoN = (this._autoN || 0) + 1; if (this._autoN >= (this.dev.autoInt || 300)) { this._autoN = 0; this.doNibp(true); } }
       if (this.nibp) $('sBp').textContent = (this.nibp.map ? 'MAP ' + this.nibp.map + '  ' : '') + mmss((Date.now() - this.nibp.at) / 1000) + ' ago';
     },
     doNibp(auto) {
@@ -211,7 +211,7 @@
       const d = this.dev;
       $('vJ').textContent = d.energy ? d.energy + ' J' : 'Set J';
       $('vRate').textContent = d.pace.rate + ' ppm'; $('vMa').textContent = d.pace.ma + ' mA';
-      $('bSync').classList.toggle('on', d.sync); $('bPace').classList.toggle('on', d.pace.on); $('bAuto').classList.toggle('on', d.auto); $('bSnd').classList.toggle('on', Snd.on);
+      $('bSync').classList.toggle('on', d.sync); $('bPace').classList.toggle('on', d.pace.on); $('bAuto').classList.toggle('on', d.auto && (d.autoInt || 300) === 300); $('bAuto10').classList.toggle('on', d.auto && d.autoInt === 600); $('bSnd').classList.toggle('on', Snd.on);
       $('bShock').classList.toggle('ready', d.charged); $('leadLab').textContent = d.lead;
     },
     sendDev() { Link.send({ type: 'dev', dev: this.dev, label: this.p.label }); },
@@ -236,7 +236,8 @@
       B('bMp', () => { d.pace.ma = Math.min(200, d.pace.ma + 10); this.event('pace', { on: d.pace.on, rate: d.pace.rate, ma: d.pace.ma }); });
       B('bMm', () => { d.pace.ma = Math.max(0, d.pace.ma - 10); this.event('pace', { on: d.pace.on, rate: d.pace.rate, ma: d.pace.ma }); });
       B('bNibp', () => this.doNibp(false));
-      B('bAuto', () => { d.auto = !d.auto; this._autoN = 0; if (d.auto) this.doNibp(true); });
+      B('bAuto', () => { d.auto = !(d.auto && (d.autoInt || 300) === 300); d.autoInt = 300; this._autoN = 0; if (d.auto) this.doNibp(true); });
+      B('bAuto10', () => { d.auto = !(d.auto && d.autoInt === 600); d.autoInt = 600; this._autoN = 0; if (d.auto) this.doNibp(true); });
       B('bLead', () => { const L = ['II', 'I', 'III', 'aVF', 'aVL', 'V1', 'V5']; d.lead = L[(L.indexOf(d.lead) + 1) % L.length]; Object.values(this.ch).forEach(c => c.last = null); });
       B('bSnd', () => { Snd.on = !Snd.on; LS.set('snd', Snd.on); });
       B('b12', () => this.acquire12(false));

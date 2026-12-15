@@ -1,6 +1,16 @@
 # KFD Sim Monitor changelog
 
-Current version: **2.8.0**. The same list appears in the app under Version history.
+Current version: **2.9.1**. The same list appears in the app under Version history.
+
+## 2.9.1 — Auto 10 NIBP, print key moved (2026-12-14)
+- Touchscreen NIBP menu adds Auto 10m (cuff every 10 minutes); Auto 5m and Auto 10m switch between each other, tap again to stop
+- Student phone shows Auto 10m on Touchscreen
+- Print key moved to the far left of the Touchscreen bottom row
+
+## 2.9.0 — Student phone has every control (2026-12-14)
+- New Events tab on the student phone: tap an ACLS drug or intervention (including ones added on the monitor) to time-stamp it on the monitor; shows what has been logged
+- CPR tab: Silence alarms (light flashes during an alarm) and Code summary; Pacer tab: Pause (hold); ECG & BP tab: Transmit and Print strip
+- All new student actions follow the Allowed/Blocked student-control setting
 
 ## 2.8.0 — Touchscreen category keys (2026-12-14)
 - Touchscreen bottom row is now grouped like the newer monitor: NIBP, 12-LEAD, Print, EVENTS, ALARMS and a yellow THERAPY key; each opens a menu above it

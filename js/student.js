@@ -16,7 +16,7 @@
     <div class="salarm hide" id="sAlarm"></div>
   </div>
   <div class="sban hide" id="sBan"></div>
-  <div class="stabs" id="sTabs"><button data-g="0" class="on">Defib</button><button data-g="1">CPR</button><button data-g="2" id="sTabPace">Pacer</button><button data-g="3" id="sTabEcg">ECG &amp; BP</button></div>
+  <div class="stabs" id="sTabs"><button data-g="0" class="on">Defib</button><button data-g="1">CPR</button><button data-g="2" id="sTabPace">Pacer</button><button data-g="3" id="sTabEcg">ECG &amp; BP</button><button data-g="4">Events</button></div>
   <div class="spages">
     <div class="sg on" data-g="0">
       <button data-a="analyze" class="sb blue">Analyze</button>
@@ -28,18 +28,28 @@
     <div class="sg" data-g="1">
       <button data-a="cpr" class="sb big" id="sCpr">Start CPR</button>
       <div class="sline" id="sCprT" style="text-align:center"></div>
-      <button data-a="trends" class="sb">Show trends on monitor</button>
+      <button data-a="sil" class="sb" id="sSil"><span class="led"></span>Silence alarms</button>
+      <div class="sgrid2"><button data-a="trends" class="sb">Trends on monitor</button><button data-a="code" class="sb">Code summary</button></div>
     </div>
     <div class="sg" data-g="2">
       <button data-a="pace" class="sb big" id="sPace">Pacer</button>
       <div class="sgrid3"><button data-a="rm" class="sb">Rate −</button><div class="sval" id="sRate">80 ppm</div><button data-a="rp" class="sb">Rate +</button></div>
       <div class="sgrid3"><button data-a="mm" class="sb">mA −</button><div class="sval" id="sMa">0 mA</div><button data-a="mp" class="sb">mA +</button></div>
+      <button class="sb" id="sPause">Pause (hold)</button>
     </div>
     <div class="sg" data-g="3">
       <div class="sgrid2"><button data-a="l12" class="sb">12-Lead</button><button data-a="l15" class="sb">15-Lead</button></div>
       <button data-a="live" class="sb" id="sLive">Live 12/15</button>
       <div class="sgrid2"><button data-a="nibp" class="sb">NIBP</button><button data-a="auto" class="sb" id="sAuto">Auto 5m</button></div>
+      <button data-a="auto10" class="sb" id="sAuto10">Auto 10m</button>
       <button data-a="lead" class="sb" id="sLead">Lead: II</button>
+      <div class="sgrid2 stx"><button data-a="tx" class="sb">Transmit</button><button data-a="print" class="sb">Print strip</button></div>
+    </div>
+    <div class="sg" data-g="4">
+      <div class="sline" style="text-align:center">Tap a drug or event when it is given — it is time-stamped on the monitor.</div>
+      <div id="sEvList"></div>
+      <div class="sline" style="text-align:left;margin-top:6px"><b>Logged</b></div>
+      <div id="sEvRec" class="sline" style="text-align:left;white-space:pre-line;font-variant-numeric:tabular-nums"></div>
     </div>
   </div>
   <p class="small sfoot">Every button acts on the monitor screen. Watch the monitor for the rhythm and numbers.</p>`;
@@ -69,12 +79,22 @@
 #stu .sval{text-align:center;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
 #stu.lp15 [data-a="l15"],#stu.lp15 #sLive{display:none!important}
 #stu.aed .man,#stu.aed #sTabPace,#stu.aed [data-g="3"].sg .sgrid2:first-child,#stu.aed #sLive,#stu.aed #sAuto,#stu.aed #sLead{display:none!important}
-#stu.aed .stabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#stu .stabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#stu.aed .stabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#stu .stabs button{font-size:13px!important}
+#stu.aed #sPause,#stu.lp15 #sAuto10,#stu.aed #sAuto10{display:none!important}
+#stu #sEvList h5{margin:12px 0 6px;font-size:14px;color:#fff}
+#stu #sEvList .eg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#stu #sEvList .eg button{min-height:52px;font-size:14px;font-weight:700;border-radius:12px;line-height:1.15;padding:4px 6px}
+#stu #sSil .led{width:12px;height:12px}
+#stu #sSil.alarming{border-color:#ff3b3b}
+#stu #sSil.alarming .led{background:#ff2020;border-color:#ff8080;box-shadow:0 0 8px #ff2020;animation:ledb .45s infinite alternate}
+#stu #sPause.on{background:#0a3f8f;border-color:#3d8bff}
 #stu.blocked .spages,#stu.blocked .stabs{opacity:.35;pointer-events:none}
 #stu .sfoot{padding:0 14px 20px;text-align:center}`;
   document.head.appendChild(st);
 
-  let S = null, banT = null;
+  let S = null, banT = null, lastEv = '';
   function render() {
     const root = $('stu');
     if (!S) return;
@@ -90,9 +110,13 @@
     $('sRate').textContent = (p.rate || 80) + ' ppm'; $('sMa').textContent = (p.ma || 0) + ' mA';
     $('sCpr').classList.toggle('on', !!S.cpr); $('sCpr').textContent = S.cpr ? 'Pause CPR' : 'Start CPR'; $('sCprT').textContent = S.cprText || '';
     $('sLive').classList.toggle('on', S.live > 0); $('sLive').textContent = S.live === 1 ? 'Live: 12 (tap for 15)' : S.live === 2 ? 'Live: 15 (tap to close)' : 'Live 12/15';
-    $('sAuto').classList.toggle('on', !!S.auto); $('sLead').textContent = 'Lead: ' + (S.lead || 'II');
+    $('sAuto').classList.toggle('on', !!S.auto && S.autoInt !== 600); $('sAuto10').classList.toggle('on', !!S.auto && S.autoInt === 600); $('sLead').textContent = 'Lead: ' + (S.lead || 'II');
     $('sLine1').textContent = !S.allowed ? 'The instructor has paused student control' : (S.mode === 'aed' ? 'AED mode — Analyze, Shock, CPR' : [S.sync ? 'SYNC on' : '', p.on ? `Pacing ${p.rate} ppm ${p.ma} mA` : ''].filter(Boolean).join(' · ') || 'Manual mode');
     $('sLine2').textContent = S.cprText || '';
+    $('sSil').classList.toggle('alarming', !!S.al);
+    const evKey = JSON.stringify(S.ev || null);
+    if (S.ev && evKey !== lastEv) { lastEv = evKey; const g = (t, arr) => arr.length ? `<h5>${t}</h5><div class="eg">${arr.map(n => `<button data-a="ev:${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''; $('sEvList').innerHTML = g('ACLS drugs', S.ev.drugs) + g('Interventions', S.ev.acts) + g('Added on the monitor', S.ev.custom || []); }
+    $('sEvRec').textContent = (S.evRecent || []).join('\n') || 'Nothing yet.';
     const al = $('sAlarm'); al.textContent = S.alarm ? 'ALARM: ' + S.alarm : ''; al.classList.toggle('hide', !S.alarm);
   }
   function onMsg(m) {
@@ -116,5 +140,7 @@
   $('codeStu').value = LS.get('lastStu', '') || '';
   $('sHome').addEventListener('click', () => { location.href = location.pathname; });
   $('sTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const g = b.dataset.g; document.querySelectorAll('#sTabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('#stu .sg').forEach(x => x.classList.toggle('on', x.dataset.g === g)); });
+  const pz = $('sPause'); const pzOn = e => { e.preventDefault(); pz.classList.add('on'); Link.send({ type: 'ctl', a: 'pauseOn' }); }; const pzOff = () => { if (!pz.classList.contains('on')) return; pz.classList.remove('on'); Link.send({ type: 'ctl', a: 'pauseOff' }); };
+  pz.addEventListener('pointerdown', pzOn); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => pz.addEventListener(t, pzOff));
   sec.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; Link.send({ type: 'ctl', a: b.dataset.a }); try { navigator.vibrate && navigator.vibrate(25); } catch (x) { } });
 })();
