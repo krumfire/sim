@@ -1,6 +1,10 @@
 # KFD Sim Monitor changelog
 
-Current version: **2.9.1**. The same list appears in the app under Version history.
+Current version: **2.9.2**. The same list appears in the app under Version history.
+
+## 2.9.2 — Student can return to the monitor (2026-12-14)
+- Student phone: when a printed strip, 12/15-lead printout, code summary, event list or alarm settings is open on the monitor, a blue "Close … — back to monitor" button appears at the top
+- ECG & BP tab also has a permanent "Close printout — back to monitor" button
 
 ## 2.9.1 — Auto 10 NIBP, print key moved (2026-12-14)
 - Touchscreen NIBP menu adds Auto 10m (cuff every 10 minutes); Auto 5m and Auto 10m switch between each other, tap again to stop

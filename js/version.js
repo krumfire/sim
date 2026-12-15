@@ -1,6 +1,9 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '2.9.1';
+self.KFD_VERSION = '2.9.2';
 self.KFD_HISTORY = [
+  { v: '2.9.2', d: '2026-12-14', t: 'Student can return to the monitor', n: [
+    'Student phone: when a printed strip, 12/15-lead printout, code summary, event list or alarm settings is open on the monitor, a blue "Close … — back to monitor" button appears at the top',
+    'ECG & BP tab also has a permanent "Close printout — back to monitor" button'] },
   { v: '2.9.1', d: '2026-12-14', t: 'Auto 10 NIBP, print key moved', n: [
     'Touchscreen NIBP menu adds Auto 10m (cuff every 10 minutes); Auto 5m and Auto 10m switch between each other, tap again to stop',
     'Student phone shows Auto 10m on Touchscreen',

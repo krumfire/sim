@@ -16,6 +16,7 @@
     <div class="salarm hide" id="sAlarm"></div>
   </div>
   <div class="sban hide" id="sBan"></div>
+  <button class="sb shome hide" id="sHomeMon" data-a="home">Close <span id="sOvName">printout</span> — back to monitor</button>
   <div class="stabs" id="sTabs"><button data-g="0" class="on">Defib</button><button data-g="1">CPR</button><button data-g="2" id="sTabPace">Pacer</button><button data-g="3" id="sTabEcg">ECG &amp; BP</button><button data-g="4">Events</button></div>
   <div class="spages">
     <div class="sg on" data-g="0">
@@ -44,6 +45,7 @@
       <button data-a="auto10" class="sb" id="sAuto10">Auto 10m</button>
       <button data-a="lead" class="sb" id="sLead">Lead: II</button>
       <div class="sgrid2 stx"><button data-a="tx" class="sb">Transmit</button><button data-a="print" class="sb">Print strip</button></div>
+      <button data-a="home" class="sb">Close printout — back to monitor</button>
     </div>
     <div class="sg" data-g="4">
       <div class="sline" style="text-align:center">Tap a drug or event when it is given — it is time-stamped on the monitor.</div>
@@ -82,6 +84,7 @@
 #stu .stabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 #stu.aed .stabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #stu .stabs button{font-size:13px!important}
+#stu .shome{margin:0 12px 10px;width:auto;background:#0a3f8f;border-color:#3d8bff;font-size:16px;min-height:52px}
 #stu.aed #sPause,#stu.lp15 #sAuto10,#stu.aed #sAuto10{display:none!important}
 #stu #sEvList h5{margin:12px 0 6px;font-size:14px;color:#fff}
 #stu #sEvList .eg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -114,6 +117,7 @@
     $('sLine1').textContent = !S.allowed ? 'The instructor has paused student control' : (S.mode === 'aed' ? 'AED mode — Analyze, Shock, CPR' : [S.sync ? 'SYNC on' : '', p.on ? `Pacing ${p.rate} ppm ${p.ma} mA` : ''].filter(Boolean).join(' · ') || 'Manual mode');
     $('sLine2').textContent = S.cprText || '';
     $('sSil').classList.toggle('alarming', !!S.al);
+    $('sHomeMon').classList.toggle('hide', !S.ov); $('sOvName').textContent = S.ov || 'printout';
     const evKey = JSON.stringify(S.ev || null);
     if (S.ev && evKey !== lastEv) { lastEv = evKey; const g = (t, arr) => arr.length ? `<h5>${t}</h5><div class="eg">${arr.map(n => `<button data-a="ev:${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''; $('sEvList').innerHTML = g('ACLS drugs', S.ev.drugs) + g('Interventions', S.ev.acts) + g('Added on the monitor', S.ev.custom || []); }
     $('sEvRec').textContent = (S.evRecent || []).join('\n') || 'Nothing yet.';

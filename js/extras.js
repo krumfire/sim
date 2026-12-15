@@ -397,12 +397,17 @@
   $('stuOn').addEventListener('click', () => setStu(true)); $('stuOff').addEventListener('click', () => setStu(false));
   function stuState() {
     const d = M.dev, aed = $('mon').classList.contains('aed');
-    return { energy: d.energy, charged: d.charged, charging: d.charging, sync: d.sync, pace: d.pace, auto: d.auto, autoInt: d.autoInt || 300, lead: d.lead, mode: aed ? 'aed' : 'manual', cpr: cpr.on, cprText: $('mCpr').textContent, live: LV.mode, m35: M.is35(), allowed: stuOK, al: $('mAlarm').classList.contains('on'), ev: window.KFD15 ? KFD15.lists() : null, evRecent: window.KFD15 ? KFD15.recent().slice(0, 6).map(r => r.clk + '  ' + r.name) : [], scen: M.p.scen || '', alarm: $('mAlarm').classList.contains('on') ? $('mAlarm').textContent : '' };
+    return { energy: d.energy, charged: d.charged, charging: d.charging, sync: d.sync, pace: d.pace, auto: d.auto, autoInt: d.autoInt || 300, lead: d.lead, mode: aed ? 'aed' : 'manual', cpr: cpr.on, cprText: $('mCpr').textContent, live: LV.mode, m35: M.is35(), ov: [['stripPr', 'Printed strip'], ['tl', '12-lead printout'], ['trend', 'Code summary / trends'], ['evPanel', 'Event list'], ['alSet', 'Alarm settings']].filter(([o]) => $(o) && !$(o).classList.contains('hide')).map(x => x[1]).join(', '), allowed: stuOK, al: $('mAlarm').classList.contains('on'), ev: window.KFD15 ? KFD15.lists() : null, evRecent: window.KFD15 ? KFD15.recent().slice(0, 6).map(r => r.clk + '  ' + r.name) : [], scen: M.p.scen || '', alarm: $('mAlarm').classList.contains('on') ? $('mAlarm').textContent : '' };
   }
   X.sendStu = () => sendStu();
   function sendStu() { if (M.sch && K.Link && K.Link.role === 'mon') K.Link.send({ type: 'stu', s: stuState() }); }
   X.ctl = function (a) {
     if (!stuOK) { sendStu(); return; }
+    if (a === 'home') {
+      [['stripPr', 'stripClose'], ['tl', 'tlClose'], ['trend', 'trClose'], ['evPanel', null], ['alSet', null]].forEach(([o, c]) => { const e = $(o); if (e && !e.classList.contains('hide')) { if (c && $(c)) $(c).click(); else e.classList.add('hide'); } });
+      const pop = $('t35Pop'); if (pop && pop.classList.contains('open')) { const pc = pop.querySelector('.pc'); if (pc) pc.click(); }
+      setTimeout(sendStu, 60); return;
+    }
     if (/^ev:/.test(a) && window.KFD15) { KFD15.log(a.slice(3)); setTimeout(sendStu, 60); return; }
     if ((a === 'pauseOn' || a === 'pauseOff') && window.KFD15) { if ($('mon').classList.contains('aed')) return; KFD15.pause(a === 'pauseOn'); setTimeout(sendStu, 60); return; }
     const id = STU_MAP[a]; if (!id) return;
