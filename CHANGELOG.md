@@ -1,6 +1,9 @@
 # KFD Sim Monitor changelog
 
-Current version: **2.6.1**. The same list appears in the app under Version history.
+Current version: **2.6.2**. The same list appears in the app under Version history.
+
+## 2.6.2 — Pink respiration (2026-12-14)
+- Respiration waveform and its label are now pink
 
 ## 2.6.1 — Fixed number order (2026-12-14)
 - Both layouts keep the left numbers in a fixed order, top to bottom: HR, SpO2, EtCO2 (RR shown under it), NIBP, then any pressures or temperatures

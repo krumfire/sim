@@ -150,7 +150,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
   function labHtml(x) {
     if (x === 'pleth') return '<span class="lab" style="color:var(--spo2)">SpO2 Pleth</span>';
     if (x === 'co2') return '<span class="lab" style="color:var(--co2)">CO2 mmHg</span><span class="lab2">12.5 mm/s</span>';
-    if (x === 'resp') return '<span class="lab" style="color:#ffb347">Resp (impedance)</span><span class="lab2">12.5 mm/s</span>';
+    if (x === 'resp') return '<span class="lab" style="color:#ff69b4">Resp (impedance)</span><span class="lab2">12.5 mm/s</span>';
     if (x.startsWith('ecg:')) return `<span class="lab" style="color:var(--ecg)">${x.slice(4)}</span>`;
     const P = PRES[x]; return `<span class="lab" style="color:${P.col}">${P.lab}</span><span class="lab2" id="sc_${x}"></span>${isOn(x) ? '' : '<span class="nc">Transducer not connected</span>'}`;
   }

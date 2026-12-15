@@ -1,6 +1,8 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '2.6.1';
+self.KFD_VERSION = '2.6.2';
 self.KFD_HISTORY = [
+  { v: '2.6.2', d: '2026-12-14', t: 'Pink respiration', n: [
+    'Respiration waveform and its label are now pink'] },
   { v: '2.6.1', d: '2026-12-14', t: 'Fixed number order', n: [
     'Both layouts keep the left numbers in a fixed order, top to bottom: HR, SpO2, EtCO2 (RR shown under it), NIBP, then any pressures or temperatures',
     'The respiration waveform is just a channel choice now; RR stays under EtCO2 instead of getting its own box'] },
