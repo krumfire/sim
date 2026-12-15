@@ -149,6 +149,7 @@
         if (sl.kind === 'ecg') this.draw(sl.id, t, 6, shockFn(sl.lead || this.dev.lead), 'var(--ecg)', '#3dff6e', -1.6, 2.2);
         else if (sl.kind === 'pleth') this.draw(sl.id, t, 6, (tt) => ECG.plethSample(this.sch, tt, perfS), '#38d6ff', '#38d6ff', -0.1, 1.5);
         else if (sl.kind === 'co2') this.draw(sl.id, t, 12, (tt) => ECG.co2Sample(this.sch, tt, s), '#ffd23d', '#ffd23d', 0, 60);
+        else if (sl.kind === 'resp') this.draw(sl.id, t, 12, (tt) => ECG.respSample(this.sch, tt, s), '', '#ffb347', -0.35, 1.35);
         else if (sl.kind === 'art') this.draw(sl.id, t, 6, sl.on ? (tt) => ECG.artSample(this.sch, tt, perfS.sbp ? s : Object.assign({}, s, { sbp: 0 })) : () => null, '', '#ff4d4d', 0, sl.hi || 160);
         else if (sl.kind === 'cvp') this.draw(sl.id, t, 6, sl.on ? (tt) => ECG.cvpSample(this.sch, tt, s) : () => null, '', '#5ab0ff', 0, sl.hi || 20);
         else if (sl.kind === 'icp') this.draw(sl.id, t, 6, sl.on ? (tt) => ECG.icpSample(this.sch, tt, s) : () => null, '', '#d98cff', 0, sl.hi || 30);

@@ -301,6 +301,22 @@
     return (s.sbp || 0) > 0;
   }
 
+  // impedance respiration: chest rise and fall with each breath
+  function respSample(sch, t, s) {
+    if (s.leadsOff) return null;
+    let v = 0; const br = sch.breaths;
+    for (let i = br.length - 1; i >= 0; i--) {
+      const b = br[i]; const x = t - b.t0; if (x < 0) continue;
+      const insp = Math.min(b.per * 0.38, 1.5);
+      if (x < insp) v = 0.5 - 0.5 * Math.cos(Math.PI * x / insp);
+      else v = Math.exp(-(x - insp) * 4 / Math.max(0.6, b.per - insp));
+      if (s.cap === 'shark') v *= 0.8;
+      break;
+    }
+    const hr = Math.max(30, s.hr || 0); if (s.hr) v += 0.035 * Math.sin(t * 2 * Math.PI * hr / 60);
+    if (s.cpr) v += 0.45 * Math.sin(t * 2 * Math.PI * 1.85);
+    return v + (rnd() - 0.5) * 0.02;
+  }
   // ---------- invasive pressures ----------
   function perfBeat(b) { return b.v && b.perf && b.k !== 'p' && b.k !== 'spike'; }
   function artSample(sch, t, s) {
@@ -368,5 +384,5 @@
     out._beats = all;
     return out;
   }
-  G.ECG = { artSample, cvpSample, icpSample, stDev, LEADS, PATTERNS: P, RHYTHMS: RH, Scheduler, ecgSample, plethSample, co2Sample, hrFrom, perfusing, twelveLead, PULSELESS_ONLY };
+  G.ECG = { respSample, artSample, cvpSample, icpSample, stDev, LEADS, PATTERNS: P, RHYTHMS: RH, Scheduler, ecgSample, plethSample, co2Sample, hrFrom, perfusing, twelveLead, PULSELESS_ONLY };
 })(window);

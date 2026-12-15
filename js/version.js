@@ -1,6 +1,12 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '2.5.2';
+self.KFD_VERSION = '2.6.1';
 self.KFD_HISTORY = [
+  { v: '2.6.1', d: '2026-12-14', t: 'Fixed number order', n: [
+    'Both layouts keep the left numbers in a fixed order, top to bottom: HR, SpO2, EtCO2 (RR shown under it), NIBP, then any pressures or temperatures',
+    'The respiration waveform is just a channel choice now; RR stays under EtCO2 instead of getting its own box'] },
+  { v: '2.6.0', d: '2026-12-14', t: 'Respiration waveform and 4-channel option', n: [
+    'Touchscreen: new Respiration (impedance) waveform choice in Menu → Waveform channels',
+    'Touchscreen: channel 5 can be set to Off for a 4-channel screen with taller waveforms'] },
   { v: '2.5.2', d: '2026-12-14', t: 'Classic number column', n: [
     'Classic keeps every number in one column at the far left: HR (a little shorter), SpO2, CO2, then a taller NIBP, then any pressures or temperatures',
     'Classic waveforms use the full height beside that column; upright phones now use the same left column'] },

@@ -19,7 +19,7 @@
     const m = model(), a = AVAIL[m];
     const sl = slots[m].slice(0, a.n); while (sl.length < a.n) sl.push(DEFSLOTS[m][sl.length]);
     sl[0] = 'ecg';
-    return sl.map((x, i) => (PRES[x] && !a.p.includes(x)) ? DEFSLOTS[m][i] : x);
+    return sl.map((x, i) => (PRES[x] && !a.p.includes(x)) || ((x === 'resp' || x === 'off') && m !== 'lp35') || (x === 'off' && i !== a.n - 1) ? DEFSLOTS[m][i] : x);
   }
 
   // ---------- styles ----------
@@ -135,8 +135,8 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
 #mon.side .tile .v{margin-top:8px;line-height:1}
 #mon.side .tstrip{display:flex;grid-column:1/3;grid-row:2;gap:6px;min-height:0}
 #mon.side .tstrip.empty{display:none}
-#mon.side .tstrip .tile{flex:1 1 0;min-width:0;min-height:62px!important;border:2px solid currentColor;border-radius:10px;padding:2px 8px}
-#mon.side .tstrip .tile .u{display:none}#mon.side .tstrip .tile .v{margin-top:14px}
+#mon.side .tstrip .tile{flex:1 1 0;min-width:0;min-height:70px!important;max-width:420px;border:2px solid currentColor;border-radius:10px;padding:2px 8px}
+#mon.side .tstrip .tile .u{display:none}#mon.side .tstrip .tile .v{margin-top:12px}#mon.side .tstrip .tile .s{position:absolute;left:10px;bottom:4px}
 @media (max-height:520px){#mon.side .tstrip .tile{min-height:44px!important}#mon.side .tile .k,#mon.side .tile .s{font-size:10px}#mon.side .tile .u{display:none}}
 
 #mon.side:not(.touch) .tiles .tile{border-bottom:1px solid var(--line)}
@@ -150,11 +150,12 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
   function labHtml(x) {
     if (x === 'pleth') return '<span class="lab" style="color:var(--spo2)">SpO2 Pleth</span>';
     if (x === 'co2') return '<span class="lab" style="color:var(--co2)">CO2 mmHg</span><span class="lab2">12.5 mm/s</span>';
+    if (x === 'resp') return '<span class="lab" style="color:#ffb347">Resp (impedance)</span><span class="lab2">12.5 mm/s</span>';
     if (x.startsWith('ecg:')) return `<span class="lab" style="color:var(--ecg)">${x.slice(4)}</span>`;
     const P = PRES[x]; return `<span class="lab" style="color:${P.col}">${P.lab}</span><span class="lab2" id="sc_${x}"></span>${isOn(x) ? '' : '<span class="nc">Transducer not connected</span>'}`;
   }
   function build(force) {
-    const m = model(), sl = cfg(), a = AVAIL[m];
+    const m = model(), sl = cfg().filter(x => x !== 'off'), a = AVAIL[m];
     const act = a.p.concat(a.t).filter(k => on[k]);
     const s = m + '|' + sl.join(',') + '|' + act.join(',') + '|' + (innerWidth < 700) + (innerHeight < 520) + (innerWidth > innerHeight);
     if (s === sig && !force) return; sig = s;
@@ -164,9 +165,9 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
     const out = [{ id: 'cEcg', kind: 'ecg' }];
     sl.slice(1).forEach((x, i) => {
       const d = document.createElement('div'); d.className = 'wv';
-      const id = x === 'pleth' ? 'cSp' : x === 'co2' ? 'cCo' : (PRES[x] ? 'cP' + x : 'cE' + (i + 1));
+      const id = x === 'resp' ? 'cResp' : x === 'pleth' ? 'cSp' : x === 'co2' ? 'cCo' : (PRES[x] ? 'cP' + x : 'cE' + (i + 1));
       d.innerHTML = labHtml(x) + `<canvas id="${id}" class="wch"></canvas>`; W.appendChild(d);
-      if (x === 'pleth' || x === 'co2') out.push({ id, kind: x });
+      if (x === 'pleth' || x === 'co2' || x === 'resp') out.push({ id, kind: x });
       else if (x.startsWith('ecg:')) out.push({ id, kind: 'ecg', lead: x.slice(4) });
       else out.push({ id, kind: PRES[x].kind, key: x, on: isOn(x) });
     });
@@ -185,7 +186,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
       d.innerHTML = `<span class="k">${P ? P.lab : TEMPS[k]}</span><span class="u">${P ? 'mmHg' : '°F'}</span><div class="v">---</div><div class="s"></div>`;
       T.appendChild(d);
     });
-    const n = 4 + act.length;
+    const n = T.querySelectorAll('.tile').length;
     const side = m === 'lp15' || !(innerWidth <= 700 && innerHeight > innerWidth);
     $('mon').classList.toggle('side', side);
     T.style.gridTemplateRows = ''; T.style.gridTemplateColumns = '';
@@ -195,14 +196,14 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
       const tileFor = x => x === 'ecg' ? 'tHR' : x === 'pleth' ? 'tSp' : x === 'co2' ? 'tCo' : (PRES[x] && isOn(x)) ? 'tx_' + x : null;
       const used = new Set();
       sl.forEach((x, i) => { const id = tileFor(x); if (id && $(id) && !used.has(id)) { used.add(id); $(id).style.gridRow = String(i + 1); } });
-      if (m === 'lp15') {
-        // Classic: every number stays in the far-left column — HR/SpO2/CO2 beside their waveforms, then a tall NIBP row, then any others
-        const extra = Array.from(T.querySelectorAll('.tile')).filter(t => !used.has(t.id) && t.id !== 'tBp');
-        $('tBp').style.gridRow = String(sl.length + 1);
-        extra.forEach((t, i) => { t.style.gridRow = String(sl.length + 2 + i); });
-        // numbers column runs on its own rows (like the real unit); waveforms keep the full height
-        T.style.gridTemplateRows = ['1.15fr'].concat(Array(sl.length - 1).fill('1fr')).concat(['1.4fr']).concat(extra.map(() => '0.8fr')).join(' ');
-        W.style.gridTemplateRows = '1.7fr ' + Array(sl.length - 1).fill('1fr').join(' '); T.style.gridTemplateColumns = 'minmax(0,1fr)';
+      if (true) {
+        // every number stays in the far-left column in a fixed order: HR, SpO2, EtCO2 (with RR), NIBP, then pressures and temperatures
+        const order = ['tHR', 'tSp', 'tCo', 'tBp'].concat(Array.from(T.querySelectorAll('.xtile')).map(t => t.id));
+        order.forEach((id, i) => { const t = $(id); if (t) { t.style.gridRow = String(i + 1); T.appendChild(t); } });
+        const nx = order.length - 4;
+        T.style.gridTemplateRows = (m === 'lp15' ? ['1.15fr', '1fr', '1fr', '1.4fr'] : ['1.15fr', '1fr', '1fr', '1.15fr']).concat(Array(nx).fill('0.8fr')).join(' ');
+        if (m === 'lp15') W.style.gridTemplateRows = '1.7fr ' + Array(sl.length - 1).fill('1fr').join(' ');
+        T.style.gridTemplateColumns = 'minmax(0,1fr)';
         strip.classList.add('empty');
         updTiles(); requestAnimationFrame(fitSide); return;
       }
@@ -233,7 +234,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
       const v = t.querySelector('.v'); const h = t.clientHeight, w = t.clientWidth; if (!h || !w) return;
       const len = Math.max(3, (v.textContent || '').length);
       const strip = t.parentElement.id === 'tStrip';
-      v.style.fontSize = Math.max(13, Math.min(h * (strip ? 0.36 : 0.5), (w - 20) / (len * 0.62), 92)) + 'px';
+      v.style.fontSize = Math.max(13, Math.min(h * (strip ? 0.46 : 0.5), (w - 20) / (len * 0.62), 92)) + 'px';
     });
   }
   const origResize = M.resize.bind(M);
@@ -273,7 +274,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
   $('layNote').closest('.ms').after(sec);
   function slotOpts(cur) {
     const a = avail();
-    const o = [['pleth', 'SpO2 pleth'], ['co2', 'CO2 capnography']].concat(ECG_LEADS.map(L => ['ecg:' + L, 'ECG lead ' + L])).concat(a.p.map(k => [k, PRES[k].lab + (on[k] ? '' : ' (not connected)')]));
+    const o = [['pleth', 'SpO2 pleth'], ['co2', 'CO2 capnography']].concat(model() === 'lp35' ? [['resp', 'Respiration (impedance)']] : []).concat(ECG_LEADS.map(L => ['ecg:' + L, 'ECG lead ' + L])).concat(a.p.map(k => [k, PRES[k].lab + (on[k] ? '' : ' (not connected)')]));
     return o.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`).join('');
   }
   function renderMenu() {
@@ -283,7 +284,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
       ${model() === 'lp15' ? `<div class="ml" style="margin-top:12px">Button sides</div><div class="seg"><button id="sideR" class="${swap ? '' : 'on'}">Therapy keys right</button><button id="sideL" class="${swap ? 'on' : ''}">Therapy keys left</button></div>` : ''}
       <div class="ml" style="margin-top:12px">Waveform channels (${a.n})</div>
       <div class="slr"><span>1</span><span style="font-weight:400">ECG — lead chosen with the Lead button</span></div>
-      ${sl.slice(1).map((x, i) => `<label class="slr"><span>${i + 2}</span><select data-slot="${i + 1}">${slotOpts(x)}</select></label>`).join('')}
+      ${sl.slice(1).map((x, i) => `<label class="slr"><span>${i + 2}</span><select data-slot="${i + 1}">${(i + 2 === a.n && model() === 'lp35' ? `<option value="off" ${x === 'off' ? 'selected' : ''}>Off (4 channels)</option>` : '') + slotOpts(x)}</select></label>`).join('')}
       <button id="slotDef" style="margin-top:6px;width:100%">Default channels</button>`;
     sec.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => {
       const k = b.dataset.ch; on[k] = on[k] ? 0 : 1; LS.set('chOn', on);
