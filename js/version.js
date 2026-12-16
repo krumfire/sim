@@ -1,6 +1,11 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '3.2.0';
+self.KFD_VERSION = '3.2.2';
 self.KFD_HISTORY = [
+  { v: '3.2.2', d: '2026-12-16', t: 'Home screen wording', n: [
+    'Instructor Remote renamed Instructor Controls',
+    'Removed the dashes from the home screen descriptions'] },
+  { v: '3.2.1', d: '2026-12-16', t: 'Unselected ECGs stay readable', n: [
+    'ECGs that are not ticked for printing are no longer grayed out, so every ECG can be studied on screen; only the Print checkbox shows the difference'] },
   { v: '3.2.0', d: '2026-12-16', t: 'ECG Study Guide print layout', n: [
     'Renamed the 12-lead study guide to ECG Study Guide',
     'Printouts and PDFs now have a cover page with the Krum Fire patch and a list of the ECGs included. The cover can be turned off',

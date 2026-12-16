@@ -418,7 +418,7 @@ body.practicing #pHudBtn{display:block}
 
   // home-screen card
   const roles = document.querySelector('#home .roles');
-  if (roles) { const d = document.createElement('div'); d.className = 'role'; d.innerHTML = `<h2>Practice (On Your Own)</h2><p>${BANK.length} self-running scenarios. You run the monitor; the patient responds on its own — shocks and drugs work some of the time, not every time. Ends with a scored debrief.</p><div class="row"><button class="go" id="goPrac">Practice</button></div>`; roles.appendChild(d); }
+  if (roles) { const d = document.createElement('div'); d.className = 'role'; d.innerHTML = `<h2>Practice (On Your Own)</h2><p>${BANK.length} self-running scenarios. You run the monitor; the patient responds on its own. Shocks and drugs work some of the time, not every time. Ends with a scored debrief.</p><div class="row"><button class="go" id="goPrac">Practice</button></div>`; roles.appendChild(d); }
 
   const prac = document.createElement('section'); prac.id = 'prac'; prac.className = 'hide';
   const cats = [...new Set(BANK.map(s => s.c))];

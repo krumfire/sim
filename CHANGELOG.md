@@ -1,6 +1,13 @@
 # KFD Sim Monitor changelog
 
-Current version: **3.2.0**. The same list appears in the app under Version history.
+Current version: **3.2.2**. The same list appears in the app under Version history.
+
+## 3.2.2 — Home screen wording (2026-12-16)
+- Instructor Remote renamed Instructor Controls
+- Removed the dashes from the home screen descriptions
+
+## 3.2.1 — Unselected ECGs stay readable (2026-12-16)
+- ECGs that are not ticked for printing are no longer grayed out, so every ECG can be studied on screen; only the Print checkbox shows the difference
 
 ## 3.2.0 — ECG Study Guide print layout (2026-12-16)
 - Renamed the 12-lead study guide to ECG Study Guide

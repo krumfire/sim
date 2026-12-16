@@ -50,7 +50,7 @@
 #ecgStudy .pft{margin-top:auto;padding-top:6px;border-top:1px solid #ddd;display:flex;justify-content:space-between;gap:12px;font-size:10.5px;color:#666}
 #ecgStudy .ent.quiz .ans{display:none}#ecgStudy .ent.quiz .qbox{display:block}
 #ecgStudy .qt{display:none}#ecgStudy .ent.quiz .qt{display:inline}
-#ecgStudy .ent.noprint{opacity:.45}
+#ecgStudy .ent.noprint .ckh{background:#fff;color:#666;border-color:#ccc}
 #ecgStudy .cover{display:none}
 #ecgStudy .busy{padding:30px;text-align:center;font-size:16px}
 @media (max-width:760px){#ecgStudy .ent .tx{grid-template-columns:1fr}#ecgStudy .toc{columns:1}#ecgStudy .phd .phr{display:none}#ecgStudy .phd .pht span{font-size:11px}}

@@ -8,7 +8,7 @@ A training cardiac monitor plus a bank of 200 paramedic scenarios built on the
   transcutaneous pacing with capture threshold, 12-lead and full 15-lead printouts, live streaming 12/15-lead view,
   two screen layouts (Classic or Touchscreen, chosen from Menu),
   event clock, QRS beep.
-- **Instructor remote** (phone): browse/search scenarios, read the dispatch,
+- **Instructor Controls** (phone): browse/search scenarios, read the dispatch,
   tap patient states to send them to the monitor (vitals glide over a
   chosen time), manual sliders and toggles (CPR artifact, leads off,
   pulseless, shark-fin CO2), show point-of-care values (BGL, temp, SpCO), and a log
@@ -55,7 +55,7 @@ A student can run the monitor's buttons from their own phone: home screen → **
 
 ## Linking the phone to the monitor
 1. On the monitor device tap **Start monitor**. It shows a 4-character room code. Each monitor gets a new code automatically the first time it starts each day, and Menu → New room code changes it any time.
-2. On your phone tap **Instructor remote**, enter the code, **Connect**.
+2. On your phone tap **Instructor Controls**, enter the code, **Connect**.
 3. Both devices need an internet connection to find each other (WebRTC via the free
    PeerJS broker). If a school or hospital network blocks it, use phone hotspot
    or **Solo screen**.
