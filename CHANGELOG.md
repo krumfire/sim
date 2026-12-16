@@ -1,6 +1,9 @@
 # KFD Sim Monitor changelog
 
-Current version: **3.2.2**. The same list appears in the app under Version history.
+Current version: **3.2.3**. The same list appears in the app under Version history.
+
+## 3.2.3 — Study guide starts with nothing selected (2026-12-16)
+- ECG Study Guide opens with every Print checkbox and the Cover page box unticked; tick the ECGs (and the cover) you want, or use Select all
 
 ## 3.2.2 — Home screen wording (2026-12-16)
 - Instructor Remote renamed Instructor Controls

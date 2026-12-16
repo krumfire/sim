@@ -1,6 +1,8 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '3.2.2';
+self.KFD_VERSION = '3.2.3';
 self.KFD_HISTORY = [
+  { v: '3.2.3', d: '2026-12-16', t: 'Study guide starts with nothing selected', n: [
+    'ECG Study Guide opens with every Print checkbox and the Cover page box unticked; tick the ECGs (and the cover) you want, or use Select all'] },
   { v: '3.2.2', d: '2026-12-16', t: 'Home screen wording', n: [
     'Instructor Remote renamed Instructor Controls',
     'Removed the dashes from the home screen descriptions'] },

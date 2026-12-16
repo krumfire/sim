@@ -89,7 +89,7 @@
   const sec = document.createElement('section'); sec.id = 'ecgStudy'; sec.className = 'hide';
   sec.innerHTML = `<div class="esh"><h2>ECG Study Guide</h2><span class="sp"></span>
     <select id="esMode"><option value="ans">With answers</option><option value="quiz">Quiz (tracings only)</option></select>
-    <label class="cov"><input type="checkbox" id="esCover" checked>Cover page</label>
+    <label class="cov"><input type="checkbox" id="esCover">Cover page</label>
     <button id="esAll">Select all</button><button id="esNone">Select none</button><button class="pr" id="esPrint">Print / Save as PDF</button><button id="esClose">Close</button></div>
     <div class="esi" id="esBody"><div class="busy">Building tracings…</div></div>`;
   document.body.appendChild(sec);
@@ -106,8 +106,8 @@
     const body = $('esBody');
     body.innerHTML = `<div class="intro"><div class="ih"><img src="${LOGO}" alt="Krum Fire Department patch"><div><h1>KFD ECG Study Guide</h1><div class="sub">Simulated 12-leads (15-leads where right-sided or posterior leads matter). Red circles mark the findings; numbers match the Identify list. Treatment per the 2026 KFD EMS Treatment Protocols.</div></div></div>
       <div style="margin-top:10px;font-size:14px;color:#333"><b>Tick the ECGs to print</b>, then Print / Save as PDF. In the print window choose <i>Save as PDF</i> as the destination for a file; leave margins on <i>Default</i> and turn on <i>Background graphics</i> for the red ECG grid.</div>
-      <ol class="toc">${KEYS.map(k => `<li><label class="ck"><input type="checkbox" data-k="${k}" checked> <a href="#es_${k}">${esc(T.patterns[k].title)}</a></label></li>`).join('')}</ol></div>
-      <div class="pg cover on" id="esCov"></div>`;
+      <ol class="toc">${KEYS.map(k => `<li><label class="ck"><input type="checkbox" data-k="${k}"> <a href="#es_${k}">${esc(T.patterns[k].title)}</a></label></li>`).join('')}</ol></div>
+      <div class="pg cover" id="esCov"></div>`;
     const saved = { s: TL.s, fifteen: TL.fifteen, teach: TL.teach, want15: TL.want15 };
     const tlWasHidden = $('tl').classList.contains('hide');
     let i = 0;
@@ -124,7 +124,7 @@
       hs.forEach((e, j) => (cut >= 0 && j >= cut ? right : left).appendChild(e));
       const div = document.createElement('div'); div.className = 'pg ent'; div.id = 'es_' + k; div.dataset.k = k;
       div.innerHTML = header(`<b class="pnum">ECG ${i + 1}</b><br>${esc(today())}`) +
-        `<h2><span class="ans">${esc(tp.title)}</span><span class="qt">Unknown ECG <span class="qnum">${i + 1}</span></span><span class="tag">${TL.fifteen ? '15-LEAD' : (STATE[k] && STATE[k].age === 'child' ? 'PEDIATRIC 12-LEAD' : '12-LEAD')}</span><span class="sp"></span><label class="ck ckh"><input type="checkbox" data-k="${k}" checked>Print</label></h2>
+        `<h2><span class="ans">${esc(tp.title)}</span><span class="qt">Unknown ECG <span class="qnum">${i + 1}</span></span><span class="tag">${TL.fifteen ? '15-LEAD' : (STATE[k] && STATE[k].age === 'child' ? 'PEDIATRIC 12-LEAD' : '12-LEAD')}</span><span class="sp"></span><label class="ck ckh"><input type="checkbox" data-k="${k}">Print</label></h2>
         <img class="ecg" alt="${esc(tp.title)} ${TL.fifteen ? '15' : '12'}-lead" src="${img}">
         <div class="tx ans"><div>${left.innerHTML}</div><div>${right.innerHTML}</div></div>
         <div class="qbox"><b>Identify</b> the findings, <b>interpret</b> the ECG, and list the <b>KFD treatment</b>.<div class="ln"></div><div class="ln"></div><div class="ln"></div></div>` + footer('');
@@ -139,7 +139,7 @@
     };
     setTimeout(step, 30);
   }
-  function selected() { return KEYS.filter(k => { const c = sec.querySelector(`.ent input[data-k="${k}"]`); return c ? c.checked : true; }); }
+  function selected() { return KEYS.filter(k => { const c = sec.querySelector(`.ent input[data-k="${k}"]`); return c ? c.checked : false; }); }
   function renumber() {
     const sel = selected(); const quiz = $('esMode').value === 'quiz'; const cover = $('esCover').checked;
     const total = sel.length + (cover ? 1 : 0);
