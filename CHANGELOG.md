@@ -1,6 +1,14 @@
 # KFD Sim Monitor changelog
 
-Current version: **3.0.0**. The same list appears in the app under Version history.
+Current version: **3.1.0**. The same list appears in the app under Version history.
+
+## 3.1.0 — Transmission pop-up and 12-lead study guide (2026-12-16)
+- Every 12/15-lead transmission now shows a pop-up on the monitor (Transmitting… then Transmitted with the time) — from the Transmit key, the printout, the student phone, the instructor or practice mode; it closes itself, with OK, or from the student phone
+- New 12-lead study guide on the home screen: all 24 teaching ECGs (15-lead for RV and posterior) with findings circled and Identify / Interpret / Treat under KFD protocol, one per page
+- Print / Save as PDF from the study guide; a Quiz version shows the tracings without the answers
+
+## 3.0.1 — Instructor values moved out of the way (2026-12-16)
+- Values the instructor sends to the monitor (BGL, temperature, SpCO or typed text) now show as a smaller box in the bottom-right corner of the waveforms on Touchscreen and the bottom-left corner on Classic, instead of over the top of the screen
 
 ## 3.0.0 — Practice mode with 500 self-running scenarios (2026-12-16)
 - New Practice section on the home screen: a separate bank of 500 scenarios the student runs alone — arrests (adult and peds), SVT, AFib/flutter, VT, torsades, bradycardia and blocks, STEMI, overdose, hypoglycemia, anaphylaxis, shock, tension pneumothorax, respiratory distress, hypothermia, WPW and TCA

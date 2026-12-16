@@ -1,7 +1,7 @@
 /* KFD Sim Monitor offline cache */
 importScripts('js/version.js');
 const V = 'kfdsim-' + self.KFD_VERSION;
-const FILES = ['./', 'index.html', 'js/app.js', 'js/ecg.js', 'js/extras.js', 'js/version.js', 'js/student.js', 'js/channels.js', 'js/keys15.js', 'scenarios/practice.js', 'js/practice.js', 'js/teach.js', 'scenarios/all.js', 'vendor/peerjs.min.js', 'manifest.webmanifest',
+const FILES = ['./', 'index.html', 'js/app.js', 'js/ecg.js', 'js/extras.js', 'js/version.js', 'js/student.js', 'js/channels.js', 'js/keys15.js', 'scenarios/practice.js', 'js/practice.js', 'js/study.js', 'js/teach.js', 'scenarios/all.js', 'vendor/peerjs.min.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png', 'icons/favicon.png', 'icons/kfd-logo.png', 'icons/maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

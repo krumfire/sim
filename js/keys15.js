@@ -257,5 +257,33 @@
   }
   $('bEvent').addEventListener('click', () => { render(); pan.classList.remove('hide'); });
   const origReset = window.KX && KX.resetMonitor; if (origReset) KX.resetMonitor = function () { recent = []; return origReset.apply(this, arguments); };
+  // ---------- transmission pop-up (every mode: monitor keys, printout, student phone, practice) ----------
+  const tx = document.createElement('div'); tx.id = 'txPop'; tx.className = 'hide';
+  tx.innerHTML = '<div class="txc"><div class="txi" id="txIcon"></div><div class="txt" id="txTitle"></div><div class="txs" id="txSub"></div><div class="txb"><div id="txBar"></div></div><button id="txOk">OK</button></div>';
+  document.body.appendChild(tx);
+  const txs = document.createElement('style');
+  txs.textContent = `#txPop{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);pointer-events:auto}
+#txPop.hide{display:none}
+#txPop .txc{background:#0c1114;border:2px solid #3d8bff;border-radius:18px;padding:22px 26px;min-width:min(360px,88vw);max-width:92vw;text-align:center;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+#txPop .txi{font-size:44px;line-height:1;margin-bottom:6px}#txPop .txt{font-size:22px;font-weight:900}#txPop .txs{font-size:14px;color:#cfd8de;margin-top:6px;line-height:1.4}
+#txPop .txb{height:8px;border-radius:4px;background:#1a2228;margin:14px 0 4px;overflow:hidden}#txPop #txBar{height:100%;width:0;background:#3d8bff;transition:width 1.6s linear}
+#txPop.done .txc{border-color:#36d27a}#txPop.done #txBar{background:#36d27a}
+#txPop button{margin-top:12px;min-height:44px;padding:0 28px;font-weight:800}`;
+  document.head.appendChild(txs);
+  let txT = null;
+  function showTx(f15) {
+    const kind = f15 ? '15-lead' : '12-lead';
+    clearTimeout(txT); tx.classList.remove('hide', 'done');
+    $('txIcon').textContent = '📡'; $('txTitle').textContent = 'Transmitting ' + kind + '…'; $('txSub').textContent = 'Sending to the receiving facility';
+    const bar = $('txBar'); bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth; bar.style.transition = 'width 1.6s linear'; bar.style.width = '100%';
+    txT = setTimeout(() => {
+      tx.classList.add('done'); $('txIcon').textContent = '✅'; $('txTitle').textContent = kind[0].toUpperCase() + kind.slice(1) + ' transmitted';
+      $('txSub').textContent = 'Received by the STEMI center · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · elapsed ' + clock();
+      txT = setTimeout(() => tx.classList.add('hide'), 5000);
+    }, 1700);
+  }
+  $('txOk').addEventListener('click', () => { clearTimeout(txT); tx.classList.add('hide'); });
+  const evPrev = M.event.bind(M);
+  M.event = function (ev, extra) { if (ev === 'transmit' && $('mon') && !$('mon').classList.contains('hide')) showTx(!!(extra && extra.f15)); return evPrev(ev, extra); };
   window.KFD15 = { sync, log, recent: () => recent, pause: v => v ? pDown() : pUp(), lists: () => ({ drugs: DRUGS.map(d => d[0]), acts: ACTS, custom }) };
 })();

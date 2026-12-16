@@ -260,7 +260,7 @@
       $('acq').classList.remove('hide'); let n = 10; $('acqT').textContent = 'Hold still · ' + n + ' s';
       const iv = setInterval(() => { n--; $('acqT').textContent = (this.p.cpr ? 'Noisy data — stop CPR · ' : 'Hold still · ') + n + ' s'; if (n <= 0) { clearInterval(iv); $('acq').classList.add('hide'); TL.open(this.live(), !!f15); this.event(f15 ? '15lead' : '12lead', { pattern: this.p.pattern }); } }, 1000);
     },
-    overlay(text) { const o = $('ovl'); if (!text) { o.classList.add('hide'); return; } o.textContent = text; o.classList.remove('hide'); }
+    overlay(text) { const o = $('ovl'), w = $('waves'); if (w && o.parentElement !== w) w.appendChild(o); if (!text) { o.classList.add('hide'); return; } o.textContent = text; o.classList.remove('hide'); }
   };
 
   // ================= 12-LEAD PRINTOUT =================

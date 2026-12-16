@@ -161,7 +161,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
     if (s === sig && !force) return; sig = s;
     const W = $('waves'), live = $('cLive'), mini = $('liveSt');
     const first = $('cEcg').parentElement;
-    Array.from(W.children).forEach(ch => { if (ch !== first) ch.remove(); });
+    Array.from(W.children).forEach(ch => { if (ch !== first && ch.id !== 'ovl') ch.remove(); });
     const out = [{ id: 'cEcg', kind: 'ecg' }];
     sl.slice(1).forEach((x, i) => {
       const d = document.createElement('div'); d.className = 'wv';
@@ -171,7 +171,7 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
       else if (x.startsWith('ecg:')) out.push({ id, kind: 'ecg', lead: x.slice(4) });
       else out.push({ id, kind: PRES[x].kind, key: x, on: isOn(x) });
     });
-    if (live) W.appendChild(live); if (mini) W.appendChild(mini);
+    if (live) W.appendChild(live); if (mini) W.appendChild(mini); const ov = $('ovl'); if (ov && ov.parentElement === W) W.appendChild(ov);
     W.style.gridTemplateRows = (m === 'lp35' ? '1.5fr ' : '2.1fr ') + Array(sl.length - 1).fill('1fr').join(' ');
     M.slots = out;
     // tiles
