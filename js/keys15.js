@@ -217,20 +217,25 @@
 
   // ---------- Event: time-stamp drugs and interventions ----------
   const DRUGS = [
-    ['Epinephrine 1 mg', '0.1 mg/mL IV/IO'], ['Epinephrine 0.01 mg/kg', 'peds IV/IO'], ['Amiodarone 300 mg', 'IV/IO'], ['Amiodarone 150 mg', 'IV/IO'], ['Amiodarone 5 mg/kg', 'peds'],
-    ['Magnesium sulfate 2 g', 'torsades'], ['Sodium bicarbonate 1 mEq/kg', 'IV/IO'], ['Calcium chloride 1 g', 'IV/IO'], ['Calcium gluconate 1 g', 'IV/IO'],
-    ['Atropine 1 mg', 'IV/IO'], ['Adenosine 12 mg', 'rapid push + flush'], ['Push-dose epi 10 mcg/mL', '0.5–2 mL'], ['Naloxone 2 mg', 'IV/IO'],
-    ['Dextrose 10% 250 mL', 'IV/IO'], ['Normal saline 500 mL', 'bolus']];
-  const ACTS = ['CPR started', 'Rhythm check', 'Pulse check', 'IO access', 'IV access', 'Advanced airway', 'ROSC', 'Re-arrest', 'Pacing started', 'Cardioversion', 'Termination of resuscitation'];
+    ['Epinephrine 1 mg', '0.1 mg/mL IV/IO'], ['Epinephrine 0.01 mg/kg', 'peds IV/IO'], ['Amiodarone 300 mg', 'IV/IO'], ['Amiodarone 150 mg', 'IV/IO (over 10 min if pulse)'], ['Amiodarone 5 mg/kg', 'peds'],
+    ['Magnesium sulfate 2 g', 'torsades / severe asthma'], ['Sodium bicarbonate 1 mEq/kg', 'IV/IO'], ['Calcium chloride 1 g', 'IV/IO'], ['Calcium gluconate 1 g', 'IV/IO'],
+    ['Atropine 1 mg', 'IV/IO'], ['Atropine 0.02 mg/kg', 'peds (min 0.1 mg)'], ['Adenosine 12 mg', 'rapid push + flush'], ['Adenosine 0.1 mg/kg', 'peds, 1st dose'], ['Adenosine 0.2 mg/kg', 'peds, 2nd dose'],
+    ['Push-dose epi 10 mcg/mL', '0.5–2 mL'], ['Epinephrine 0.5 mg IM', '1 mg/mL'], ['Epinephrine 0.01 mg/kg IM', 'peds (max 0.5 mg)'],
+    ['Naloxone 2 mg', 'IV/IO/IN'], ['Naloxone 0.1 mg/kg', 'peds'], ['Dextrose 10% 250 mL', 'IV/IO'], ['D50 25 g', 'IV/IO'], ['Oral glucose 15 g', 'if able to swallow'],
+    ['Normal saline 500 mL', 'bolus'], ['Normal saline 20 mL/kg', 'peds bolus'],
+    ['Aspirin 324 mg', 'chewed'], ['Nitroglycerin 0.4 mg SL', ''], ['Fentanyl 50 mcg', 'IV/IM'],
+    ['Albuterol + ipratropium neb', '2.5–3 mg + 0.5 mg'], ['Methylprednisolone 125 mg', 'IV/IM'], ['Diphenhydramine 50 mg', 'IV/IM'],
+    ['Midazolam 5 mg', 'sedation'], ['Etomidate 10 mg', 'sedation'], ['Ketamine 25 mg', 'pacing sedation']];
+  const ACTS = ['CPR started', 'Rhythm check', 'Pulse check', 'Oxygen', 'BVM ventilation', 'IO access', 'IV access', 'Advanced airway', 'Modified Valsalva', 'Blood glucose check', 'Needle decompression', 'CPAP', 'Active rewarming', 'OLMCP consult', 'ROSC', 'Re-arrest', 'Pacing started', 'Cardioversion', 'Termination of resuscitation'];
   let custom = LS.get('evCustom', []); let recent = [];
   const pan = document.createElement('div'); pan.id = 'evPanel'; pan.className = 'hide'; document.body.appendChild(pan);
   const clock = () => $('mClock').textContent || '00:00';
-  function sinceEpi() { const e = recent.filter(r => /^Epinephrine 1 mg|^Epinephrine 0\.01/.test(r.name)); if (!e.length) return ''; const s = Math.floor((Date.now() - e[0].at) / 1000); return `Last epinephrine ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} ago (${e.length} given)`; }
+  function sinceEpi() { const e = recent.filter(r => /^Epinephrine (1 mg|0\.01 mg\/kg)$/.test(r.name)); if (!e.length) return ''; const s = Math.floor((Date.now() - e[0].at) / 1000); return `Last epinephrine ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} ago (${e.length} given)`; }
   function render() {
     const btn = (n, sub, x) => `<button data-n="${esc(n)}">${esc(n)}${sub ? `<small>${esc(sub)}</small>` : ''}${x ? '<span class="x" data-del="' + esc(n) + '">×</span>' : ''}</button>`;
     pan.innerHTML = `<div class="card"><div class="hh"><b>Event</b><span class="clk">Elapsed ${esc(clock())}</span><span class="sp"></span><button id="evClose">Close</button></div>
       <div class="since">${esc(sinceEpi())}</div>
-      <h4>ACLS drugs — tap to time-stamp</h4><div class="eg">${DRUGS.map(d => btn(d[0], d[1])).join('')}</div>
+      <h4>Drugs — tap to time-stamp</h4><div class="eg">${DRUGS.map(d => btn(d[0], d[1])).join('')}</div>
       <h4>Interventions</h4><div class="eg">${ACTS.map(a => btn(a)).join('')}</div>
       <h4>Added by you</h4><div class="eg">${custom.length ? custom.map(c => btn(c, '', true)).join('') : '<span style="color:#9fb0ba;font-size:13px">None yet — add a drug or event below.</span>'}</div>
       <div class="add"><input id="evNew" maxlength="60" placeholder="Add a drug or event, e.g. Fentanyl 50 mcg"><button id="evAdd">Add</button><button id="evOnce">Log once</button></div>

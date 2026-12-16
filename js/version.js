@@ -1,6 +1,13 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '2.10.0';
+self.KFD_VERSION = '3.0.0';
 self.KFD_HISTORY = [
+  { v: '3.0.0', d: '2026-12-16', t: 'Practice mode with 500 self-running scenarios', n: [
+    'New Practice section on the home screen: a separate bank of 500 scenarios the student runs alone — arrests (adult and peds), SVT, AFib/flutter, VT, torsades, bradycardia and blocks, STEMI, overdose, hypoglycemia, anaphylaxis, shock, tension pneumothorax, respiratory distress, hypothermia, WPW and TCA',
+    'The patient responds automatically to the monitor (shocks, synchronized cardioversion, pacing, CPR, 12/15-lead) and to drugs and interventions logged with Event',
+    'Outcomes are randomized: cardioversion and defibrillation succeed or fail by energy and what has been given; drugs take effect after a delay and may not work; pacing captures at a hidden threshold; untreated patients deteriorate',
+    'Patient panel during the run: history, findings, what you notice, Pulse check, glucose check and Reassess',
+    'Debrief scores critical actions against the KFD protocols, lists errors and notes, and shows a timeline with the chance rolled for each attempt; Run again re-rolls the outcomes',
+    'Event list now includes IM epinephrine, pediatric doses, glucose, aspirin, nitroglycerin, fentanyl, nebs, steroids, sedation, oxygen/BVM, Valsalva, needle decompression, CPAP, rewarming and OLMCP'] },
   { v: '2.10.0', d: '2026-12-14', t: 'Student phone matches the monitor layout', n: [
     'Student phone now shows the same key layout as the monitor it is connected to, and switches when the monitor changes layout',
     'Classic: 12-Lead, Transmit, Code Summary and Print on the left; the two right-hand columns in the same order as the monitor (Analyze/Energy, CPR/Charge, Sync/Shock, Lead/Disarm, NIBP/Pacer, Auto/Rate, Alarms/Current, Event/Pause, Trends/Beep)',

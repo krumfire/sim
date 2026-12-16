@@ -609,5 +609,10 @@
   const hash = location.hash.replace('#', '');
   if (hash === 'monitor') startMonitor(); else if (hash === 'solo') startSolo(); else if (hash === 'bank') Bank.open();
   if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => { }); }
-  window.KFDSIM = { M, Ins, Link, Bank, TL, fromTuple, Snd, LS };
+  function startPractice(onEvent) {
+    Link.solo = true; Link.local = (m) => { if (m.type === 'event') onEvent(m); else if (m.type !== 'dev') monitorMsg(m); };
+    if (!M.running) { M.init(false); $('roomBig').textContent = 'PRACTICE'; $('mDot').className = 'dot on'; } else show('mon');
+    $('fab').classList.add('hide');
+  }
+  window.KFDSIM = { M, Ins, Link, Bank, TL, fromTuple, Snd, LS, startPractice, show };
 })();
