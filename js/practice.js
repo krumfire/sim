@@ -418,11 +418,11 @@ body.practicing #pHudBtn{display:block}
 
   // home-screen card
   const roles = document.querySelector('#home .roles');
-  if (roles) { const d = document.createElement('div'); d.className = 'role'; d.innerHTML = `<h2>Practice (on your own)</h2><p>${BANK.length} self-running scenarios. You run the monitor; the patient responds on its own — shocks and drugs work some of the time, not every time. Ends with a scored debrief.</p><div class="row"><button class="go" id="goPrac">Practice</button></div>`; roles.appendChild(d); }
+  if (roles) { const d = document.createElement('div'); d.className = 'role'; d.innerHTML = `<h2>Practice (On Your Own)</h2><p>${BANK.length} self-running scenarios. You run the monitor; the patient responds on its own — shocks and drugs work some of the time, not every time. Ends with a scored debrief.</p><div class="row"><button class="go" id="goPrac">Practice</button></div>`; roles.appendChild(d); }
 
   const prac = document.createElement('section'); prac.id = 'prac'; prac.className = 'hide';
   const cats = [...new Set(BANK.map(s => s.c))];
-  prac.innerHTML = `<div class="ph"><h2>Practice scenarios</h2><span class="sp"></span><button id="pRand" class="go2" style="background:#0a3f8f;border-color:#3d8bff">Random</button><button id="pHome">Home</button></div>
+  prac.innerHTML = `<div class="ph"><h2>Practice Scenarios</h2><span class="sp"></span><button id="pRand" class="go2" style="background:#0a3f8f;border-color:#3d8bff">Random</button><button id="pHome">Home</button></div>
     <div class="pf"><input id="pQ" placeholder="Search (e.g. SVT, pacing, peds, STEMI)"><select id="pCat"><option value="">All categories</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select><select id="pDiff"><option value="">All levels</option><option>Basic</option><option>Intermediate</option><option>Advanced</option></select><button id="pClr">Clear</button></div>
     <div class="cnt" id="pCnt"></div><div class="pl" id="pList"></div>`;
   document.body.appendChild(prac);

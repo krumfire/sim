@@ -1,6 +1,17 @@
 # KFD Sim Monitor changelog
 
-Current version: **3.1.0**. The same list appears in the app under Version history.
+Current version: **3.2.0**. The same list appears in the app under Version history.
+
+## 3.2.0 — ECG Study Guide print layout (2026-12-16)
+- Renamed the 12-lead study guide to ECG Study Guide
+- Printouts and PDFs now have a cover page with the Krum Fire patch and a list of the ECGs included. The cover can be turned off
+- Every page has a Krum Fire Department header with the patch, ECG x of y and the date, plus a footer with page numbers and a training-use note
+- Letter landscape, 0.45 in by 0.5 in margins, one ECG per page; the quiz version adds answer lines and a Name/Date line on the cover
+- Home screen titles and buttons are in title case (for example Open Solo, Open Study Guide)
+
+## 3.1.1 — Choose which 12-leads to print (2026-12-16)
+- Study guide: a Print checkbox on each ECG and in the contents list (they stay in step), with Select all / Select none
+- Print / Save as PDF prints only the ticked ECGs, one per page, and shows how many are selected
 
 ## 3.1.0 — Transmission pop-up and 12-lead study guide (2026-12-16)
 - Every 12/15-lead transmission now shows a pop-up on the monitor (Transmitting… then Transmitted with the time) — from the Transmit key, the printout, the student phone, the instructor or practice mode; it closes itself, with OK, or from the student phone

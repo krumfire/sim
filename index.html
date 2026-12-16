@@ -47,16 +47,16 @@ body.lp15 #b15,body.lp15 #bLive,body.lp15 #tl15,body.lp15 #cLive{display:none!im
 </style>
 <section id="home">
  <div class="wrap">
-  <header><img src="icons/kfd-logo.png" alt="KFD patch" width="53" height="72"><h1>KFD Sim Monitor<small>Paramedic scenario trainer · 2026 Krum EMS Protocols</small></h1></header>
+  <header><img src="icons/kfd-logo.png" alt="KFD patch" width="53" height="72"><h1>KFD Sim Monitor<small>Paramedic Scenario Trainer · 2026 Krum EMS Protocols</small></h1></header>
   <div class="roles">
-   <div class="role"><h2>Monitor</h2><p>Run this on the tablet, laptop or TV the crew is looking at. It shows a room code for your phone.</p><div class="row"><button class="go" id="goMon">Start monitor</button></div></div>
-   <div class="role"><h2>Instructor remote</h2><p>Run this on your phone. Enter the code on the monitor, then pick a scenario and drive the vitals.</p><div class="row"><input id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" inputmode="text"><button class="go" id="goIns">Connect</button></div></div>
-   <div class="role"><h2>Student controls</h2><p>Hand this to the student running the monitor. Enter the code on the monitor to get its buttons — defib, pacer, CPR, 12/15-lead, NIBP — on their phone.</p><div class="row"><input id="codeStu" maxlength="4" placeholder="CODE" autocomplete="off" inputmode="text"><button class="go" id="goStu">Connect</button></div></div>
-   <div class="role"><h2>Solo screen</h2><p>Monitor and instructor controls on one device. The controls hide in a drawer — good for one laptop or for a quick look.</p><div class="row"><button class="go" id="goSolo">Open solo</button></div></div>
-   <div class="role"><h2>Scenario bank</h2><p>Browse, search and print all 200 scenarios. Each one lists the KFD treatment and protocol page numbers.</p><div class="row"><button class="go" id="goBank">Open bank</button></div></div>
+   <div class="role"><h2>Monitor</h2><p>Run this on the tablet, laptop or TV the crew is looking at. It shows a room code for your phone.</p><div class="row"><button class="go" id="goMon">Start Monitor</button></div></div>
+   <div class="role"><h2>Instructor Remote</h2><p>Run this on your phone. Enter the code on the monitor, then pick a scenario and drive the vitals.</p><div class="row"><input id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" inputmode="text"><button class="go" id="goIns">Connect</button></div></div>
+   <div class="role"><h2>Student Controls</h2><p>Hand this to the student running the monitor. Enter the code on the monitor to get its buttons — defib, pacer, CPR, 12/15-lead, NIBP — on their phone.</p><div class="row"><input id="codeStu" maxlength="4" placeholder="CODE" autocomplete="off" inputmode="text"><button class="go" id="goStu">Connect</button></div></div>
+   <div class="role"><h2>Solo Screen</h2><p>Monitor and instructor controls on one device. The controls hide in a drawer — good for one laptop or for a quick look.</p><div class="row"><button class="go" id="goSolo">Open Solo</button></div></div>
+   <div class="role"><h2>Scenario Bank</h2><p>Browse, search and print all 200 scenarios. Each one lists the KFD treatment and protocol page numbers.</p><div class="row"><button class="go" id="goBank">Open Bank</button></div></div>
   </div>
   <p class="how"><b>Linking:</b> the phone and the monitor connect peer-to-peer using the room code. Both devices need internet to connect; once the app is installed it opens with no signal, and solo mode works fully offline. If they can't connect, use solo mode.</p>
-  <p class="how"><span id="homeVer"></span> · <button id="homeHist" style="min-height:36px">Version history</button></p>
+  <p class="how"><span id="homeVer"></span> · <button id="homeHist" style="min-height:36px">Version History</button></p>
  </div>
 </section>
 
@@ -168,7 +168,7 @@ body.lp15 #b15,body.lp15 #bLive,body.lp15 #tl15,body.lp15 #cLive{display:none!im
   <section class="ms"><div class="ml">Screen layout</div><div class="seg"><button id="layClassic" class="lay2">Classic<small>Similar to LIFEPAK 15</small></button><button id="layTouch" class="lay2">Touchscreen<small>Similar to LIFEPAK 35</small></button></div><div id="layNote" class="lnote"></div><div class="lnote" style="font-size:11px;color:#8a99a3">LIFEPAK is a trademark of Stryker. This training app is not made, endorsed or approved by Stryker; layouts are only similar in features.</div></section>
   <section class="ms"><div class="ml">Defibrillator mode</div><div class="seg"><button id="modeMan">Manual</button><button id="modeAed">AED</button></div></section>
   <section class="ms"><div class="ml">Alarms</div><div class="seg"><button id="alOn">On</button><button id="alOff">Off</button></div></section>
-  <section class="ms"><div class="ml">Tools</div><div class="grid2"><button id="mTrends">Trends &amp; events</button><button id="cprReset">Reset CPR timer</button><button id="ccSolo">Instructor controls here</button><button id="mHist">Version history</button><button id="mHome">Exit to home</button></div></section>
+  <section class="ms"><div class="ml">Tools</div><div class="grid2"><button id="mTrends">Trends &amp; events</button><button id="cprReset">Reset CPR timer</button><button id="ccSolo">Instructor controls here</button><button id="mHist">Version History</button><button id="mHome">Exit to home</button></div></section>
  </div></div>
 </section>
 
@@ -282,7 +282,7 @@ body.lp15 #b15,body.lp15 #bLive,body.lp15 #tl15,body.lp15 #cLive{display:none!im
 #hist .rel ul{margin:4px 0 0;padding-left:20px;font-size:14px}#hist .rel li{margin:3px 0}
 #hist .cur{font-size:12px;font-weight:700;background:var(--acc);color:#fff;border-radius:9px;padding:1px 7px;margin-left:6px;vertical-align:middle}
 </style>
-<section id="hist" class="hide"><div class="box"><div class="hh"><b>Version history</b><button id="histClose">Close</button></div><div id="histList"></div></div></section>
+<section id="hist" class="hide"><div class="box"><div class="hh"><b>Version History</b><button id="histClose">Close</button></div><div id="histList"></div></div></section>
 <script src="vendor/peerjs.min.js"></script>
 <script src="js/ecg.js"></script>
 <script src="scenarios/all.js"></script>
