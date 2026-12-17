@@ -1,6 +1,14 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '3.2.3';
+self.KFD_VERSION = '3.3.0';
 self.KFD_HISTORY = [
+  { v: '3.3.0', d: '2026-12-17', t: 'Airway and RSI practice scenarios', n: [
+    'Practice bank grows to 540: 40 new Airway / RSI scenarios (P501 to P540) where the patient gets worse until a definitive airway is placed',
+    'Head injury with GCS 8 or less (some hypotensive), status asthmaticus failing treatment (adult and pediatric), inhalation injury and angioedema that swell shut over time, overdose not reversing with naloxone, COPD and CHF failing CPAP, and septic shock that must be resuscitated before induction',
+    'Medical therapy and BVM buy time but do not fix it; untreated patients become hypoxic and bradycardic, then arrest',
+    'Intubation succeeds or fails at random (harder as swelling progresses); SpO2 drops during each attempt; an occasional esophageal tube shows no EtCO2 waveform and must be recognized',
+    'New Airway section on the Event key: Suction, OPA/NPA, Pre-oxygenation (NRB + NC), Intubation (ETT + bougie), Tube confirmed (waveform EtCO2), i-gel, Surgical and Needle cricothyrotomy; new RSI drugs: ketamine 2 mg/kg, etomidate 0.3 mg/kg, midazolam 0.1 mg/kg, rocuronium 1 mg/kg, vecuronium 0.1 mg/kg',
+    'Debrief scores the RSI sequence per KFD protocol: BVM and adjunct, pre-oxygenation, induction before paralytic, 2 attempts then i-gel, needle cric under 12, waveform confirmation, post-intubation sedation, resuscitation before induction and no midazolam with SBP under 90',
+    'Practice search finds airway cases with RSI or intubation; the list shows all scenarios'] },
   { v: '3.2.3', d: '2026-12-16', t: 'Study guide starts with nothing selected', n: [
     'ECG Study Guide opens with every Print checkbox and the Cover page box unticked; tick the ECGs (and the cover) you want, or use Select all'] },
   { v: '3.2.2', d: '2026-12-16', t: 'Home screen wording', n: [

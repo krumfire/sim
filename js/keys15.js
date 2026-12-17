@@ -225,7 +225,9 @@
     ['Normal saline 500 mL', 'bolus'], ['Normal saline 20 mL/kg', 'peds bolus'],
     ['Aspirin 324 mg', 'chewed'], ['Nitroglycerin 0.4 mg SL', ''], ['Fentanyl 50 mcg', 'IV/IM'],
     ['Albuterol + ipratropium neb', '2.5–3 mg + 0.5 mg'], ['Methylprednisolone 125 mg', 'IV/IM'], ['Diphenhydramine 50 mg', 'IV/IM'],
-    ['Midazolam 5 mg', 'sedation'], ['Etomidate 10 mg', 'sedation'], ['Ketamine 25 mg', 'pacing sedation']];
+    ['Midazolam 5 mg', 'sedation'], ['Etomidate 10 mg', 'sedation'], ['Ketamine 25 mg', 'pacing sedation'],
+    ['Ketamine 2 mg/kg', 'RSI induction / post-tube'], ['Etomidate 0.3 mg/kg', 'RSI induction'], ['Midazolam 0.1 mg/kg', 'peds RSI / post-tube'], ['Rocuronium 1 mg/kg', 'RSI paralytic'], ['Vecuronium 0.1 mg/kg', 'RSI paralytic']];
+  const AIR = ['Suction', 'OPA/NPA', 'Pre-oxygenation (NRB + NC)', 'Intubation (ETT + bougie)', 'Tube confirmed (waveform EtCO2)', 'i-gel', 'Surgical cricothyrotomy', 'Needle cricothyrotomy'];
   const ACTS = ['CPR started', 'Rhythm check', 'Pulse check', 'Oxygen', 'BVM ventilation', 'IO access', 'IV access', 'Advanced airway', 'Modified Valsalva', 'Blood glucose check', 'Needle decompression', 'CPAP', 'Active rewarming', 'OLMCP consult', 'ROSC', 'Re-arrest', 'Pacing started', 'Cardioversion', 'Termination of resuscitation'];
   let custom = LS.get('evCustom', []); let recent = [];
   const pan = document.createElement('div'); pan.id = 'evPanel'; pan.className = 'hide'; document.body.appendChild(pan);
@@ -236,6 +238,7 @@
     pan.innerHTML = `<div class="card"><div class="hh"><b>Event</b><span class="clk">Elapsed ${esc(clock())}</span><span class="sp"></span><button id="evClose">Close</button></div>
       <div class="since">${esc(sinceEpi())}</div>
       <h4>Drugs — tap to time-stamp</h4><div class="eg">${DRUGS.map(d => btn(d[0], d[1])).join('')}</div>
+      <h4>Airway</h4><div class="eg">${AIR.map(a => btn(a)).join('')}</div>
       <h4>Interventions</h4><div class="eg">${ACTS.map(a => btn(a)).join('')}</div>
       <h4>Added by you</h4><div class="eg">${custom.length ? custom.map(c => btn(c, '', true)).join('') : '<span style="color:#9fb0ba;font-size:13px">None yet — add a drug or event below.</span>'}</div>
       <div class="add"><input id="evNew" maxlength="60" placeholder="Add a drug or event, e.g. Fentanyl 50 mcg"><button id="evAdd">Add</button><button id="evOnce">Log once</button></div>
@@ -285,5 +288,5 @@
   $('txOk').addEventListener('click', () => { clearTimeout(txT); tx.classList.add('hide'); });
   const evPrev = M.event.bind(M);
   M.event = function (ev, extra) { if (ev === 'transmit' && $('mon') && !$('mon').classList.contains('hide')) showTx(!!(extra && extra.f15)); return evPrev(ev, extra); };
-  window.KFD15 = { sync, log, recent: () => recent, pause: v => v ? pDown() : pUp(), lists: () => ({ drugs: DRUGS.map(d => d[0]), acts: ACTS, custom }) };
+  window.KFD15 = { sync, log, recent: () => recent, pause: v => v ? pDown() : pUp(), lists: () => ({ drugs: DRUGS.map(d => d[0]), acts: AIR.concat(ACTS), air: AIR, custom }) };
 })();

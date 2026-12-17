@@ -127,7 +127,7 @@
   function openEvents() {
     const p = $('sPop'); cat = 'evlist'; const ev = (S && S.ev) || { drugs: [], acts: [], custom: [] };
     const g = (t, arr) => arr && arr.length ? `<h5>${t}</h5><div class="evg">${arr.map(n => `<button class="sb" data-a="ev:${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
-    p.innerHTML = `<div class="ph"><span>Event — tap when given</span><button class="sb" data-x="1">Close</button></div>${g('ACLS drugs', ev.drugs)}${g('Interventions', ev.acts)}${g('Added on the monitor', ev.custom)}<h5>Logged</h5><div class="sline xLog" style="text-align:left;white-space:pre-line"></div>`;
+    p.innerHTML = `<div class="ph"><span>Event — tap when given</span><button class="sb" data-x="1">Close</button></div>${g('Drugs', ev.drugs)}${g('Airway', ev.air || [])}${g('Interventions', (ev.acts || []).filter(x => !(ev.air || []).includes(x)))}${g('Added on the monitor', ev.custom)}<h5>Logged</h5><div class="sline xLog" style="text-align:left;white-space:pre-line"></div>`;
     p.dataset.close = '1'; p.classList.remove('hide');
     // in Classic the list opens under the keys
     if (S && !S.m35) $('sL15').appendChild(p); else $('sL35').insertBefore(p, $('sL35').querySelector('.cbar'));

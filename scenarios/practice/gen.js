@@ -1,4 +1,4 @@
-// Generates scenarios/practice.js — 500 self-running practice scenarios (separate from the 200-scenario instructor bank).
+// Generates scenarios/practice.js — 540 self-running practice scenarios (separate from the 200-scenario instructor bank).
 // Each scenario carries a start state for the monitor and parameters the practice engine (js/practice.js) uses to decide outcomes.
 // Doses, energies and actions follow the 2026 KFD EMS Treatment Protocols (page numbers in REF).
 // Run: node scenarios/practice/gen.js
@@ -273,9 +273,84 @@ for (let i = 0; i < 5; i++) {
     s: { rhythm: 'st', hr: ri(148, 158), spo2: ri(89, 93), rr: ri(24, 30), etco2: ri(24, 30), sbp: ri(84, 98), dbp: ri(44, 56), tF: 103.2 },
     p: { post: { hr: ri(110, 124), sbp: ri(102, 116), dbp: ri(58, 68) } } });
 }
-if (SCN.length !== 500) { console.error('Expected 500, got', SCN.length); process.exit(1); }
+// ---------- 21. Airway failure → RSI / failed airway (P501–P540) ----------
+// The patient worsens in stages (t1, t2, t3) until a definitive airway is placed; medical therapy and BVM only buy time.
+function aw(o) { add(Object.assign({ c: 'Airway / RSI', x: 'airway' }, o)); }
+const vent = (co2, cap) => ({ etco2: co2, cap: cap || '' });
+// head injury, GCS ≤ 8 with a gag (RSI)
+for (let i = 0; i < 8; i++) {
+  const p = ADULT(); p.y = ri(18, 70); const hypo = i % 3 === 2; const cush = !hypo && chance(0.3); const g = ri(5, 7);
+  const mech = pick(['rollover MVC, ejected', 'fall from a 12-foot ladder', 'assault with a bat', 'motorcycle crash, no helmet', 'kicked in the head by a horse', 'fell down concrete stairs']);
+  aw({ ...p, diff: 'Advanced', t: `Head injury, GCS ${g} — ${ab(p)}, ${mech}${hypo ? ', hypotensive' : ''}`, d: 'Unresponsive after a trauma.',
+    h: `${who(p)} — ${mech}. Unresponsive since the event. ${hypo ? 'Also has a rigid abdomen and a femur deformity.' : 'No other obvious injuries.'} SMR in place.`,
+    f: [`GCS ${g} (E1 V${g > 5 ? 2 : 1} M${g - (g > 5 ? 3 : 2)})`, 'Snoring respirations, clenched jaw, gag present', cush ? 'Unequal pupils, BP climbing' : 'Pupils sluggish', hypo ? skin(true) : 'Scalp laceration, bleeding controlled'],
+    s: { rhythm: cush ? 'sb' : 'st', hr: cush ? ri(52, 60) : hypo ? ri(124, 140) : ri(96, 118), spo2: ri(84, 90), rr: ri(8, 12), etco2: ri(48, 56), sbp: hypo ? ri(76, 86) : cush ? ri(176, 196) : ri(132, 158), dbp: hypo ? ri(40, 50) : cush ? ri(96, 108) : ri(76, 92) },
+    p: { kind: 'tbi', gcs: g, gag: true, hypo, hyperCO2: true, ettP: rf(0.72, 0.86), igelP: 0.85, bvmMax: 94, bvmDelay: 75, vomitAt: chance(0.6) ? ri(50, 150) : 0, t1: ri(150, 230), t2: ri(150, 200), t3: ri(130, 170), base: 0.25,
+      vent: vent(ri(36, 42)), post: { spo2: ri(96, 99), hr: hypo ? ri(108, 120) : ri(84, 100), sbp: hypo ? ri(84, 96) : ri(128, 148), dbp: hypo ? ri(48, 58) : ri(72, 86) } } });
+}
+// status asthmaticus failing maximal therapy
+for (let i = 0; i < 6; i++) {
+  const p = i < 4 ? ADULT() : CHILD(); if (p.a === 'adult') p.y = ri(16, 45); else { p.y = ri(5, 11); p.wt = Math.round(p.y * 2.6 + 9); }
+  aw({ ...p, diff: 'Advanced', t: `Status asthmaticus failing treatment — ${ab(p)}`, d: 'Asthma attack, getting worse.',
+    h: `${who(p)}${p.a !== 'adult' ? ` (${p.wt} kg)` : ''} with asthma, ${pick(['two prior ICU admissions', 'one prior intubation', 'out of controller meds', 'sick for 2 days'])}. Used rescue inhaler ${ri(6, 12)} times. Now speaking one word at a time.`,
+    f: ['Tripod, one-word answers', 'Very diminished breath sounds, faint wheeze', 'Accessory muscles, retractions', 'Getting drowsy'],
+    s: { rhythm: 'st', hr: p.a === 'adult' ? ri(128, 146) : ri(158, 178), spo2: ri(80, 86), rr: p.a === 'adult' ? ri(32, 40) : ri(40, 50), etco2: ri(58, 70), sbp: ri(126, 148), dbp: ri(72, 88), cap: 'shark' },
+    p: { kind: 'asthma', gcs: 13, gag: true, hyperCO2: true, ettP: rf(0.78, 0.88), igelP: 0.8, bvmMax: 86, bvmDelay: 45, medDelay: 75, t1: ri(200, 280), t2: ri(150, 200), t3: ri(120, 160), base: 0.2, esophP: 0.05,
+      vent: vent(ri(54, 62), 'shark'), post: { spo2: ri(91, 95), hr: p.a === 'adult' ? ri(112, 126) : ri(140, 156), sbp: ri(110, 128), dbp: ri(64, 76) } } });
+}
+// inhalation injury — airway closing over time
+for (let i = 0; i < 5; i++) {
+  const p = ADULT(); p.y = ri(19, 66); const fire = pick(['house fire, pulled out by the engine crew', 'barn fire, trapped in the loft', 'grease fire in a closed kitchen', 'vehicle fire after a crash', 'shop fire, enclosed space']);
+  aw({ ...p, diff: 'Advanced', t: `Inhalation injury — ${ab(p)}, ${fire}`, d: 'Burn patient, trouble breathing.',
+    h: `${who(p)} — ${fire}. Burns to the face and neck. Voice getting hoarse over the last 10 minutes.`,
+    f: ['Singed facial and nasal hair', 'Soot in the mouth, carbonaceous sputum', 'Hoarse voice, early stridor', 'Partial-thickness burns to the face and hands'],
+    s: { rhythm: 'st', hr: ri(112, 130), spo2: ri(92, 95), rr: ri(24, 30), etco2: ri(34, 40), sbp: ri(132, 152), dbp: ri(78, 92) },
+    p: { kind: 'burn', gcs: 15, gag: true, edema: rf(0.05, 0.07, 3), ettP: rf(0.86, 0.92), igelP: 0.75, bvmMax: 92, bvmDelay: 30, t1: ri(240, 330), t2: ri(160, 210), t3: ri(130, 170), base: 0.2, bgl: ri(110, 150),
+      vent: vent(ri(36, 42)), post: { spo2: ri(95, 99), hr: ri(96, 110), sbp: ri(122, 140), dbp: ri(70, 84) } } });
+}
+// angioedema / anaphylaxis with airway swelling (one child → needle cric)
+for (let i = 0; i < 5; i++) {
+  const child = i === 4; const ace = i < 3; const p = child ? CHILD() : OLD(); if (child) { p.y = ri(6, 10); p.wt = Math.round(p.y * 2.6 + 9); } else if (!ace) p.y = ri(30, 60);
+  aw({ ...p, diff: 'Advanced', t: ace ? `Angioedema (ACE inhibitor) — ${ab(p)}, tongue swelling` : `Anaphylaxis with airway swelling — ${ab(p)}, ${pick(['bee sting', 'peanuts', 'shellfish'])}`, d: 'Swelling of the face and tongue.',
+    h: ace ? `${who(p)} on lisinopril for years. Woke up with lip swelling that has spread to the tongue over 40 minutes. No hives, no itching.` : `${who(p)}${child ? ` (${p.wt} kg)` : ''} with hives and rapid tongue and throat swelling ${ri(10, 20)} minutes after exposure.`,
+    f: ace ? ['Massive lip and tongue swelling', 'Drooling, muffled voice', 'Early stridor', 'No hives'] : ['Hives, flushed', 'Tongue swelling, drooling', 'Stridor', 'Anxious, tripod'],
+    s: { rhythm: 'st', hr: child ? ri(140, 160) : ri(104, 126), spo2: ri(90, 94), rr: child ? ri(32, 40) : ri(24, 30), etco2: ri(32, 38), sbp: ace ? ri(150, 176) : ri(88, 104), dbp: ace ? ri(84, 98) : ri(50, 62) },
+    p: { kind: 'angio', gcs: 15, gag: true, edema: rf(0.05, 0.07, 3), ettP: child ? 0.35 : rf(0.62, 0.74), igelP: child ? 0.35 : 0.6, bvmMax: 90, bvmDelay: 30, medDelay: ace ? 45 : 120, t1: ri(200, 280), t2: ri(150, 190), t3: ri(120, 160), base: 0.2,
+      vent: vent(ri(36, 42)), post: { spo2: ri(94, 99), hr: child ? ri(120, 136) : ri(92, 108), sbp: ace ? ri(132, 150) : ri(100, 116), dbp: ace ? ri(76, 88) : ri(60, 70) } } });
+}
+// mixed overdose not reversed by naloxone — no gag (crash airway)
+for (let i = 0; i < 6; i++) {
+  const p = ADULT(); p.y = ri(19, 58);
+  aw({ ...p, diff: 'Intermediate', t: `Overdose not reversing with naloxone — ${ab(p)}, ${pick(['found at home', 'found in a motel room', 'found in a parked car', 'found at a party'])}`, d: 'Unresponsive, breathing poorly.',
+    h: `${who(p)} found unresponsive. Mixed ingestion suspected; family gave intranasal naloxone with little change. ${pick(['History of chronic pain', 'History of substance use', 'No known history'])}.`,
+    f: ['GCS 4, no gag reflex', 'Pupils mid-size', 'Shallow, snoring respirations', 'Vomit around the mouth'],
+    s: { rhythm: pick(['sb', 'nsr']), hr: ri(56, 76), spo2: ri(78, 86), rr: ri(4, 7), etco2: ri(60, 74), sbp: ri(92, 114), dbp: ri(54, 68) },
+    p: { kind: 'od', gcs: 4, gag: false, hyperCO2: true, ettP: rf(0.8, 0.9), igelP: 0.9, bvmMax: 94, bvmDelay: 75, vomitAt: ri(40, 120), medDelay: 60, t1: ri(200, 280), t2: ri(150, 200), t3: ri(130, 170), base: 0.3,
+      vent: vent(ri(38, 44)), post: { spo2: ri(95, 99), hr: ri(82, 100), sbp: ri(104, 122), dbp: ri(60, 74) } } });
+}
+// COPD / CHF failing CPAP
+for (let i = 0; i < 5; i++) {
+  const p = OLD(); const sub = i < 3 ? 'copd' : 'chf';
+  aw({ ...p, diff: 'Advanced', t: sub === 'copd' ? `COPD failing CPAP — ${ab(p)}, CO2 retention` : `Pulmonary edema failing CPAP — ${ab(p)}`, d: 'Difficulty breathing, getting sleepy.',
+    h: sub === 'copd' ? `${who(p)} with COPD on home oxygen, ${ri(3, 5)} days of worsening cough. Family says ${p.sx === 'M' ? 'he has' : 'she has'} become hard to wake.` : `${who(p)} with CHF, woke up unable to breathe, pink frothy sputum. History: ${hx()}.`,
+    f: sub === 'copd' ? ['Drowsy, hard to rouse (GCS 10)', 'Very diminished breath sounds', 'Pursed lips, barrel chest', 'Warm, flushed'] : ['Confused, agitated (GCS 11)', 'Crackles throughout', 'Pink frothy sputum', 'Diaphoretic, pitting edema'],
+    s: { rhythm: sub === 'chf' && chance(0.4) ? 'afib' : 'st', hr: ri(112, 132), spo2: sub === 'copd' ? ri(80, 86) : ri(76, 84), rr: sub === 'copd' ? ri(28, 34) : ri(34, 42), etco2: sub === 'copd' ? ri(70, 86) : ri(30, 36), sbp: sub === 'copd' ? ri(132, 156) : ri(186, 214), dbp: sub === 'copd' ? ri(74, 88) : ri(104, 122), cap: sub === 'copd' ? 'shark' : '' },
+    p: { kind: 'copd', sub, gcs: sub === 'copd' ? 10 : 11, gag: true, hyperCO2: sub === 'copd', ettP: rf(0.78, 0.88), igelP: 0.85, bvmMax: 90, bvmDelay: 45, medDelay: 100, t1: ri(220, 300), t2: ri(150, 200), t3: ri(130, 170), base: 0.25,
+      vent: vent(sub === 'copd' ? ri(58, 66) : ri(36, 42), sub === 'copd' ? 'shark' : ''), post: { spo2: ri(92, 97), hr: ri(94, 110), sbp: sub === 'copd' ? ri(118, 136) : ri(142, 164), dbp: sub === 'copd' ? ri(66, 78) : ri(82, 96), rhythm: 'st' } } });
+}
+// septic, hypoxic, hypotensive — resuscitate before RSI
+for (let i = 0; i < 5; i++) {
+  const p = OLD();
+  aw({ ...p, diff: 'Advanced', t: `Pneumonia with septic shock — ${ab(p)}, hypoxic on oxygen`, d: 'Fever, confused, breathing hard.',
+    h: `${who(p)} with ${ri(3, 6)} days of cough and fever, now confused. On a non-rebreather from the first-in crew with little change. History: ${hx()}.`,
+    f: ['Confused (GCS 12), tiring', 'Rhonchi and crackles on the right', 'Hot, flushed, delayed cap refill', 'Using accessory muscles'],
+    s: { rhythm: 'st', hr: ri(124, 142), spo2: ri(80, 86), rr: ri(34, 42), etco2: ri(24, 30), sbp: ri(72, 84), dbp: ri(38, 48), tF: rf(102.2, 104, 1) },
+    p: { kind: 'sepsis', gcs: 12, gag: true, hypo: true, ettP: rf(0.8, 0.9), igelP: 0.85, bvmMax: 90, bvmDelay: 45, medDelay: 60, t1: ri(240, 330), t2: ri(150, 200), t3: ri(130, 170), base: 0.2, esophP: 0.06,
+      vent: vent(ri(30, 36)), post: { spo2: ri(92, 96), hr: ri(108, 122), sbp: ri(88, 100), dbp: ri(48, 58) } } });
+}
+if (SCN.length !== 540) { console.error('Expected 540, got', SCN.length); process.exit(1); }
 // shuffle order within the bank is by category for browsing; keep generated order (ids grouped by type)
-const out = '/* KFD Sim Monitor — practice bank (500 self-running scenarios). Generated by scenarios/practice/gen.js; edit the generator, not this file. */\nself.KFD_PRACTICE = ' + JSON.stringify(SCN) + ';\n';
+const out = '/* KFD Sim Monitor — practice bank (540 self-running scenarios). Generated by scenarios/practice/gen.js; edit the generator, not this file. */\nself.KFD_PRACTICE = ' + JSON.stringify(SCN) + ';\n';
 fs.writeFileSync(path.join(__dirname, '..', 'practice.js'), out);
 const cats = {}; SCN.forEach(s => cats[s.c] = (cats[s.c] || 0) + 1);
 console.log('wrote', SCN.length, 'scenarios', (out.length / 1024).toFixed(0) + ' KB', cats);

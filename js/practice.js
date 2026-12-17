@@ -16,7 +16,8 @@
   const REF = {
     vf: 'Cardiac arrest p44–47', pea: 'Cardiac arrest p44–47 (reversible causes)', tdp: 'Wide-complex tachycardia p55; arrest p44–47', svt: 'Narrow-complex tachycardia p54', af: 'AFib / flutter p51', vt: 'Wide-complex tachycardia p55',
     brady: 'Bradycardia p52; hyperkalemia p68', stemi: 'ACS p48; arrhythmia reference p50', opioid: 'Airway p31; arrest reversible causes p44–47', hypogly: 'Diabetic p65', anaph: 'Allergic reaction p59', shock: 'Non-traumatic shock p72',
-    tpx: 'Needle decompression p110; respiratory distress p34', resp: 'Respiratory distress p34; CPAP p33', hypovf: 'Hypothermia p67; arrest p44–47', wpwaf: 'Narrow tach p54 (no adenosine in WPW); AFib p51', tca: 'Wide-complex tachycardia p55 (no amiodarone for TCA)', stach: 'Narrow tach p54 (adenosine not for febrile/septic); shock p72'
+    tpx: 'Needle decompression p110; respiratory distress p34', resp: 'Respiratory distress p34; CPAP p33', hypovf: 'Hypothermia p67; arrest p44–47', wpwaf: 'Narrow tach p54 (no adenosine in WPW); AFib p51', tca: 'Wide-complex tachycardia p55 (no amiodarone for TCA)', stach: 'Narrow tach p54 (adenosine not for febrile/septic); shock p72',
+    airway: 'Airway management p30–32; i-gel p38; RSI p40–41; needle cricothyrotomy p109; surgical cricothyrotomy p113'
   };
 
   // ================= run state =================
@@ -40,7 +41,10 @@
     mg: /^Magnesium/, bicarb: /^Sodium bicarbonate/, calcium: /^Calcium/, atropine: /^Atropine/, adenosine: /^Adenosine/, pde: /^Push-dose epi/,
     nalox: /^Naloxone/, dex: /^(Dextrose|D50|Oral glucose)/, oral: /^Oral glucose/, ns: /^Normal saline/, asa: /^Aspirin/, ntg: /^Nitroglycerin/, fent: /^Fentanyl/,
     neb: /^Albuterol/, methyl: /^Methylpred/, diph: /^Diphenhydramine/, sed: /^(Midazolam|Etomidate|Ketamine)/, ket: /^Ketamine/,
-    access: /^(IO access|IV access)$/, airway: /^(Advanced airway|BVM ventilation)$/, adv: /^Advanced airway$/, bvm: /^(BVM ventilation|Oxygen|Advanced airway)$/, o2: /^(Oxygen|BVM ventilation|CPAP|Advanced airway)$/,
+    access: /^(IO access|IV access)$/, airway: /^(Advanced airway|BVM ventilation|Intubation \(ETT \+ bougie\)|i-gel|Surgical cricothyrotomy|Needle cricothyrotomy)$/, adv: /^(Advanced airway|Intubation \(ETT \+ bougie\)|i-gel|Surgical cricothyrotomy|Needle cricothyrotomy)$/,
+    bvm: /^(BVM ventilation|Oxygen|Advanced airway|Intubation \(ETT \+ bougie\)|i-gel|Surgical cricothyrotomy|Needle cricothyrotomy)$/, o2: /^(Oxygen|BVM ventilation|CPAP|Advanced airway|Pre-oxygenation \(NRB \+ NC\))$/,
+    ett: /^(Intubation \(ETT \+ bougie\)|Advanced airway)$/, igel: /^i-gel$/, scric: /^Surgical cricothyrotomy$/, ncric: /^Needle cricothyrotomy$/, preox: /^Pre-oxygenation \(NRB \+ NC\)$/, suction: /^Suction$/, opa: /^OPA\/NPA$/, conf: /^Tube confirmed \(waveform EtCO2\)$/,
+    induct: /^(Ketamine 2 mg\/kg|Etomidate 0\.3 mg\/kg|Etomidate 10 mg)$/, para: /^(Rocuronium 1 mg\/kg|Vecuronium 0\.1 mg\/kg)$/, midaz: /^Midazolam/, etom: /^Etomidate/, ketRSI: /^Ketamine 2 mg\/kg$/,
     needle: /^Needle decompression$/, cpap: /^CPAP$/, vals: /^Modified Valsalva$/, rewarm: /^Active rewarming$/, olmcp: /^OLMCP consult$/
   };
   const isAct = re => R.log.some(l => (l.kind === 'drug' || l.kind === 'act') && re.test(l.txt));
@@ -267,6 +271,140 @@
     drug(n) { const p = R.sc.p; if (RX.adenosine.test(n)) { err('Adenosine for sinus tachycardia from sepsis (KFD p54: not for febrile/septic)'); after(12, () => { const h = S().hr; setP({ hr: Math.round(h * 0.7) }, 0); after(8, () => setP({ hr: h }, 5)); }); } if (RX.ns.test(n)) { const k = count(RX.ns); setP({ sbp: S().sbp + 7, dbp: S().dbp + 4, hr: S().hr - 9 }, 60); if (k >= 2 && !R.fixed) { R.fixed = true; R.outcome = 'Improved with fluids'; after(70, () => setP(Object.assign({}, p.post), 60)); } } },
     shock(m) { err('Cardioversion of sinus tachycardia — treat the cause'); }
   };
+  // ---- airway failure → RSI / failed airway ----
+  // The patient gets worse in stages unless a definitive airway is placed. Medical therapy and BVM buy time but do not fix it.
+  const AWMSG = {
+    tbi: ['Snoring and gurgling, SpO2 falling', 'Unresponsive, agonal breathing, heart rate dropping'],
+    asthma: ['Tiring despite treatment: drowsy, quiet chest, EtCO2 climbing', 'Barely moving air, unresponsive, heart rate dropping'],
+    burn: ['Voice is gone, stridor louder, drooling', 'Stridor fading, barely moving air, heart rate dropping'],
+    angio: ['Tongue and lips swelling further, stridor, cannot speak', 'Almost no air movement, heart rate dropping'],
+    od: ['Gurgling respirations, SpO2 falling', 'Agonal breathing, heart rate dropping'],
+    copd: ['Not tolerating CPAP: more drowsy, EtCO2 climbing', 'Unresponsive, breathing slow and shallow, heart rate dropping'],
+    sepsis: ['More confused, tiring, SpO2 falling on oxygen', 'Unresponsive, agonal breathing, heart rate dropping']
+  };
+  const tubed = () => R.aw && R.aw.tube && !R.aw.esoph;
+  const mins = () => now() / 60;
+  function awSched(i, at) { cancel('aw' + i); R.aw.due[i] = at; after(Math.max(1, at - now()), () => awStage(i), 'aw' + i); }
+  function awDelay(sec, why) { if (tubed() || R.ar) return; [1, 2, 3].forEach(i => { if (R.aw.stage < i && R.aw.due[i] != null) awSched(i, R.aw.due[i] + sec); }); if (why) log('state', why); }
+  function awStage(i) {
+    if (tubed() || R.ar || R.ended) return; const p = R.sc.p, s = S(); R.aw.stage = Math.max(R.aw.stage, i);
+    if (i === 1) { setP({ spo2: Math.max(74, s.spo2 - 7), hr: s.hr + 8, etco2: p.hyperCO2 ? s.etco2 + 10 : s.etco2, rr: p.hyperCO2 ? Math.max(8, s.rr - 8) : s.rr }, 40); say(AWMSG[p.kind][0]); log('state', 'Airway / breathing worsening'); }
+    if (i === 2) { R.aw.gag = false; setP({ spo2: Math.max(58, Math.min(s.spo2, 72) - 6), rhythm: 'sb', hr: adult() ? Math.round(rr(38, 48)) : Math.round(rr(50, 60)), rr: Math.round(rr(3, 6)), etco2: p.hyperCO2 ? s.etco2 + 8 : s.etco2, sbp: Math.max(60, s.sbp - 25), dbp: Math.max(32, s.dbp - 15) }, 25); say(AWMSG[p.kind][1]); log('state', 'Hypoxic bradycardia, airway reflexes lost'); }
+    if (i === 3) { R.sc.p.cause = 'hypoxia'; R.sc.p.fixedP = 0.45; arrest('pea', 'sb', 'Patient lost pulses (hypoxic arrest)'); }
+  }
+  function awBvm() {
+    const p = R.sc.p; if (tubed() || R.ar) return;
+    const swollen = p.edema && R.aw.stage >= 1;
+    if (R.aw.vomit && !R.aw.suctioned) { log('note', 'Bagging with vomit in the airway — suction first'); setP({ spo2: Math.max(60, S().spo2 - 4) }, 10); say('Gurgling with each breath — vomit in the airway', true); return; }
+    const max = swollen ? Math.min(p.bvmMax, 84) : p.bvmMax + (isAct(RX.opa) ? 2 : 0);
+    setP({ spo2: Math.max(S().spo2, Math.min(99, max)), etco2: p.hyperCO2 ? S().etco2 : Math.min(S().etco2, 48) }, 30);
+    say(swollen ? 'Hard to bag: high resistance, poor chest rise' : max < 90 ? 'Bagging is hard: chest barely rises, SpO2 up a little' : 'SpO2 improving with BVM', true);
+    if (R.aw.para == null) awDelay(p.bvmDelay || 60, 'BVM bought time');
+  }
+  function awPlaced(kind) {
+    const p = R.sc.p, s = S(); R.aw.tube = kind; R.aw.tubeT = now(); [1, 2, 3, 'desat', 'desat2'].forEach(k => cancel('aw' + k));
+    const esoph = kind === 'ett' && roll(p.esophP != null ? p.esophP : 0.07);
+    R.aw.esoph = esoph;
+    if (esoph) { setP({ etco2: 2, cap: '' }, 3); log('state', 'Tube placed — no EtCO2 waveform'); say('Tube placed. Ventilating…'); after(45, () => { if (R.aw.esoph && !R.ar) { setP({ spo2: Math.max(55, S().spo2 - 14), hr: Math.max(36, S().hr - 30), rhythm: 'sb' }, 30); say('SpO2 and heart rate falling'); } }, 'awesoph'); after(130, () => { if (R.aw.esoph && !R.ar) { R.sc.p.cause = 'hypoxia'; arrest('pea', 'sb', 'Patient lost pulses'); } }, 'awesoph'); return; }
+    cancel('awesoph');
+    const name = { ett: 'Endotracheal tube', igel: 'i-gel', scric: 'Surgical cric', ncric: 'Needle cric' }[kind];
+    R.fixed = true; R.outcome = name + ' placed' + (R.ar ? '' : ', oxygenating');
+    if (R.ar) { log('state', name + ' placed during arrest'); return; }
+    const v = p.vent || {}; const post = p.post || {};
+    setP({ etco2: kind === 'ncric' ? Math.min(80, s.etco2 + 6) : (v.etco2 || 40), cap: v.cap || '', rr: adult() ? 10 : 20 }, 15);
+    after(20, () => { if (!R.ar) setP({ spo2: kind === 'ncric' ? Math.max(86, post.spo2 - 6) : post.spo2, rhythm: post.rhythm || 'st', hr: post.hr, sbp: post.sbp, dbp: post.dbp }, 60); }, 'awpost');
+    log('state', name + ' placed — EtCO2 waveform present'); say(name + ' placed: EtCO2 waveform present, chest rising');
+    // peri-intubation hypotension
+    if (p.hypo && R.aw.ind != null) { const resus = R.log.some(l => l.kind === 'drug' && (RX.ns.test(l.txt) || RX.pde.test(l.txt)) && l.t < R.aw.ind); const P = resus ? 0.08 : 0.4; log('calc', `Peri-intubation arrest chance ${(P * 100).toFixed(0)}%`); if (roll(P)) after(rr(30, 60), () => { if (!R.ar) { cancel('awpost'); R.sc.p.cause = 'hypovol'; R.sc.p.fixedP = 0.4; arrest('pea', 'st', 'BP crashed after induction — pulseless'); } }); }
+    after(240, () => { if (R.ar || R.ended) return; const sed = R.log.some(l => l.kind === 'drug' && (RX.ketRSI.test(l.txt) || RX.midaz.test(l.txt)) && l.t > R.aw.tubeT - 5); if (!sed) { R.aw.bucking = true; setP({ hr: S().hr + 18, sbp: S().sbp + 20, dbp: S().dbp + 10 }, 20); say('Patient waking up and bucking the ventilations — sedate'); log('note', 'No post-intubation sedation'); } }, 'awsed');
+  }
+  function awAttempt(kind) {
+    const p = R.sc.p, a = R.aw; if (a.busy) return; if (tubed() && kind !== 'ett') { log('note', 'Airway already placed'); return; }
+    const reflex = a.gag && !R.ar && a.para == null;
+    if (kind === 'ett') {
+      a.att++; if (a.att > 2) err(`Intubation attempt #${a.att} (KFD: 2 attempts, then i-gel)`);
+      if (reflex) { err('Intubation attempt on a patient with a gag reflex, without RSI'); a.busy = 1; after(20, () => { a.busy = 0; setP({ spo2: Math.max(60, S().spo2 - 6), hr: S().hr + 10 }, 10); say('Patient gagging and clenching — unable to pass the tube'); if (p.vomitAt != null && !a.vomit) awVomit(); }); return; }
+      let P = Math.max(0.1, (p.ettP || 0.8) - (p.edema || 0) * mins()) * (a.att > 1 ? 0.9 : 1);
+      if (a.para != null && now() - a.para < 45) { P *= 0.6; log('note', 'Intubation attempted before the paralytic took effect (KFD: wait 1 minute)'); }
+      if (a.para == null && !R.ar) P *= 0.85;
+      const drop = a.preox ? rr(2, 6) : rr(8, 14); a.busy = 1;
+      log('calc', `Intubation success chance ${(P * 100).toFixed(0)}% (attempt ${a.att})`);
+      setP({ spo2: Math.max(50, S().spo2 - Math.round(drop)) }, 25); say(`Intubation attempt ${a.att}…`, true);
+      after(25, () => { a.busy = 0; if (R.ended) return; if (roll(P)) { a.esoph = false; awPlaced('ett'); } else { log('state', `Intubation attempt ${a.att} failed`); say(`Attempt ${a.att} failed: unable to see the cords — reoxygenate with BVM`); if (S().spo2 < 80 && a.att >= 1) log('note', 'SpO2 under 80% after a failed attempt'); } });
+      return;
+    }
+    if (kind === 'igel') {
+      if (reflex) { err('i-gel placed with an intact gag reflex'); say('Patient gagging — i-gel will not seat'); return; }
+      const P = Math.max(0.1, (p.igelP || 0.85) - (p.edema || 0) * 1.2 * mins()); log('calc', `i-gel success chance ${(P * 100).toFixed(0)}%`); a.busy = 1;
+      after(15, () => { a.busy = 0; if (R.ended) return; if (roll(P)) { a.esoph = false; awPlaced('igel'); } else { a.igelFail = true; log('state', 'i-gel failed'); say('Unable to ventilate through the i-gel — no chest rise, no EtCO2'); } });
+      return;
+    }
+    if (kind === 'scric' || kind === 'ncric') {
+      const young = !adult() && R.sc.y < 12;
+      if (kind === 'scric' && young) err('Surgical cricothyrotomy under 12 years (KFD: needle cricothyrotomy)');
+      if (kind === 'ncric' && !young) log('note', 'Needle cricothyrotomy at 12 years or older (KFD: surgical cricothyrotomy)');
+      if (a.att === 0 && !a.igelFail && R.aw.stage < 2 && !p.edema) log('note', 'Cricothyrotomy before attempting intubation or an i-gel');
+      a.busy = 1; after(kind === 'scric' ? 40 : 25, () => { a.busy = 0; if (R.ended) return; if (roll(kind === 'scric' ? 0.92 : 0.85)) { a.esoph = false; awPlaced(kind); } else { log('state', 'Cricothyrotomy unsuccessful'); say('Unable to locate the membrane — try again'); } });
+    }
+  }
+  function awVomit() { const a = R.aw; if (a.vomit || tubed()) return; a.vomit = true; a.suctioned = false; setP({ spo2: Math.max(60, S().spo2 - 8) }, 15); say('Patient vomiting — gurgling airway'); log('state', 'Vomiting'); after(40, () => { if (!a.suctioned && !tubed() && !R.ar) { setP({ spo2: Math.max(55, S().spo2 - 6) }, 15); log('note', 'Airway not suctioned — aspiration'); } }, 'awvom'); }
+  A.airway = {
+    init() {
+      const p = R.sc.p; R.aw = { att: 0, tube: null, esoph: false, preox: false, ind: null, para: null, gag: !!p.gag, stage: 0, due: {}, vomit: false };
+      awSched(1, p.t1); awSched(2, p.t1 + p.t2); awSched(3, p.t1 + p.t2 + p.t3);
+      if (p.vomitAt) after(p.vomitAt, awVomit, 'awvomit');
+    },
+    act(n) {
+      const p = R.sc.p, a = R.aw;
+      if (RX.suction.test(n)) { if (a.vomit && !a.suctioned) { a.suctioned = true; cancel('awvom'); setP({ spo2: Math.min(99, S().spo2 + 4) }, 15); say('Airway suctioned — gurgling cleared', true); } return; }
+      if (RX.opa.test(n)) { if (a.gag && R.aw.stage < 2 && !R.ar && /OPA/.test(n) && p.kind !== 'od' && p.kind !== 'tbi') log('note', 'OPA in a patient with a gag reflex (use an NPA)'); return; }
+      if (RX.preox.test(n)) { a.preox = true; if (!tubed()) setP({ spo2: Math.min(99, S().spo2 + (p.bvmMax > 90 ? 6 : 3)) }, 40); return; }
+      if (/^(BVM ventilation|Oxygen)$/.test(n)) { if (n === 'Oxygen') { if (!tubed()) setP({ spo2: Math.min(p.bvmMax, S().spo2 + 2) }, 40); return; } return awBvm(); }
+      if (RX.conf.test(n)) { if (!a.tube) { log('note', 'Tube confirmation logged with no airway placed'); return; } if (a.esoph) { err('Tube confirmed with no EtCO2 waveform (esophageal tube)'); return; } a.confirmed = true; return; }
+      if (RX.ett.test(n)) return awAttempt('ett');
+      if (RX.igel.test(n)) return awAttempt('igel');
+      if (RX.scric.test(n)) return awAttempt('scric');
+      if (RX.ncric.test(n)) return awAttempt('ncric');
+      if (RX.cpap.test(n)) { if (/copd|chf/.test(p.sub || p.kind) && !a.cpapD) { a.cpapD = 1; setP({ spo2: Math.min(92, S().spo2 + 5) }, 60); say('Slightly better on CPAP', true); awDelay(p.medDelay || 120, 'CPAP bought time'); } else if (p.kind === 'asthma' && !a.cpapD) { a.cpapD = 1; awDelay(60); } else if (a.gag === false || R.aw.stage >= 2) err('CPAP on a patient who cannot protect the airway'); return; }
+    },
+    drug(n) {
+      const p = R.sc.p, a = R.aw, s = S(); if (R.ar) return;
+      // RSI drugs
+      if (RX.midaz.test(n) && s.sbp < 90) { err(`Midazolam with SBP ${s.sbp} (KFD: hold midazolam if SBP < 90)`); setP({ sbp: Math.max(50, s.sbp - 14), dbp: Math.max(28, s.dbp - 8) }, 30); }
+      if (RX.induct.test(n) || RX.midaz.test(n) && !a.tube) {
+        if (!a.tube && (RX.induct.test(n) || RX.midaz.test(n))) { if (a.ind == null) a.ind = now(); }
+        if (false) { err(`Midazolam with SBP ${s.sbp} (KFD: hold midazolam if SBP < 90)`); setP({ sbp: Math.max(50, s.sbp - 14), dbp: Math.max(28, s.dbp - 8) }, 30); }
+        if (RX.etom.test(n) && p.kind === 'sepsis') log('note', 'Etomidate in suspected sepsis (KFD: not recommended)');
+        if (/^Etomidate 10 mg$/.test(n) && !a.tube) log('note', 'Etomidate 10 mg is a sedation dose — RSI induction is 0.3 mg/kg');
+        if (!a.tube && RX.induct.test(n)) { setP({ rr: Math.max(4, s.rr - 6) }, 20); say('Patient sedated', true); }
+      }
+      if (/^Ketamine 25 mg$/.test(n) && !a.tube) log('note', 'Ketamine 25 mg is a pacing-sedation dose — RSI induction is 2 mg/kg');
+      if (RX.para.test(n)) {
+        if (a.tube && !a.esoph) return;
+        if (a.ind == null && a.gag) err('Paralytic without an induction agent first');
+        if (a.para == null) { a.para = now(); a.gag = false; setP({ rr: 0 }, 5); say('Paralyzed — apneic', true); const t = a.preox ? 150 : 60; after(t, () => { if (tubed() || R.ar) return; const bag = R.log.some(l => /^BVM ventilation$/.test(l.txt) && l.t > a.para); setP({ spo2: Math.max(55, S().spo2 - (bag && p.bvmMax > 88 ? 5 : 16)) }, 30); say('SpO2 falling — no airway yet'); }, 'awdesat'); after(t + 90, () => { if (!tubed() && !R.ar) awStage(2); }, 'awdesat2'); }
+        if (!adult() && !given(/^Atropine/)) log('note', 'Pediatric RSI without atropine premedication (KFD: 0.02 mg/kg)');
+        return;
+      }
+      // medical therapy that buys time
+      const useful = { asthma: [RX.neb, RX.epiIM, RX.mg], angio: [RX.epiIM], burn: [], tbi: [], od: [RX.nalox], copd: [RX.neb, RX.ntg], sepsis: [RX.ns, RX.pde] }[p.kind] || [];
+      useful.forEach(re => { if (re.test(n) && count(re) === 1) { after(60, () => { if (tubed() || R.ar) return; setP({ spo2: Math.min(p.bvmMax, S().spo2 + 3), rr: p.kind === 'od' ? S().rr + 3 : S().rr }, 40); say({ asthma: 'Slight improvement, still working hard', angio: 'Swelling slowed for now', od: 'Slight improvement with naloxone — still not protecting the airway', copd: 'Slightly better', sepsis: 'BP a little better' }[p.kind] || 'Slight improvement', true); }); awDelay(p.medDelay || 90); } });
+      if (RX.ns.test(n)) setP({ sbp: s.sbp + 8, dbp: s.dbp + 4 }, 40);
+      if (RX.pde.test(n)) { setP({ sbp: s.sbp + 14, dbp: s.dbp + 7 }, 15); after(200, () => { if (!R.ar) setP({ sbp: S().sbp - 10, dbp: S().dbp - 5 }, 30); }); }
+      if (RX.ntg.test(n) && s.sbp < 100) err('Nitroglycerin with SBP under 100');
+      if (RX.ntg.test(n) && p.sub === 'chf') setP({ sbp: Math.round(s.sbp * 0.88), dbp: Math.round(s.dbp * 0.88) }, 60);
+      if (RX.epi.test(n)) err('Arrest-dose epinephrine given to a patient with a pulse');
+    },
+    shock(m) { if (R.ar) return shockArrest(m); err('Shock delivered to a patient with a pulse'); },
+    reassess() {
+      const a = R.aw, p = R.sc.p, s = S();
+      if (a.tube && a.esoph) return 'Gurgling over the stomach, no breath sounds, no EtCO2 waveform, SpO2 ' + s.spo2 + '%';
+      if (a.tube) return `${{ ett: 'Tube secured', igel: 'i-gel seated', scric: 'Cric tube secured', ncric: 'Needle cric in place' }[a.tube]}, breath sounds both sides, EtCO2 ${s.etco2}, SpO2 ${s.spo2}%${a.bucking ? ', fighting the ventilations' : ''}`;
+      const ms = a.para != null ? 'Paralyzed, apneic' : a.stage >= 2 ? 'Unresponsive, no gag' : p.gcs <= 6 ? `GCS ${p.gcs}, ${a.gag ? 'gag present, jaw clenched' : 'no gag'}` : a.stage >= 1 ? 'Drowsy, hard to rouse' : p.gcs >= 14 ? 'Alert, anxious' : `GCS ${p.gcs}`;
+      const air = { burn: a.stage ? 'stridor, voice gone' : 'hoarse, soot in the mouth', angio: a.stage ? 'tongue swelling, stridor' : 'lips and tongue swelling, muffled voice', asthma: 'quiet chest, minimal air movement', copd: 'diminished breath sounds', tbi: a.vomit && !a.suctioned ? 'gurgling' : 'snoring', od: a.vomit && !a.suctioned ? 'gurgling' : 'snoring, shallow', sepsis: 'rhonchi, labored' }[p.kind];
+      return `${ms}; ${air}; RR ${s.rr}, SpO2 ${s.spo2}%, EtCO2 ${s.etco2}, BP ${s.sbp}/${s.dbp}`;
+    }
+  };
   function arrestDrug(n) { /* drug effects inside an arrest are handled at shocks and rhythm checks */ }
 
   // ================= events from the monitor / Event list =================
@@ -283,7 +421,7 @@
       case 'analyze': log('analyze', 'AED analysis: ' + (m.result || '')); break;
       case 'sync': log('sync', 'Sync ' + (m.on ? 'on' : 'off')); break;
       case 'drug': {
-        const n = m.name || ''; const isActn = /^(CPR started|Rhythm check|Pulse check|Oxygen|BVM ventilation|IO access|IV access|Advanced airway|Modified Valsalva|Blood glucose check|Needle decompression|CPAP|Active rewarming|OLMCP consult|ROSC|Re-arrest|Pacing started|Cardioversion|Termination of resuscitation)$/.test(n);
+        const n = m.name || ''; const isActn = ((window.KFD15 && KFD15.lists().air) || []).includes(n) || /^(CPR started|Rhythm check|Pulse check|Oxygen|BVM ventilation|IO access|IV access|Advanced airway|Modified Valsalva|Blood glucose check|Needle decompression|CPAP|Active rewarming|OLMCP consult|ROSC|Re-arrest|Pacing started|Cardioversion|Termination of resuscitation)$/.test(n);
         log(isActn ? 'act' : 'drug', n);
         if (n === 'Pulse check') pulseCheck(); else if (n === 'Blood glucose check') bglCheck();
         else if (n === 'Advanced airway') { R.adv = true; } else if (n === 'Termination of resuscitation') { R.outcome = 'Terminated'; }
@@ -378,6 +516,32 @@
     if (x === 'tpx') ok('Needle decompression', isAct(RX.needle), at(R.log.find(l => RX.needle.test(l.txt)) ? R.log.find(l => RX.needle.test(l.txt)).t : null));
     if (x === 'resp') { if (p.kind !== 'chf') { ok('Albuterol + ipratropium neb', given(RX.neb)); ok('Methylprednisolone 125 mg', given(RX.methyl)); } if (p.kind === 'chf' || p.severe) ok('CPAP', isAct(RX.cpap)); if (p.kind === 'asthma' && p.severe) ok('Epinephrine IM or magnesium for severe asthma', given(RX.epiIM) || given(RX.mg)); }
     if (x === 'tca') { ok('Sodium bicarbonate 1 mEq/kg', given(RX.bicarb), at(t(RX.bicarb))); ok('No amiodarone', !given(RX.amio)); }
+    if (x === 'airway') {
+      const aw = R.aw || {}; const tt = re => { const l = R.log.find(l => (l.kind === 'drug' || l.kind === 'act') && re.test(l.txt)); return l ? l.t : null; };
+      const firstTry = Math.min(...[RX.ett, RX.igel, RX.scric, RX.ncric].map(re => tt(re) == null ? 1e9 : tt(re)));
+      const bv = tt(/^(BVM ventilation|OPA\/NPA)$/);
+      ok('BVM with an airway adjunct while preparing', bv != null && bv <= firstTry, bv != null ? at(bv) : 'not done');
+      if (aw.vomit) ok('Suctioned the airway', isAct(RX.suction), at(tt(RX.suction)));
+      if (p.gag) {
+        ok('Pre-oxygenation (NRB + NC at 15 L) before RSI', tt(RX.preox) != null && (aw.para == null || tt(RX.preox) < aw.para), at(tt(RX.preox)));
+        ok('Induction agent before the paralytic (ketamine 2 mg/kg ± midazolam, or etomidate 0.3 mg/kg)', aw.ind != null && (aw.para == null || aw.ind <= aw.para), at(aw.ind));
+        ok(adult() ? 'Paralytic (rocuronium 1 mg/kg or vecuronium 0.1 mg/kg)' : 'Paralytic (rocuronium 1 mg/kg or vecuronium 0.1 mg/kg)', aw.para != null, at(aw.para));
+        if (!adult()) ok('Atropine 0.02 mg/kg premedication (pediatric RSI)', given(/^Atropine 0\.02/));
+      }
+      const nm = { ett: 'endotracheal tube', igel: 'i-gel', scric: 'surgical cric', ncric: 'needle cric' };
+      ok('Definitive airway placed', aw.tube && !aw.esoph, aw.tube ? `${nm[aw.tube]}${aw.esoph ? ' (esophageal, not corrected)' : ''} ${at(aw.tubeT)}` : 'not placed');
+      ok('No more than 2 intubation attempts, then i-gel', (aw.att || 0) <= 2, `${aw.att || 0} attempt(s)`);
+      if (aw.tube) ok('Placement confirmed with waveform EtCO2', !!aw.confirmed);
+      if (aw.tube && !aw.esoph && aw.tube !== 'ncric') ok('Post-intubation sedation (ketamine 2 mg/kg ± midazolam)', R.log.some(l => l.kind === 'drug' && (RX.ketRSI.test(l.txt) || RX.midaz.test(l.txt)) && l.t > aw.tubeT - 5));
+      if (p.hypo) { ok('Resuscitated before induction (fluids / push-dose epi)', R.log.some(l => l.kind === 'drug' && (RX.ns.test(l.txt) || RX.pde.test(l.txt)) && (aw.ind == null || l.t < aw.ind))); ok('No midazolam with SBP under 90', !R.err.some(e => /Midazolam with SBP/.test(e.txt))); }
+      if (p.kind === 'asthma') ok(adult() ? 'Nebs, then epinephrine IM or magnesium, before RSI' : 'Nebs and epinephrine IM before RSI', given(RX.neb) && (given(RX.epiIM) || given(RX.mg)));
+      if (p.kind === 'od') ok('Naloxone tried', given(RX.nalox), at(t(RX.nalox)));
+      if (p.kind === 'angio') ok('Epinephrine IM', given(RX.epiIM), at(t(RX.epiIM)));
+      if (p.sub === 'copd' || p.sub === 'chf') ok('CPAP tried first', isAct(RX.cpap));
+      if (p.kind === 'sepsis') ok('Fluid bolus', given(RX.ns));
+      if (p.edema) ok('Airway secured before complete obstruction', aw.tube && !aw.esoph && (!aw.due || aw.tubeT < (aw.due[2] || 1e9)), aw.tube ? at(aw.tubeT) : 'not placed');
+      if (!adult() && R.sc.y < 12 && (aw.tube === 'scric' || aw.tube === 'ncric')) ok('Needle (not surgical) cricothyrotomy under 12', aw.tube === 'ncric');
+    }
     if (x === 'stach') { ok('Fluid bolus for sepsis', given(RX.ns)); ok('No adenosine or cardioversion', !given(RX.adenosine) && !shocks.length); }
     return L;
   }
@@ -423,7 +587,7 @@ body.practicing #pHudBtn{display:block}
   const prac = document.createElement('section'); prac.id = 'prac'; prac.className = 'hide';
   const cats = [...new Set(BANK.map(s => s.c))];
   prac.innerHTML = `<div class="ph"><h2>Practice Scenarios</h2><span class="sp"></span><button id="pRand" class="go2" style="background:#0a3f8f;border-color:#3d8bff">Random</button><button id="pHome">Home</button></div>
-    <div class="pf"><input id="pQ" placeholder="Search (e.g. SVT, pacing, peds, STEMI)"><select id="pCat"><option value="">All categories</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select><select id="pDiff"><option value="">All levels</option><option>Basic</option><option>Intermediate</option><option>Advanced</option></select><button id="pClr">Clear</button></div>
+    <div class="pf"><input id="pQ" placeholder="Search (e.g. SVT, pacing, peds, STEMI, RSI)"><select id="pCat"><option value="">All categories</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select><select id="pDiff"><option value="">All levels</option><option>Basic</option><option>Intermediate</option><option>Advanced</option></select><button id="pClr">Clear</button></div>
     <div class="cnt" id="pCnt"></div><div class="pl" id="pList"></div>`;
   document.body.appendChild(prac);
   const hudBtn = document.createElement('button'); hudBtn.id = 'pHudBtn'; document.body.appendChild(hudBtn);
@@ -432,11 +596,11 @@ body.practicing #pHudBtn{display:block}
 
   function filtered() {
     const q = ($('pQ').value || '').toLowerCase().trim(), c = $('pCat').value, d = $('pDiff').value;
-    return BANK.filter(s => (!c || s.c === c) && (!d || s.diff === d) && (!q || (s.id + ' ' + s.t + ' ' + s.c + ' ' + s.h).toLowerCase().includes(q) || (q === 'peds' && s.a !== 'adult')));
+    return BANK.filter(s => (!c || s.c === c) && (!d || s.diff === d) && (!q || (s.id + ' ' + s.t + ' ' + s.c + ' ' + s.h + (s.x === 'airway' ? ' rsi intubation airway' : '')).toLowerCase().includes(q) || (q === 'peds' && s.a !== 'adult')));
   }
   function renderList() {
     const L = filtered(); $('pCnt').textContent = `${L.length} of ${BANK.length} scenarios`;
-    $('pList').innerHTML = L.slice(0, 500).map(s => `<div class="pi" data-id="${s.id}"><span class="id">${s.id}</span><span class="tt">${esc(s.t)}</span><span class="chip cat">${esc(s.c)}</span><span class="chip ${s.diff}">${s.diff}</span></div>`).join('');
+    $('pList').innerHTML = L.map(s => `<div class="pi" data-id="${s.id}"><span class="id">${s.id}</span><span class="tt">${esc(s.t)}</span><span class="chip cat">${esc(s.c)}</span><span class="chip ${s.diff}">${s.diff}</span></div>`).join('');
   }
   ['pQ', 'pCat', 'pDiff'].forEach(id => $(id).addEventListener('input', renderList));
   $('pClr').addEventListener('click', () => { $('pQ').value = ''; $('pCat').value = ''; $('pDiff').value = ''; renderList(); });
@@ -486,7 +650,7 @@ body.practicing #pHudBtn{display:block}
   }
   function reassess() {
     const s = S(); const pulse = !R.ar;
-    const txt = !pulse ? 'Unresponsive, not breathing, no pulse' : `${s.sbp < 80 ? 'Pale, cool, ' : s.sbp < 90 ? 'Pale, ' : 'Color improving, '}${R.fixed || R.converted ? 'more alert, ' : ''}RR ${s.rr}, SpO2 ${s.spo2Off ? '--' : s.spo2}%`;
+    const txt = pulse && A[R.sc.x] && A[R.sc.x].reassess ? A[R.sc.x].reassess() : !pulse ? 'Unresponsive, not breathing, no pulse' : `${s.sbp < 80 ? 'Pale, cool, ' : s.sbp < 90 ? 'Pale, ' : 'Color improving, '}${R.fixed || R.converted ? 'more alert, ' : ''}RR ${s.rr}, SpO2 ${s.spo2Off ? '--' : s.spo2}%`;
     log('act', 'Reassessment'); say('Reassess: ' + txt);
   }
   hudBtn.addEventListener('click', () => { panel.classList.toggle('hide'); hud(); });
