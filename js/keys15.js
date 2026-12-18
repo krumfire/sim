@@ -76,6 +76,9 @@
 #evPanel .rec{font-size:14px;line-height:1.5;color:#e8eef2;max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#070a0c}
 #evPanel .rec span{font-variant-numeric:tabular-nums;color:#9fb0ba;margin-right:8px}
 #evPanel .since{font-size:13px;color:#ffd23d;margin-top:6px}
+#evPanel .srch{display:flex;gap:8px;margin-top:10px}#evPanel .srch input{flex:1;min-height:46px;font:inherit;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid #3d8bff;background:#0b1013;color:#fff}#evPanel .srch button{min-height:46px}
+#evPanel .none{color:#9fb0ba;font-size:14px;margin:10px 2px}
+#evPanel .eg button.hit{border-color:#3d8bff}
 /* printed strip */
 #stripPr{position:fixed;inset:0;z-index:57;background:#e9e6df;display:flex;flex-direction:column;color:#111}
 #stripPr .ph{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #bbb;flex-wrap:wrap}
@@ -226,21 +229,40 @@
     ['Aspirin 324 mg', 'chewed'], ['Nitroglycerin 0.4 mg SL', ''], ['Fentanyl 50 mcg', 'IV/IM'],
     ['Albuterol + ipratropium neb', '2.5–3 mg + 0.5 mg'], ['Methylprednisolone 125 mg', 'IV/IM'], ['Diphenhydramine 50 mg', 'IV/IM'],
     ['Midazolam 5 mg', 'sedation'], ['Etomidate 10 mg', 'sedation'], ['Ketamine 25 mg', 'pacing sedation'],
-    ['Ketamine 2 mg/kg', 'RSI induction / post-tube'], ['Etomidate 0.3 mg/kg', 'RSI induction'], ['Midazolam 0.1 mg/kg', 'peds RSI / post-tube'], ['Rocuronium 1 mg/kg', 'RSI paralytic'], ['Vecuronium 0.1 mg/kg', 'RSI paralytic']];
+    ['Ketamine 2 mg/kg', 'RSI induction / post-tube'], ['Etomidate 0.3 mg/kg', 'RSI induction'], ['Midazolam 0.1 mg/kg', 'peds RSI / post-tube'], ['Rocuronium 1 mg/kg', 'RSI paralytic'], ['Vecuronium 0.1 mg/kg', 'RSI paralytic'],
+    ['Oxygen', 'NC / NRB, titrate to SpO2 ≥94%'], ['Ondansetron 4 mg', 'IV/IM/ODT, nausea'], ['Promethazine 25 mg', 'IVPB in up to 250 mL, never push'], ['Tranexamic acid (TXA) 2 g', 'slow IV'],
+    ['Acetaminophen 1 g', 'IV'], ['Acetaminophen 15 mg/kg', 'peds PO'], ['Labetalol 10–20 mg', 'slow IV'], ['Glucagon 1 mg', 'IV/IO (optional med)'],
+    ['Hydroxocobalamin 5 g', 'in 200 mL over 15 min, separate IV'], ['DuoDote auto-injector', 'IM, OLMCP']];
   const AIR = ['Suction', 'OPA/NPA', 'Pre-oxygenation (NRB + NC)', 'Intubation (ETT + bougie)', 'Tube confirmed (waveform EtCO2)', 'i-gel', 'Surgical cricothyrotomy', 'Needle cricothyrotomy'];
-  const ACTS = ['CPR started', 'Rhythm check', 'Pulse check', 'Oxygen', 'BVM ventilation', 'IO access', 'IV access', 'Advanced airway', 'Modified Valsalva', 'Blood glucose check', 'Needle decompression', 'CPAP', 'Active rewarming', 'OLMCP consult', 'ROSC', 'Re-arrest', 'Pacing started', 'Cardioversion', 'Termination of resuscitation'];
+  const ACTS = ['CPR started', 'Rhythm check', 'Pulse check', 'BVM ventilation', 'IO access', 'IV access', 'Advanced airway', 'Modified Valsalva', 'Blood glucose check', 'Needle decompression', 'CPAP', 'Active rewarming', 'OLMCP consult', 'ROSC', 'Re-arrest', 'Pacing started', 'Cardioversion', 'Termination of resuscitation'];
   let custom = LS.get('evCustom', []); let recent = [];
   const pan = document.createElement('div'); pan.id = 'evPanel'; pan.className = 'hide'; document.body.appendChild(pan);
   const clock = () => $('mClock').textContent || '00:00';
   function sinceEpi() { const e = recent.filter(r => /^Epinephrine (1 mg|0\.01 mg\/kg)$/.test(r.name)); if (!e.length) return ''; const s = Math.floor((Date.now() - e[0].at) / 1000); return `Last epinephrine ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} ago (${e.length} given)`; }
+  const az = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true });
+  let query = '';
+  // search matches any word start or text inside the name or its note (e.g. "epi", "IM", "peds", "cric")
+  function filter() {
+    const t = query.trim().toLowerCase(); let any = 0;
+    pan.querySelectorAll('.eg').forEach(g => {
+      let n = 0; g.querySelectorAll('button[data-n]').forEach(b => { const ok = !t || b.textContent.toLowerCase().replace('×', '').includes(t); b.classList.toggle('hide', !ok); b.classList.toggle('hit', !!t && ok); if (ok) n++; });
+      const h = g.previousElementSibling; const empty = g.querySelector('.empty');
+      if (h && h.tagName === 'H4') h.classList.toggle('hide', !!t && !n); g.classList.toggle('hide', !!t && !n); if (empty) empty.classList.toggle('hide', !!t);
+      any += n;
+    });
+    const none = $('evNone'); if (none) none.classList.toggle('hide', !t || any > 0);
+    if (t && !any && $('evNew') && !$('evNew').value) $('evNew').placeholder = 'Add "' + query.trim() + '"';
+  }
   function render() {
     const btn = (n, sub, x) => `<button data-n="${esc(n)}">${esc(n)}${sub ? `<small>${esc(sub)}</small>` : ''}${x ? '<span class="x" data-del="' + esc(n) + '">×</span>' : ''}</button>`;
     pan.innerHTML = `<div class="card"><div class="hh"><b>Event</b><span class="clk">Elapsed ${esc(clock())}</span><span class="sp"></span><button id="evClose">Close</button></div>
       <div class="since">${esc(sinceEpi())}</div>
-      <h4>Drugs — tap to time-stamp</h4><div class="eg">${DRUGS.map(d => btn(d[0], d[1])).join('')}</div>
-      <h4>Airway</h4><div class="eg">${AIR.map(a => btn(a)).join('')}</div>
-      <h4>Interventions</h4><div class="eg">${ACTS.map(a => btn(a)).join('')}</div>
-      <h4>Added by you</h4><div class="eg">${custom.length ? custom.map(c => btn(c, '', true)).join('') : '<span style="color:#9fb0ba;font-size:13px">None yet — add a drug or event below.</span>'}</div>
+      <div class="srch"><input id="evQ" type="search" autocomplete="off" placeholder="Search drugs and interventions (e.g. epi, amio, cric)"><button id="evQx">Clear</button></div>
+      <div class="none hide" id="evNone">No match. Add it below with Add or Log once.</div>
+      <h4>Drugs and fluids (A–Z) — tap to time-stamp</h4><div class="eg">${[...DRUGS].sort((a, b) => az(a[0], b[0])).map(d => btn(d[0], d[1])).join('')}</div>
+      <h4>Airway (A–Z)</h4><div class="eg">${[...AIR].sort(az).map(a => btn(a)).join('')}</div>
+      <h4>Interventions (A–Z)</h4><div class="eg">${[...ACTS].sort(az).map(a => btn(a)).join('')}</div>
+      <h4>Added by you</h4><div class="eg">${custom.length ? [...custom].sort(az).map(c => btn(c, '', true)).join('') : '<span class="empty" style="color:#9fb0ba;font-size:13px">None yet — add a drug or event below.</span>'}</div>
       <div class="add"><input id="evNew" maxlength="60" placeholder="Add a drug or event, e.g. Fentanyl 50 mcg"><button id="evAdd">Add</button><button id="evOnce">Log once</button></div>
       <h4>Logged this scenario</h4><div class="rec">${recent.length ? recent.map(r => `<div><span>${esc(r.clk)}</span>${esc(r.name)}</div>`).join('') : '<span style="color:#9fb0ba">Nothing yet.</span>'}</div></div>`;
     $('evClose').addEventListener('click', () => pan.classList.add('hide'));
@@ -248,6 +270,12 @@
       const del = e.target.closest('[data-del]'); if (del) { e.stopPropagation(); custom = custom.filter(c => c !== del.dataset.del); LS.set('evCustom', custom); render(); return; }
       log(b.dataset.n);
     }));
+    const q = $('evQ');
+    q.addEventListener('input', () => { query = q.value; filter(); });
+    q.addEventListener('keydown', e => { if (e.key === 'Enter') { const hits = [...pan.querySelectorAll('.eg button[data-n]')].filter(b => !b.classList.contains('hide')); if (hits.length === 1) hits[0].click(); } });
+    $('evQx').addEventListener('click', () => { q.value = ''; query = ''; filter(); q.focus(); });
+    q.value = query; filter();
+    if (matchMedia('(pointer:fine)').matches) setTimeout(() => q.focus(), 0);
     const val = () => ($('evNew').value || '').trim();
     $('evAdd').addEventListener('click', () => { const v = val(); if (!v) return; if (!custom.includes(v)) { custom.push(v); LS.set('evCustom', custom); } render(); });
     $('evOnce').addEventListener('click', () => { const v = val(); if (v) log(v); });
@@ -258,7 +286,7 @@
     M.banner(name + ' — ' + clock());
     pan.classList.add('hide');
   }
-  $('bEvent').addEventListener('click', () => { render(); pan.classList.remove('hide'); });
+  $('bEvent').addEventListener('click', () => { query = ''; render(); pan.classList.remove('hide'); });
   const origReset = window.KX && KX.resetMonitor; if (origReset) KX.resetMonitor = function () { recent = []; return origReset.apply(this, arguments); };
   // ---------- transmission pop-up (every mode: monitor keys, printout, student phone, practice) ----------
   const tx = document.createElement('div'); tx.id = 'txPop'; tx.className = 'hide';
@@ -288,5 +316,5 @@
   $('txOk').addEventListener('click', () => { clearTimeout(txT); tx.classList.add('hide'); });
   const evPrev = M.event.bind(M);
   M.event = function (ev, extra) { if (ev === 'transmit' && $('mon') && !$('mon').classList.contains('hide')) showTx(!!(extra && extra.f15)); return evPrev(ev, extra); };
-  window.KFD15 = { sync, log, recent: () => recent, pause: v => v ? pDown() : pUp(), lists: () => ({ drugs: DRUGS.map(d => d[0]), acts: AIR.concat(ACTS), air: AIR, custom }) };
+  window.KFD15 = { sync, log, recent: () => recent, pause: v => v ? pDown() : pUp(), lists: () => ({ drugs: DRUGS.map(d => d[0]).sort(az), acts: AIR.concat(ACTS).sort(az), air: [...AIR].sort(az), custom: [...custom].sort(az), notes: Object.fromEntries(DRUGS.map(d => [d[0], d[1]])) }) };
 })();

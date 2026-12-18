@@ -1,6 +1,11 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '3.3.1';
+self.KFD_VERSION = '3.4.0';
 self.KFD_HISTORY = [
+  { v: '3.4.0', d: '2026-12-17', t: 'Event list A to Z with search', n: [
+    'Event panel and the student phone list every drug, airway step and intervention in alphabetical order (numbers in numeric order, so Amiodarone 5 mg/kg, 150 mg, 300 mg)',
+    'Search box at the top of the Event panel and the student phone list: type part of a name or note (epi, amio, IM, peds, cric) to filter; Enter logs the item when only one matches; Clear resets',
+    'All medications and fluids are in the Drugs and fluids section: Oxygen moved there from Interventions',
+    'Added KFD medications named in the scenarios: ondansetron 4 mg, promethazine 25 mg IVPB, tranexamic acid 2 g, acetaminophen 1 g and 15 mg/kg, labetalol 10–20 mg, glucagon 1 mg, hydroxocobalamin 5 g and DuoDote'] },
   { v: '3.3.1', d: '2026-12-17', t: 'Tap outside to close', n: [
     'Menu, Event, Alarm settings, Version history, the transmission pop-up and the practice brief and debrief now close with a tap anywhere outside the window',
     'The practice patient panel, the Solo Screen instructor drawer and the student phone menus close when you tap anywhere else; that tap still does its job',

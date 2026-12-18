@@ -97,6 +97,8 @@
 #stu .cpop h5{margin:10px 0 6px;font-size:13px}
 #stu .evg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #stu .evg .sb{font-size:13px;min-height:48px;font-weight:700}
+#stu .evs{display:flex;gap:6px;margin:4px 0 2px}#stu .evs input{flex:1;min-height:44px;font:inherit;font-size:16px;padding:0 10px;border-radius:10px;border:1px solid #3d8bff;background:#0b1013;color:#fff}#stu .evs .sb{width:auto;padding:0 12px;min-height:44px;font-size:13px}
+#stu .evg .sb small{display:block;font-weight:400;font-size:10.5px;color:#9fb0ba}#stu .evnone{color:#9fb0ba;font-size:13px;margin:8px 2px}
 /* AED mode and model differences, like the monitor */
 #stu.aed .man,#stu.aed .xPause,#stu.aed .onlyMan{display:none!important}
 #stu:not(.m35) .only35{display:none!important}
@@ -126,9 +128,12 @@
   }
   function openEvents() {
     const p = $('sPop'); cat = 'evlist'; const ev = (S && S.ev) || { drugs: [], acts: [], custom: [] };
-    const g = (t, arr) => arr && arr.length ? `<h5>${t}</h5><div class="evg">${arr.map(n => `<button class="sb" data-a="ev:${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
-    p.innerHTML = `<div class="ph"><span>Event — tap when given</span><button class="sb" data-x="1">Close</button></div>${g('Drugs', ev.drugs)}${g('Airway', ev.air || [])}${g('Interventions', (ev.acts || []).filter(x => !(ev.air || []).includes(x)))}${g('Added on the monitor', ev.custom)}<h5>Logged</h5><div class="sline xLog" style="text-align:left;white-space:pre-line"></div>`;
+    const az = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true }); const srt = a => [...(a || [])].sort(az); const note = ev.notes || {};
+    const g = (t, arr) => arr && arr.length ? `<h5>${t}</h5><div class="evg">${srt(arr).map(n => `<button class="sb" data-a="ev:${esc(n)}">${esc(n)}${note[n] ? `<small>${esc(note[n])}</small>` : ''}</button>`).join('')}</div>` : '';
+    p.innerHTML = `<div class="ph"><span>Event — tap when given</span><button class="sb" data-x="1">Close</button></div><div class="evs"><input id="sEvQ" type="search" autocomplete="off" placeholder="Search (e.g. epi, amio, cric)"><button class="sb" id="sEvQx">Clear</button></div><div class="evnone hide" id="sEvNone">No match.</div>${g('Drugs and fluids (A–Z)', ev.drugs)}${g('Airway (A–Z)', ev.air || [])}${g('Interventions (A–Z)', (ev.acts || []).filter(x => !(ev.air || []).includes(x)))}${g('Added on the monitor', ev.custom)}<h5>Logged</h5><div class="sline xLog" style="text-align:left;white-space:pre-line"></div>`;
     p.dataset.close = '1'; p.classList.remove('hide');
+    const q = $('sEvQ'); const fl = () => { const t = q.value.trim().toLowerCase(); let any = 0; p.querySelectorAll('.evg').forEach(gr => { let n = 0; gr.querySelectorAll('.sb').forEach(b => { const ok = !t || b.textContent.toLowerCase().includes(t); b.classList.toggle('hide', !ok); if (ok) n++; }); gr.classList.toggle('hide', !n); const h = gr.previousElementSibling; if (h && h.tagName === 'H5') h.classList.toggle('hide', !n); any += n; }); $('sEvNone').classList.toggle('hide', !t || any > 0); };
+    q.addEventListener('input', fl); $('sEvQx').addEventListener('click', () => { q.value = ''; fl(); });
     // in Classic the list opens under the keys
     if (S && !S.m35) $('sL15').appendChild(p); else $('sL35').insertBefore(p, $('sL35').querySelector('.cbar'));
     render(); p.scrollIntoView({ block: 'start', behavior: 'smooth' });
