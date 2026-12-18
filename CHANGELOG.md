@@ -1,6 +1,9 @@
 # KFD Sim Monitor changelog
 
-Current version: **3.4.1**. The same list appears in the app under Version history.
+Current version: **3.4.2**. The same list appears in the app under Version history.
+
+## 3.4.2 — Menu matches the layout (2026-12-18)
+- Fixed: Menu showed the other layout's channel and pressure options (Classic listed 5 channels and P3, T2–T3; Touchscreen listed 3). The waveform channels and pressure/temperature options now always match the selected layout, at start and after every switch
 
 ## 3.4.1 — Lactated Ringer's (2026-12-17)
 - Added Lactated Ringer's 500 mL, 1000 mL and 20 mL/kg to Drugs and fluids (KFD protocols allow NS or LR; Standing Directive 2026-02 prefers LR during the NS shortage)

@@ -305,7 +305,12 @@ body.lp15 #tlSt,body.lp15 #tlStA,body.lp15 #liveSt{display:none!important}
   $('mon').classList.remove('swap'); LS.set('swapSides', false);
   function apply() { renderMenu(); build(true); M.resize(); }
   renderMenu();
-  ['layClassic', 'layTouch'].forEach(id => $(id).addEventListener('click', () => { renderMenu(); setTimeout(() => { build(true); M.resize(); stLive(); }, 30); }));
+  // Redraw the channel menu and waveforms whenever the layout actually changes (the layout class can be set after
+  // these buttons' own handlers run, and at monitor start), so the menu always matches the current layout.
+  let lastModel = model();
+  const onLayout = () => { renderMenu(); setTimeout(() => { build(true); M.resize(); stLive(); }, 30); };
+  ['layClassic', 'layTouch'].forEach(id => $(id).addEventListener('click', () => setTimeout(onLayout, 0)));
+  new MutationObserver(() => { const m = model(); if (m !== lastModel) { lastModel = m; onLayout(); } }).observe($('mon'), { attributes: true, attributeFilter: ['class'] });
   $('mMenu').addEventListener('click', renderMenu);
   window.addEventListener('resize', () => { if (!$('mon').classList.contains('hide')) { build(); } });
 

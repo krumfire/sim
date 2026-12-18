@@ -1,6 +1,8 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '3.4.1';
+self.KFD_VERSION = '3.4.2';
 self.KFD_HISTORY = [
+  { v: '3.4.2', d: '2026-12-18', t: 'Menu matches the layout', n: [
+    'Fixed: Menu showed the other layout\'s channel and pressure options (Classic listed 5 channels and P3, T2–T3; Touchscreen listed 3). The waveform channels and pressure/temperature options now always match the selected layout, at start and after every switch'] },
   { v: '3.4.1', d: '2026-12-17', t: 'Lactated Ringer\'s', n: [
     'Added Lactated Ringer\'s 500 mL, 1000 mL and 20 mL/kg to Drugs and fluids (KFD protocols allow NS or LR; Standing Directive 2026-02 prefers LR during the NS shortage)',
     'Added Normal saline 1000 mL (crush, sickle cell)',
