@@ -1,6 +1,12 @@
 # KFD Sim Monitor changelog
 
-Current version: **3.3.0**. The same list appears in the app under Version history.
+Current version: **3.3.1**. The same list appears in the app under Version history.
+
+## 3.3.1 — Tap outside to close (2026-12-17)
+- Menu, Event, Alarm settings, Version history, the transmission pop-up and the practice brief and debrief now close with a tap anywhere outside the window
+- The practice patient panel, the Solo Screen instructor drawer and the student phone menus close when you tap anywhere else; that tap still does its job
+- On a computer, Escape closes the top window, including printouts, trends and the study guide
+- Windows that fill the whole screen (printouts, trends, study guide) still use their Close button on touch screens
 
 ## 3.3.0 — Airway and RSI practice scenarios (2026-12-17)
 - Practice bank grows to 540: 40 new Airway / RSI scenarios (P501 to P540) where the patient gets worse until a definitive airway is placed

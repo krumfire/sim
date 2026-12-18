@@ -1,6 +1,11 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '3.3.0';
+self.KFD_VERSION = '3.3.1';
 self.KFD_HISTORY = [
+  { v: '3.3.1', d: '2026-12-17', t: 'Tap outside to close', n: [
+    'Menu, Event, Alarm settings, Version history, the transmission pop-up and the practice brief and debrief now close with a tap anywhere outside the window',
+    'The practice patient panel, the Solo Screen instructor drawer and the student phone menus close when you tap anywhere else; that tap still does its job',
+    'On a computer, Escape closes the top window, including printouts, trends and the study guide',
+    'Windows that fill the whole screen (printouts, trends, study guide) still use their Close button on touch screens'] },
   { v: '3.3.0', d: '2026-12-17', t: 'Airway and RSI practice scenarios', n: [
     'Practice bank grows to 540: 40 new Airway / RSI scenarios (P501 to P540) where the patient gets worse until a definitive airway is placed',
     'Head injury with GCS 8 or less (some hypotensive), status asthmaticus failing treatment (adult and pediatric), inhalation injury and angioedema that swell shut over time, overdose not reversing with naloxone, COPD and CHF failing CPAP, and septic shock that must be resuscitated before induction',

@@ -420,3 +420,45 @@
   setInterval(sendStu, 1000);
   setStu(stuOK);
 })();
+
+/* Tap outside a window to close it (and Escape on a keyboard). Windows that fill the whole screen
+   (printouts, trends, study guide) have no outside, so they keep their Close button. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  const press = id => { const b = $(id); if (b) { b.click(); return true; } return false; };
+  // windows with a dimmed backdrop: a tap on the backdrop itself closes them (topmost first)
+  const BACKDROP = [
+    ['txPop', () => press('txOk')],
+    ['pOvl', () => press('pBack') || press('pMon') || $('pOvl').classList.add('hide')],
+    ['hist', () => press('histClose')],
+    ['alSet', () => press('asClose')],
+    ['evPanel', () => press('evClose') || $('evPanel').classList.add('hide')],
+    ['codeCard', () => press('ccClose')]
+  ];
+  // side windows without a backdrop: a tap anywhere outside them closes them (the tap still does its job)
+  const SIDE = [
+    ['pPanel', ['#pHudBtn'], () => press('pPClose') || $('pPanel').classList.add('hide')],
+    ['ins', ['#fab', '#ccSolo'], () => press('iClose'), () => $('ins').classList.contains('drawer')],
+    ['sPop', ['#stu .cbar', '#stu [data-c]', '#stu [data-cat]'], () => { const x = document.querySelector('#sPop [data-x]'); if (x) x.click(); }]
+  ];
+  document.addEventListener('click', e => {
+    for (const [id, close] of BACKDROP) { const el = $(id); if (el && !el.classList.contains('hide') && e.target === el) { close(); e.stopPropagation(); return; } }
+  }, true);
+  document.addEventListener('pointerdown', e => {
+    for (const [id, openers, close, only] of SIDE) {
+      const el = $(id); if (!el || el.classList.contains('hide') || (only && !only()) || el.contains(e.target)) continue;
+      if (openers.some(sel => e.target.closest && e.target.closest(sel))) continue;
+      // don't close for taps inside another window layered above it
+      if (e.target.closest && e.target.closest('#evPanel,#pOvl,#txPop,#alSet,#codeCard,#hist')) continue;
+      close();
+    }
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    for (const [id, close] of BACKDROP) { const el = $(id); if (el && !el.classList.contains('hide')) { close(); return; } }
+    for (const [id, , close, only] of SIDE) { const el = $(id); if (el && !el.classList.contains('hide') && (!only || only())) { close(); return; } }
+    for (const [id, btn] of [['stripPr', 'stripClose'], ['tl', 'tlClose'], ['trend', 'trClose'], ['ecgStudy', 'esClose']]) { const el = $(id); if (el && !el.classList.contains('hide')) { press(btn); return; } }
+  });
+})();
