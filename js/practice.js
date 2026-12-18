@@ -39,7 +39,7 @@
   const RX = {
     epi: /^Epinephrine (1 mg|0\.01 mg\/kg)$/, epiIM: /^Epinephrine (0\.5 mg IM|0\.01 mg\/kg IM)$/, amio300: /^Amiodarone 300 mg$/, amio150: /^Amiodarone 150 mg$/, amioPed: /^Amiodarone 5 mg\/kg$/, amio: /^Amiodarone/,
     mg: /^Magnesium/, bicarb: /^Sodium bicarbonate/, calcium: /^Calcium/, atropine: /^Atropine/, adenosine: /^Adenosine/, pde: /^Push-dose epi/,
-    nalox: /^Naloxone/, dex: /^(Dextrose|D50|Oral glucose)/, oral: /^Oral glucose/, ns: /^Normal saline/, asa: /^Aspirin/, ntg: /^Nitroglycerin/, fent: /^Fentanyl/,
+    nalox: /^Naloxone/, dex: /^(Dextrose|D50|Oral glucose)/, oral: /^Oral glucose/, ns: /^(Normal saline|Lactated Ringer)/, lr: /^Lactated Ringer/, asa: /^Aspirin/, ntg: /^Nitroglycerin/, fent: /^Fentanyl/,
     neb: /^Albuterol/, methyl: /^Methylpred/, diph: /^Diphenhydramine/, sed: /^(Midazolam|Etomidate|Ketamine)/, ket: /^Ketamine/,
     access: /^(IO access|IV access)$/, airway: /^(Advanced airway|BVM ventilation|Intubation \(ETT \+ bougie\)|i-gel|Surgical cricothyrotomy|Needle cricothyrotomy)$/, adv: /^(Advanced airway|Intubation \(ETT \+ bougie\)|i-gel|Surgical cricothyrotomy|Needle cricothyrotomy)$/,
     bvm: /^(BVM ventilation|Oxygen|Advanced airway|Intubation \(ETT \+ bougie\)|i-gel|Surgical cricothyrotomy|Needle cricothyrotomy)$/, o2: /^(Oxygen|BVM ventilation|CPAP|Advanced airway|Pre-oxygenation \(NRB \+ NC\))$/,
@@ -390,6 +390,7 @@
       const useful = { asthma: [RX.neb, RX.epiIM, RX.mg], angio: [RX.epiIM], burn: [], tbi: [], od: [RX.nalox], copd: [RX.neb, RX.ntg], sepsis: [RX.ns, RX.pde] }[p.kind] || [];
       useful.forEach(re => { if (re.test(n) && count(re) === 1) { after(60, () => { if (tubed() || R.ar) return; setP({ spo2: Math.min(p.bvmMax, S().spo2 + 3), rr: p.kind === 'od' ? S().rr + 3 : S().rr }, 40); say({ asthma: 'Slight improvement, still working hard', angio: 'Swelling slowed for now', od: 'Slight improvement with naloxone — still not protecting the airway', copd: 'Slightly better', sepsis: 'BP a little better' }[p.kind] || 'Slight improvement', true); }); awDelay(p.medDelay || 90); } });
       if (RX.ns.test(n)) setP({ sbp: s.sbp + 8, dbp: s.dbp + 4 }, 40);
+      if (RX.lr.test(n) && p.kind === 'tbi') log('note', 'Lactated Ringer\'s in a head injury (KFD Directive 2026-02: use NS for TBI)');
       if (RX.pde.test(n)) { setP({ sbp: s.sbp + 14, dbp: s.dbp + 7 }, 15); after(200, () => { if (!R.ar) setP({ sbp: S().sbp - 10, dbp: S().dbp - 5 }, 30); }); }
       if (RX.ntg.test(n) && s.sbp < 100) err('Nitroglycerin with SBP under 100');
       if (RX.ntg.test(n) && p.sub === 'chf') setP({ sbp: Math.round(s.sbp * 0.88), dbp: Math.round(s.dbp * 0.88) }, 60);

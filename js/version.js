@@ -1,6 +1,11 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '3.4.0';
+self.KFD_VERSION = '3.4.1';
 self.KFD_HISTORY = [
+  { v: '3.4.1', d: '2026-12-17', t: 'Lactated Ringer\'s', n: [
+    'Added Lactated Ringer\'s 500 mL, 1000 mL and 20 mL/kg to Drugs and fluids (KFD protocols allow NS or LR; Standing Directive 2026-02 prefers LR during the NS shortage)',
+    'Added Normal saline 1000 mL (crush, sickle cell)',
+    'Practice counts LR as a fluid bolus exactly like NS; LR in a head-injury patient adds a debrief note (Directive 2026-02 exception: use NS for TBI)',
+    'Search finds fluids by "LR", "ringer", "saline" or "bolus"'] },
   { v: '3.4.0', d: '2026-12-17', t: 'Event list A to Z with search', n: [
     'Event panel and the student phone list every drug, airway step and intervention in alphabetical order (numbers in numeric order, so Amiodarone 5 mg/kg, 150 mg, 300 mg)',
     'Search box at the top of the Event panel and the student phone list: type part of a name or note (epi, amio, IM, peds, cric) to filter; Enter logs the item when only one matches; Clear resets',

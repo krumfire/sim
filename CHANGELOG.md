@@ -1,6 +1,12 @@
 # KFD Sim Monitor changelog
 
-Current version: **3.4.0**. The same list appears in the app under Version history.
+Current version: **3.4.1**. The same list appears in the app under Version history.
+
+## 3.4.1 — Lactated Ringer's (2026-12-17)
+- Added Lactated Ringer's 500 mL, 1000 mL and 20 mL/kg to Drugs and fluids (KFD protocols allow NS or LR; Standing Directive 2026-02 prefers LR during the NS shortage)
+- Added Normal saline 1000 mL (crush, sickle cell)
+- Practice counts LR as a fluid bolus exactly like NS; LR in a head-injury patient adds a debrief note (Directive 2026-02 exception: use NS for TBI)
+- Search finds fluids by "LR", "ringer", "saline" or "bolus"
 
 ## 3.4.0 — Event list A to Z with search (2026-12-17)
 - Event panel and the student phone list every drug, airway step and intervention in alphabetical order (numbers in numeric order, so Amiodarone 5 mg/kg, 150 mg, 300 mg)
