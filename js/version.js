@@ -1,6 +1,10 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '3.4.2';
+self.KFD_VERSION = '3.5.0';
 self.KFD_HISTORY = [
+  { v: '3.5.0', d: '2026-12-21', t: 'New app icon', n: [
+    'New KFD monogram app icon: bold KFD on EMS blue with a pulse line and a red SIM tag',
+    'Used for the home-screen icon (iPhone, iPad and Android), the installed-app icon, the Android adaptive (maskable) icon and the browser tab',
+    'The Krum Fire patch stays on the home screen header and the printed study guide'] },
   { v: '3.4.2', d: '2026-12-18', t: 'Menu matches the layout', n: [
     'Fixed: Menu showed the other layout\'s channel and pressure options (Classic listed 5 channels and P3, T2–T3; Touchscreen listed 3). The waveform channels and pressure/temperature options now always match the selected layout, at start and after every switch'] },
   { v: '3.4.1', d: '2026-12-17', t: 'Lactated Ringer\'s', n: [

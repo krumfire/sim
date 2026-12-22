@@ -1,6 +1,11 @@
 # KFD Sim Monitor changelog
 
-Current version: **3.4.2**. The same list appears in the app under Version history.
+Current version: **3.5.0**. The same list appears in the app under Version history.
+
+## 3.5.0 — New app icon (2026-12-21)
+- New KFD monogram app icon: bold KFD on EMS blue with a pulse line and a red SIM tag
+- Used for the home-screen icon (iPhone, iPad and Android), the installed-app icon, the Android adaptive (maskable) icon and the browser tab
+- The Krum Fire patch stays on the home screen header and the printed study guide
 
 ## 3.4.2 — Menu matches the layout (2026-12-18)
 - Fixed: Menu showed the other layout's channel and pressure options (Classic listed 5 channels and P3, T2–T3; Touchscreen listed 3). The waveform channels and pressure/temperature options now always match the selected layout, at start and after every switch
