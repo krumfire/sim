@@ -1,6 +1,15 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '3.5.0';
+self.KFD_VERSION = '3.6.0';
 self.KFD_HISTORY = [
+  { v: '3.6.0', d: '2026-12-22', t: 'Protocol pages, dose calculations, patient chart pin', n: [
+    'Every protocol page reference (scenario bank, instructor scenarios, practice debrief, 12-lead Findings, study guide) is now a link: tap it to open that page of the 2026 KFD EMS Treatment Protocols in a window, with Prev/Next, Zoom and Open in KFD Protocols (krumfire.github.io/protocols)',
+    'All 186 protocol pages are built into the app, so the window works offline',
+    'Weight-based drugs (pediatric epinephrine, amiodarone, adenosine, atropine, naloxone, bicarb, fluid boluses, RSI drugs, acetaminophen) open a Dose calculation box: enter the dose you are giving, or Skip',
+    'Doses are checked against the KFD protocol dose and limits for the patient\'s weight (for example midazolam max 5 mg, adult rocuronium 100 mg, atropine minimum 0.1 mg); the practice debrief lists each dose with the correct dose and the math when it was wrong or skipped',
+    'The instructor log and code summary show each dose with ✓ or ✗ and the correct dose; the student phone has the same dose box',
+    'Every instructor scenario now states the patient weight (added to the patient line), and the weight goes to the monitor with each state; if no weight is known the box asks for one',
+    'The practice patient chart now pushes the monitor to the right instead of covering the vital signs (tablets and computers), and can be pinned open; unpinned, it closes when you tap outside it',
+    'Fixed: a correct pediatric epinephrine dose was flagged as an adult dose in the practice debrief'] },
   { v: '3.5.0', d: '2026-12-21', t: 'New app icon', n: [
     'New KFD monogram app icon: bold KFD on EMS blue with a pulse line and a red SIM tag',
     'Used for the home-screen icon (iPhone, iPad and Android), the installed-app icon, the Android adaptive (maskable) icon and the browser tab',

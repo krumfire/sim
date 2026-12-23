@@ -90,3 +90,13 @@ A BP of `0/0` means pulseless (no pleth, no NIBP reading).
 
 Training use only. Not a medical device. Protocol page numbers refer to the
 2026 Krum EMS Treatment Protocols PDF.
+
+
+## Protocol pages
+Protocol page references (p45, p.45, p40–41) are links throughout the app. Tapping one opens that page of the 2026 KFD EMS Treatment Protocols in a window with Prev/Next, Zoom and an *Open in KFD Protocols* link to https://krumfire.github.io/protocols/#read=N. The 186 page images are in `protocols/` (the same pages as the KFD Protocols app), so the window works offline.
+
+## Dose calculations
+Weight-based drugs open a *Dose calculation* box on the monitor and the student phone. The dose entered is checked against the protocol dose and limits for the patient's weight (`DOSE` table in `js/keys15.js`). Practice debriefs list every dose with the correct dose and the math; the instructor log and code summary mark each dose ✓ or ✗. Every scenario states a patient weight, which goes to the monitor with each state.
+
+## Patient chart
+In practice mode the patient chart pushes the monitor to the right on tablets and computers. *Pin* keeps it open (and opens it at the start of each scenario); unpinned, it closes on a tap outside it.

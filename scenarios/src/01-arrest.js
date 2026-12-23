@@ -136,7 +136,7 @@ pit:['Stacking shocks and drugs per the normal algorithm','Terminating resuscita
 db:['What does KFD say about shocks below 90°F?','Why is hypothermia an exclusion for TOR?'],
 ref:[67,24,25,45],dest:'ECMO-capable facility for active rewarming.'},
 
-{id:'CA11',t:'Pregnant arrest at 32 weeks',cat:'arrest',age:'adult',lvl:3,pt:'29 F, 32 weeks pregnant',
+{id:'CA11',t:'Pregnant arrest at 32 weeks',cat:'arrest',age:'adult',lvl:3,pt:'29 F, 32 weeks pregnant, ~94 kg',
 disp:'Medic 1, residence for a pregnant female who collapsed. Husband says she had a seizure first.',
 scene:'Kitchen floor, visibly pregnant. Husband did CPR for 2 minutes.',
 hx:'G2P1 at 32 weeks. Headaches and swelling for 3 days; BP was high at her last visit.',
@@ -171,7 +171,7 @@ pit:['Trying synchronized cardioversion on a pulseless polymorphic rhythm','Forg
 db:['Name drugs here that prolong the QT.','Why is synchronized cardioversion unreliable in torsades?'],
 ref:[45,55,167],dest:'Resuscitation center.'},
 
-{id:'CA14',t:'LVAD patient found unresponsive',cat:'arrest',age:'adult',lvl:3,pt:'58 M, LVAD',
+{id:'CA14',t:'LVAD patient found unresponsive',cat:'arrest',age:'adult',lvl:3,pt:'58 M, LVAD, ~74 kg',
 disp:'Medic 1, residence, male with a heart pump is unresponsive. Wife says the controller is alarming.',
 scene:'Controller showing a red alarm, batteries in the bag. Wife has the LVAD coordinator number.',
 hx:'HeartMate 3 placed at Baylor Dallas last year. On warfarin.',
@@ -183,7 +183,7 @@ pit:['Starting CPR based on a missing pulse alone','Disconnecting the controller
 db:['Why will an LVAD patient often have no pulse or BP?','What EtCO2 value suggests poor flow?'],
 ref:[56,57,58],dest:'Implanting center (Baylor Dallas) for an LVAD problem.'},
 
-{id:'CA15',t:'Electrocution arrest – lineman',cat:'arrest',age:'adult',lvl:2,pt:'39 M',
+{id:'CA15',t:'Electrocution arrest – lineman',cat:'arrest',age:'adult',lvl:2,pt:'39 M, ~83 kg',
 disp:'Medic 1 and Engine 1, utility pole on Old Denton Rd, lineman down after contact with a power line.',
 scene:'Utility company confirms the line is de-energized and grounded. Patient on the ground below the bucket.',
 hx:'Coworkers say he touched a 7,200 V line.',
@@ -205,7 +205,7 @@ pit:['Using adult 360 J','Using adult amiodarone 300 mg instead of 5 mg/kg','For
 db:['What is commotio cordis?','Calculate the 2 J/kg and 4 J/kg energies for 30 kg.','At what weight would he be treated as an adult? (37 kg)'],
 ref:[45,46,47],dest:'Pediatric arrest → closest facility within guidelines.'},
 
-{id:'CA17',t:'Nursing home PEA – hypovolemia from GI bleed',cat:'arrest',age:'adult',lvl:2,pt:'79 M',
+{id:'CA17',t:'Nursing home PEA – hypovolemia from GI bleed',cat:'arrest',age:'adult',lvl:2,pt:'79 M, ~74 kg',
 disp:'Medic 1, nursing home, 79-year-old found unresponsive in a pool of dark stool.',
 scene:'Staff started CPR. Large melena on the bed.',
 hx:'Warfarin for AF, "coffee-ground" vomit this morning.',
@@ -216,7 +216,7 @@ pit:['Running the algorithm without treating the cause','Missing that TXA can be
 db:['Fast narrow PEA vs slow wide PEA — what does each suggest?','Which TXA criterion did he meet?'],
 ref:[44,47,96,72],dest:'Closest appropriate ED (GI bleed, likely transfusion).'},
 
-{id:'CA18',t:'Crowded-venue arrest – TOR not allowed',cat:'arrest',age:'adult',lvl:2,pt:'66 M',
+{id:'CA18',t:'Crowded-venue arrest – TOR not allowed',cat:'arrest',age:'adult',lvl:2,pt:'66 M, ~97 kg',
 disp:'Medic 1, Krum football stadium, spectator down in the stands.',
 scene:'Hundreds of spectators watching. Unwitnessed by EMS; bystanders say he collapsed 8 minutes ago with no CPR.',
 hx:'Unknown.',
@@ -227,7 +227,7 @@ pit:['Terminating in the stands'],
 db:['Why is a crowded public place a TOR exclusion?'],
 ref:[24,25,26,44],dest:'Closest appropriate ED.'},
 
-{id:'CA19',t:'Post-ROSC care – hypotension and hyperventilation',cat:'arrest',age:'adult',lvl:2,pt:'57 F',
+{id:'CA19',t:'Post-ROSC care – hypotension and hyperventilation',cat:'arrest',age:'adult',lvl:2,pt:'57 F, ~65 kg',
 disp:'(Continuation) ROSC after 2 shocks for VF at home. You are packaging for transport.',
 scene:'ETT in place, IO in the right humerus.',
 hx:'Collapsed while gardening.',
@@ -238,7 +238,7 @@ pit:['Accepting the EMT\'s ventilation rate','Not rechecking the tube after movi
 db:['What does hyperventilation do to coronary and cerebral perfusion?','How do you mix push-dose epi?'],
 ref:[47,30,158,72],dest:'Resuscitation center (24/7 PCI, post-arrest care).'},
 
-{id:'CA20',t:'Arrest from anaphylaxis at a restaurant',cat:'arrest',age:'adult',lvl:3,pt:'33 F',
+{id:'CA20',t:'Arrest from anaphylaxis at a restaurant',cat:'arrest',age:'adult',lvl:3,pt:'33 F, ~58 kg',
 disp:'Medic 1, restaurant on Hwy 156, female with an allergic reaction now unresponsive.',
 scene:'Friends say she ate shrimp and used her EpiPen 10 minutes ago.',
 hx:'Shellfish allergy.',

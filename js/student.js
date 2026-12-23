@@ -129,7 +129,8 @@
   function openEvents() {
     const p = $('sPop'); cat = 'evlist'; const ev = (S && S.ev) || { drugs: [], acts: [], custom: [] };
     const az = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true }); const srt = a => [...(a || [])].sort(az); const note = ev.notes || {};
-    const g = (t, arr) => arr && arr.length ? `<h5>${t}</h5><div class="evg">${srt(arr).map(n => `<button class="sb" data-a="ev:${esc(n)}">${esc(n)}${note[n] ? `<small>${esc(note[n])}</small>` : ''}</button>`).join('')}</div>` : '';
+    const dz = ev.dose || {};
+    const g = (t, arr) => arr && arr.length ? `<h5>${t}</h5><div class="evg">${srt(arr).map(n => `<button class="sb" ${dz[n] ? `data-dose="${esc(n)}"` : `data-a="ev:${esc(n)}"`}>${esc(n)}${note[n] ? `<small>${esc(note[n])}</small>` : ''}</button>`).join('')}</div>` : '';
     p.innerHTML = `<div class="ph"><span>Event — tap when given</span><button class="sb" data-x="1">Close</button></div><div class="evs"><input id="sEvQ" type="search" autocomplete="off" placeholder="Search (e.g. epi, amio, cric)"><button class="sb" id="sEvQx">Clear</button></div><div class="evnone hide" id="sEvNone">No match.</div>${g('Drugs and fluids (A–Z)', ev.drugs)}${g('Airway (A–Z)', ev.air || [])}${g('Interventions (A–Z)', (ev.acts || []).filter(x => !(ev.air || []).includes(x)))}${g('Added on the monitor', ev.custom)}<h5>Logged</h5><div class="sline xLog" style="text-align:left;white-space:pre-line"></div>`;
     p.dataset.close = '1'; p.classList.remove('hide');
     const q = $('sEvQ'); const fl = () => { const t = q.value.trim().toLowerCase(); let any = 0; p.querySelectorAll('.evg').forEach(gr => { let n = 0; gr.querySelectorAll('.sb').forEach(b => { const ok = !t || b.textContent.toLowerCase().includes(t); b.classList.toggle('hide', !ok); if (ok) n++; }); gr.classList.toggle('hide', !n); const h = gr.previousElementSibling; if (h && h.tagName === 'H5') h.classList.toggle('hide', !n); any += n; }); $('sEvNone').classList.toggle('hide', !t || any > 0); };
@@ -137,6 +138,24 @@
     // in Classic the list opens under the keys
     if (S && !S.m35) $('sL15').appendChild(p); else $('sL35').insertBefore(p, $('sL35').querySelector('.cbar'));
     render(); p.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  // ---------- dose calculation box (weight-based drugs) ----------
+  function openDose(name) {
+    const ev = (S && S.ev) || {}; const r = (ev.dose || {})[name] || { u: 'mg' }; const wt = S && S.wt; const nt = (ev.notes || {})[name] || '';
+    let d = $('sDose'); if (!d) { d = document.createElement('div'); d.id = 'sDose'; document.body.appendChild(d);
+      const st = document.createElement('style'); st.textContent = `#sDose{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:14px}#sDose.hide{display:none}#sDose .box{background:#0c1114;color:#fff;border:1px solid #3d8bff;border-radius:14px;width:min(420px,100%);padding:16px}#sDose h3{margin:0 0 4px;font-size:18px}#sDose .dn{font-weight:800;color:#ffd23d;font-size:16px}#sDose .nt{color:#9fb0ba;font-size:13px}#sDose label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}#sDose .row{display:flex;gap:8px;align-items:center}#sDose input{flex:1;min-height:50px;font:inherit;font-size:20px;padding:0 12px;border-radius:10px;border:1px solid #3d8bff;background:#05080a;color:#fff}#sDose .u{font-weight:800;min-width:44px}#sDose .bt{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:14px}#sDose .bt button{min-height:48px;font-weight:800}#sDose .er{color:#ff8a8a;font-size:13px;min-height:18px;margin-top:6px}`; document.head.appendChild(st); }
+    d.className = '';
+    d.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="sdH"><h3 id="sdH">Dose calculation</h3><div class="dn">${esc(name)}</div><div class="nt">${esc([nt, r.note].filter(Boolean).join(' · '))}</div>
+      ${wt ? `<div style="margin-top:10px">Patient weight: <b>${wt} kg</b></div>` : `<label for="sdW">Patient weight (kg)</label><div class="row"><input id="sdW" type="number" inputmode="decimal" min="0" step="any"><span class="u">kg</span></div>`}
+      <label for="sdD">Dose you are giving</label><div class="row"><input id="sdD" type="number" inputmode="decimal" min="0" step="any"><span class="u">${esc(r.u)}</span></div><div class="er" id="sdE"></div>
+      <div class="bt"><button class="sb" id="sdGo" style="background:#0a3f8f;border-color:#3d8bff">Give and log</button><button class="sb" id="sdSkip">Skip</button><button class="sb" id="sdX">Cancel</button></div></div>`;
+    const D = $('sdD'), W = $('sdW'); setTimeout(() => (W || D).focus(), 0);
+    const close = () => { d.className = 'hide'; };
+    const done = v => { send('evd:' + JSON.stringify({ n: name, d: v, w: W ? +W.value || null : null })); close(); const p = $('sPop'); if (p && p.dataset.close) { p.classList.add('hide'); cat = null; } };
+    $('sdGo').onclick = () => { const v = D.value.trim(); if (W && !(+W.value > 0)) { $('sdE').textContent = 'Enter the patient weight.'; return; } if (v === '' || isNaN(+v) || +v < 0) { $('sdE').textContent = 'Enter the dose, or tap Skip.'; return; } done(+v); };
+    $('sdSkip').onclick = () => done(null); $('sdX').onclick = close;
+    d.onclick = e => { if (e.target === d) close(); };
   }
 
   // ---------- state from the monitor ----------
@@ -199,6 +218,7 @@
     const x = e.target.closest('[data-x]'); if (x) { const p = $('sPop'); p.classList.add('hide'); cat = null; $$('#stu .cbar .sb').forEach(b => b.classList.remove('open')); if (!S || S.m35) $('sL35').insertBefore(p, $('sL35').querySelector('.cbar')); return; }
     const c = e.target.closest('[data-cat]'); if (c) { if (c.dataset.cat === 'print') { send('print'); return; } openCat(c.dataset.cat); return; }
     if (e.target.closest('[data-ev]')) { openEvents(); return; }
+    const dzb = e.target.closest('[data-dose]'); if (dzb) { openDose(dzb.dataset.dose); return; }
     const b = e.target.closest('[data-a]'); if (!b) return;
     send(b.dataset.a);
     const p = b.closest('.cpop'); if (p && p.dataset.close && b.dataset.a !== 'live') setTimeout(() => { p.classList.add('hide'); cat = null; $$('#stu .cbar .sb').forEach(q => q.classList.remove('open')); if (!S || S.m35) $('sL35').insertBefore(p, $('sL35').querySelector('.cbar')); }, 150);

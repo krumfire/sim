@@ -235,6 +235,43 @@
     ['Acetaminophen 1 g', 'IV'], ['Acetaminophen 15 mg/kg', 'peds PO'], ['Labetalol 10–20 mg', 'slow IV'], ['Glucagon 1 mg', 'IV/IO (optional med)'],
     ['Hydroxocobalamin 5 g', 'in 200 mL over 15 min, separate IV'], ['DuoDote auto-injector', 'IM, OLMCP']];
   const AIR = ['Suction', 'OPA/NPA', 'Pre-oxygenation (NRB + NC)', 'Intubation (ETT + bougie)', 'Tube confirmed (waveform EtCO2)', 'i-gel', 'Surgical cricothyrotomy', 'Needle cricothyrotomy'];
+
+  // ---------- weight-based dose calculation (2026 KFD protocol doses and limits) ----------
+  const DOSE = {
+    'Epinephrine 0.01 mg/kg': { per: 0.01, u: 'mg', max: 1, note: '0.1 mL/kg of 0.1 mg/mL (1:10,000)' },
+    'Epinephrine 0.01 mg/kg IM': { per: 0.01, u: 'mg', max: 0.5, note: '1 mg/mL (1:1000), up to 0.5 mg' },
+    'Amiodarone 5 mg/kg': { per: 5, u: 'mg', max: c => c.arrest ? 300 : 150, note: 'up to 150 mg with a pulse' },
+    'Sodium bicarbonate 1 mEq/kg': { per: 1, u: 'mEq' },
+    'Atropine 0.02 mg/kg': { per: 0.02, u: 'mg', min: 0.1, note: 'minimum 0.1 mg' },
+    'Adenosine 0.1 mg/kg': { per: 0.1, u: 'mg', max: 6 },
+    'Adenosine 0.2 mg/kg': { per: 0.2, u: 'mg', max: 12 },
+    'Naloxone 0.1 mg/kg': { per: 0.1, u: 'mg', max: 2 },
+    'Normal saline 20 mL/kg': { per: 20, u: 'mL', alt: 500, note: 'up to 500 mL in non-traumatic shock' },
+    "Lactated Ringer's 20 mL/kg": { per: 20, u: 'mL', alt: 500, note: 'up to 500 mL in non-traumatic shock' },
+    'Ketamine 2 mg/kg': { per: 2, u: 'mg' },
+    'Etomidate 0.3 mg/kg': { per: 0.3, u: 'mg' },
+    'Midazolam 0.1 mg/kg': { per: 0.1, u: 'mg', max: 5 },
+    'Rocuronium 1 mg/kg': { per: 1, u: 'mg', max: 36, adult: 100, note: 'adult RSI: 100 mg' },
+    'Vecuronium 0.1 mg/kg': { per: 0.1, u: 'mg' },
+    'Acetaminophen 15 mg/kg': { per: 15, u: 'mg', max: 1000 }
+  };
+  const rnd = v => v < 1 ? Math.round(v * 100) / 100 : v < 10 ? Math.round(v * 10) / 10 : Math.round(v);
+  const fmt = v => String(rnd(v));
+  function doseCtx() { const p = M.p || {}; return { arrest: !!p.pulseless || /^(vf|vt|pvt|torsades|asys|pea)$/.test(p.rhythm || '') && !(p.sbp > 0) }; }
+  function calcDose(name, wt, ctx) {
+    const r = DOSE[name]; if (!r || !(wt > 0)) return null; ctx = ctx || doseCtx();
+    if (r.adult && wt >= 37) return { dose: r.adult, u: r.u, how: `Adult (37 kg or more): ${r.adult} ${r.u} flat dose` };
+    const raw = r.per * wt; let d = raw, lim = '';
+    const max = typeof r.max === 'function' ? r.max(ctx) : r.max;
+    if (max != null && d > max) { d = max; lim = ` → max ${max} ${r.u}`; }
+    if (r.min != null && d < r.min) { d = r.min; lim = ` → minimum ${r.min} ${r.u}`; }
+    return { dose: rnd(d), u: r.u, alt: r.alt && raw > r.alt ? r.alt : null, how: `${r.per} ${r.u}/kg × ${wt} kg = ${fmt(raw)} ${r.u}${lim}` };
+  }
+  function checkDose(entered, c) {
+    if (!c || !(entered >= 0)) return false;
+    const near = v => Math.abs(entered - v) <= Math.max(0.1 * v, 0.005);
+    return near(c.dose) || (c.alt != null && near(c.alt));
+  }
   const ACTS = ['CPR started', 'Rhythm check', 'Pulse check', 'BVM ventilation', 'IO access', 'IV access', 'Advanced airway', 'Modified Valsalva', 'Blood glucose check', 'Needle decompression', 'CPAP', 'Active rewarming', 'OLMCP consult', 'ROSC', 'Re-arrest', 'Pacing started', 'Cardioversion', 'Termination of resuscitation'];
   let custom = LS.get('evCustom', []); let recent = [];
   const pan = document.createElement('div'); pan.id = 'evPanel'; pan.className = 'hide'; document.body.appendChild(pan);
@@ -269,7 +306,7 @@
     $('evClose').addEventListener('click', () => pan.classList.add('hide'));
     pan.querySelectorAll('.eg button[data-n]').forEach(b => b.addEventListener('click', e => {
       const del = e.target.closest('[data-del]'); if (del) { e.stopPropagation(); custom = custom.filter(c => c !== del.dataset.del); LS.set('evCustom', custom); render(); return; }
-      log(b.dataset.n);
+      pick(b.dataset.n);
     }));
     const q = $('evQ');
     q.addEventListener('input', () => { query = q.value; filter(); });
@@ -281,12 +318,55 @@
     $('evAdd').addEventListener('click', () => { const v = val(); if (!v) return; if (!custom.includes(v)) { custom.push(v); LS.set('evCustom', custom); } render(); });
     $('evOnce').addEventListener('click', () => { const v = val(); if (v) log(v); });
   }
-  function log(name) {
-    recent.unshift({ name, clk: clock(), at: Date.now() });
-    M.event('drug', { name, clk: clock() });
-    M.banner(name + ' — ' + clock());
+  function log(name, extra) {
+    const x = extra || {}; const dtx = x.dose != null ? ` (${x.dose} ${x.unit})` : '';
+    recent.unshift({ name: name + dtx, clk: clock(), at: Date.now() });
+    M.event('drug', Object.assign({ name, clk: clock() }, x));
+    M.banner(name + dtx + ' — ' + clock());
     pan.classList.add('hide');
   }
+  // dose result for a weight-based drug: entered dose (or skipped) against the protocol dose for this patient
+  function doseResult(name, entered, wtIn) {
+    const known = (M.p && M.p.wt) || null; const wt = known || (+wtIn > 0 ? +wtIn : null);
+    const c = calcDose(name, wt); const r = DOSE[name];
+    const x = { wt, wtGiven: !known && !!wt, unit: r.u, dc: 1 };
+    if (c) { x.correct = c.dose; x.how = c.how; if (c.alt) x.alt = c.alt; }
+    if (entered === null || entered === '' || isNaN(+entered)) { x.skipped = 1; x.ok = false; }
+    else { x.dose = rnd(+entered); x.ok = c ? checkDose(+entered, c) : null; }
+    return x;
+  }
+  function logDose(name, entered, wtIn) { log(name, doseResult(name, entered, wtIn)); }
+  // ---------- dose calculation box ----------
+  const dbx = document.createElement('div'); dbx.id = 'doseBox'; dbx.className = 'hide';
+  document.body.appendChild(dbx);
+  const dst = document.createElement('style');
+  dst.textContent = `#doseBox{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#doseBox .box{background:#0c1114;color:#fff;border:1px solid #3d8bff;border-radius:14px;width:min(440px,100%);padding:18px 18px 16px;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+#doseBox h3{margin:0 0 4px;font-size:19px}#doseBox .dn{font-size:17px;font-weight:800;color:#ffd23d}#doseBox .nt{color:#9fb0ba;font-size:13px;margin-top:2px}
+#doseBox label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}#doseBox .wt{font-size:15px;margin-top:12px}
+#doseBox .row{display:flex;gap:8px;align-items:center}#doseBox input{flex:1;min-height:50px;font:inherit;font-size:20px;padding:0 12px;border-radius:10px;border:1px solid #3d8bff;background:#05080a;color:#fff}
+#doseBox .u{font-size:17px;font-weight:800;min-width:48px}#doseBox .bt{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:16px}#doseBox .bt button{min-height:48px;font-weight:800}
+#doseBox .go{background:#0a3f8f;border-color:#3d8bff}#doseBox .er{color:#ff8a8a;font-size:13px;min-height:18px;margin-top:6px}`;
+  document.head.appendChild(dst);
+  function openDose(name) {
+    const r = DOSE[name]; const wt = M.p && M.p.wt; const nt = (DRUGS.find(d => d[0] === name) || [])[1] || '';
+    pan.classList.add('hide');
+    dbx.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="dbH"><h3 id="dbH">Dose calculation</h3><div class="dn">${esc(name)}</div><div class="nt">${esc([nt, r.note].filter(Boolean).join(' · '))}</div>
+      ${wt ? `<div class="wt">Patient weight: <b>${wt} kg</b></div>` : `<label for="dbW">Patient weight (kg)</label><div class="row"><input id="dbW" type="number" inputmode="decimal" min="0" step="any" placeholder="Ask for it or estimate"><span class="u">kg</span></div>`}
+      <label for="dbD">Dose you are giving</label><div class="row"><input id="dbD" type="number" inputmode="decimal" min="0" step="any"><span class="u">${esc(r.u)}</span></div>
+      <div class="er" id="dbE"></div>
+      <div class="bt"><button class="go" id="dbGo">Give and log</button><button id="dbSkip">Skip</button><button id="dbX">Cancel</button></div></div>`;
+    dbx.classList.remove('hide');
+    const D = $('dbD'), W = $('dbW');
+    setTimeout(() => (W || D).focus(), 0);
+    const go = () => { const v = D.value.trim(); if (W && !(+W.value > 0)) { $('dbE').textContent = 'Enter the patient weight.'; W.focus(); return; } if (v === '' || isNaN(+v) || +v < 0) { $('dbE').textContent = 'Enter the dose, or tap Skip.'; D.focus(); return; } dbx.classList.add('hide'); logDose(name, v, W && W.value); };
+    $('dbGo').addEventListener('click', go);
+    [D, W].forEach(el => el && el.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
+    $('dbSkip').addEventListener('click', () => { dbx.classList.add('hide'); logDose(name, null, W && W.value); });
+    $('dbX').addEventListener('click', () => dbx.classList.add('hide'));
+    dbx.addEventListener('click', e => { if (e.target === dbx) dbx.classList.add('hide'); }, { once: true });
+  }
+  const pick = name => DOSE[name] ? openDose(name) : log(name);
   $('bEvent').addEventListener('click', () => { query = ''; render(); pan.classList.remove('hide'); });
   const origReset = window.KX && KX.resetMonitor; if (origReset) KX.resetMonitor = function () { recent = []; return origReset.apply(this, arguments); };
   // ---------- transmission pop-up (every mode: monitor keys, printout, student phone, practice) ----------
@@ -317,5 +397,5 @@
   $('txOk').addEventListener('click', () => { clearTimeout(txT); tx.classList.add('hide'); });
   const evPrev = M.event.bind(M);
   M.event = function (ev, extra) { if (ev === 'transmit' && $('mon') && !$('mon').classList.contains('hide')) showTx(!!(extra && extra.f15)); return evPrev(ev, extra); };
-  window.KFD15 = { sync, log, recent: () => recent, pause: v => v ? pDown() : pUp(), lists: () => ({ drugs: DRUGS.map(d => d[0]).sort(az), acts: AIR.concat(ACTS).sort(az), air: [...AIR].sort(az), custom: [...custom].sort(az), notes: Object.fromEntries(DRUGS.map(d => [d[0], d[1]])) }) };
+  window.KFD15 = { sync, log, pick, logDose, calcDose, doseRule: n => DOSE[n] || null, recent: () => recent, pause: v => v ? pDown() : pUp(), lists: () => ({ drugs: DRUGS.map(d => d[0]).sort(az), acts: AIR.concat(ACTS).sort(az), air: [...AIR].sort(az), custom: [...custom].sort(az), notes: Object.fromEntries(DRUGS.map(d => [d[0], d[1]])), dose: Object.fromEntries(Object.entries(DOSE).map(([k, v]) => [k, { u: v.u, note: v.note || '' }])) }) };
 })();

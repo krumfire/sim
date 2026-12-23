@@ -424,6 +424,7 @@
       case 'drug': {
         const n = m.name || ''; const isActn = ((window.KFD15 && KFD15.lists().air) || []).includes(n) || /^(CPR started|Rhythm check|Pulse check|Oxygen|BVM ventilation|IO access|IV access|Advanced airway|Modified Valsalva|Blood glucose check|Needle decompression|CPAP|Active rewarming|OLMCP consult|ROSC|Re-arrest|Pacing started|Cardioversion|Termination of resuscitation)$/.test(n);
         log(isActn ? 'act' : 'drug', n);
+        if (m.dc) { (R.doses = R.doses || []).push({ t: now(), n, dose: m.dose, unit: m.unit, correct: m.correct, alt: m.alt, how: m.how, ok: m.ok, skipped: m.skipped, wt: m.wt, wtGiven: m.wtGiven }); if (m.dose != null) R.log[R.log.length - 1].dose = m.dose + ' ' + m.unit; }
         if (n === 'Pulse check') pulseCheck(); else if (n === 'Blood glucose check') bglCheck();
         else if (n === 'Advanced airway') { R.adv = true; } else if (n === 'Termination of resuscitation') { R.outcome = 'Terminated'; }
         if (!isActn) drugChecks(n);
@@ -436,7 +437,7 @@
   }
   function drugChecks(n) {
     const pulse = R.pulse;
-    if (RX.epi.test(n)) { if (pulse && !R.ar) err('Arrest-dose epinephrine given to a patient with a pulse'); const t = R.log.filter(l => l.kind === 'drug' && RX.epi.test(l.txt)).map(l => l.t); if (adult() && t.length > 3) err('Epinephrine over 3 mg total (KFD max)'); if (t.length >= 2 && t[t.length - 1] - t[t.length - 2] < 170) err('Epinephrine repeated in under 3 minutes'); if (!adult() && /1 mg/.test(n)) err('Adult epinephrine dose given to a child (KFD: 0.01 mg/kg)'); }
+    if (RX.epi.test(n)) { if (pulse && !R.ar) err('Arrest-dose epinephrine given to a patient with a pulse'); const t = R.log.filter(l => l.kind === 'drug' && RX.epi.test(l.txt)).map(l => l.t); if (adult() && t.length > 3) err('Epinephrine over 3 mg total (KFD max)'); if (t.length >= 2 && t[t.length - 1] - t[t.length - 2] < 170) err('Epinephrine repeated in under 3 minutes'); if (!adult() && /^Epinephrine 1 mg$/.test(n)) err('Adult epinephrine dose given to a child (KFD: 0.01 mg/kg)'); }
     if (RX.amio.test(n) && !adult() && !/kg/.test(n)) err('Adult amiodarone dose given to a child (KFD: 5 mg/kg)');
     if (RX.adenosine.test(n) && R.sc.x !== 'svt' && !['af', 'wpwaf', 'stach'].includes(R.sc.x)) log('note', 'Adenosine given outside an SVT');
     if (RX.atropine.test(n) && R.ar) err('Atropine in cardiac arrest (not in the KFD arrest protocol)');
@@ -574,6 +575,9 @@
 #pHudBtn{position:fixed;z-index:46;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 50px);background:#0a3f8f;border:1px solid #3d8bff;border-radius:999px;padding:6px 14px;min-height:38px;font-weight:800;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.6);display:none;white-space:nowrap}
 body.practicing #pHudBtn{display:block}
 #pPanel{position:fixed;z-index:56;left:0;top:0;bottom:0;width:min(440px,94vw);background:#0c1114;border-right:1px solid #3d8bff;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 14px 20px;color:#fff;box-shadow:6px 0 30px rgba(0,0,0,.6)}
+@media (min-width:760px){#pPanel{width:var(--pcw)}body.pchart #mon{left:var(--pcw)}body.pchart #pPanel{box-shadow:none}body.pchart #pHudBtn{left:calc(var(--pcw) + (100vw - var(--pcw)) / 2)}}
+:root{--pcw:min(400px,36vw)}
+#pPanel .pin{min-height:40px;padding:0 12px;font-weight:800;display:inline-flex;align-items:center;gap:6px}#pPanel .pin svg{width:16px;height:16px}#pPanel .pin[aria-pressed="true"]{background:#0a3f8f;border-color:#3d8bff}
 #pPanel h3{margin:0;font-size:18px;line-height:1.25}#pPanel .meta{color:#9fb0ba;font-size:13px;margin-top:4px}
 #pPanel .q{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}#pPanel .q button{min-height:46px;font-weight:800}
 #pPanel .stl{font-size:14px;line-height:1.45}#pPanel .stl div{border-bottom:1px solid #1a2228;padding:4px 0}#pPanel .stl span{color:#9fb0ba;font-variant-numeric:tabular-nums;margin-right:8px}
@@ -593,6 +597,11 @@ body.practicing #pHudBtn{display:block}
   document.body.appendChild(prac);
   const hudBtn = document.createElement('button'); hudBtn.id = 'pHudBtn'; document.body.appendChild(hudBtn);
   const panel = document.createElement('aside'); panel.id = 'pPanel'; panel.className = 'hide'; document.body.appendChild(panel);
+  // patient chart: pushes the monitor right while open (wide screens); pinned = stays open, unpinned = closes on an outside tap
+  let pinned = false; try { pinned = localStorage.getItem('kfdsim.pPin') === '1'; } catch (e) { }
+  const setPin = v => { pinned = !!v; document.body.classList.toggle('pPinned', pinned); try { localStorage.setItem('kfdsim.pPin', pinned ? '1' : '0'); } catch (e) { } };
+  setPin(pinned);
+  new MutationObserver(() => { const open = !panel.classList.contains('hide'); if (document.body.classList.contains('pchart') !== open) { document.body.classList.toggle('pchart', open); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); } }).observe(panel, { attributes: true, attributeFilter: ['class'] });
   const ovl = document.createElement('div'); ovl.className = 'povl hide'; ovl.id = 'pOvl'; document.body.appendChild(ovl);
 
   function filtered() {
@@ -626,9 +635,10 @@ body.practicing #pHudBtn{display:block}
     K.startPractice(onEvent);
     if (window.KX && KX.resetMonitor) KX.resetMonitor();
     R = { sc: JSON.parse(JSON.stringify(sc)), t0: performance.now(), log: [], status: [], err: [], timers: [], cpr: false, pulse: !(sc.s.sbp === 0) };
-    const s0 = Object.assign({ cpr: 0, leadsOff: 0, co2Off: 0, spo2Off: 0, scen: sc.id + ' · practice', label: sc.t, age: sc.a }, sc.s);
+    const s0 = Object.assign({ cpr: 0, leadsOff: 0, co2Off: 0, spo2Off: 0, scen: sc.id + ' · practice', label: sc.t, age: sc.a, wt: sc.wt }, sc.s);
     M.apply(s0, 0);
     document.body.classList.add('practicing');
+    if (pinned) setTimeout(() => { panel.classList.remove('hide'); hud(); }, 50);
     log('state', 'Scenario started');
     say(`Practice ${sc.id}: ${sc.t}`, false);
     const h = A[sc.x]; if (h && h.init) h.init();
@@ -639,14 +649,15 @@ body.practicing #pHudBtn{display:block}
     hudBtn.textContent = `📋 ${R.sc.id} · ${mmss(now())} · Patient`;
     if (panel.classList.contains('hide')) return;
     const sc = R.sc;
-    panel.innerHTML = `<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><div class="meta">${sc.id} · ${esc(sc.c)} · <span id="pClock">${mmss(now())}</span></div><h3>${esc(sc.t)}</h3></div><button id="pPClose">Close</button></div>
+    panel.innerHTML = `<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><div class="meta">${sc.id} · ${esc(sc.c)} · <span id="pClock">${mmss(now())}</span></div><h3>${esc(sc.t)}</h3></div><button id="pPin" class="pin" aria-pressed="${pinned}" title="${pinned ? 'Unpin: the chart closes when you tap outside it' : 'Pin: keep the chart open beside the monitor'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>${pinned ? 'Unpin' : 'Pin'}</button><button id="pPClose">Close</button></div>
       <div class="meta">${sc.sx}, ${age(sc)}, ~${sc.wt} kg${sc.a !== 'adult' ? ` · 2 J/kg = ${Math.round(sc.wt * 2)} J` : ''}</div>
       <p style="font-size:14px;line-height:1.4;margin:8px 0">${esc(sc.h)}</p><ul>${sc.f.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
       <div class="q"><button data-q="Pulse check">Pulse check</button><button data-q="Blood glucose check">Check glucose</button><button data-q="ev">Event (drugs)</button><button data-q="re">Reassess</button></div>
       <div class="meta" style="margin-bottom:4px">What you notice (newest first)</div><div class="stl">${R.status.map(x => `<div><span>${mmss(x.t)}</span>${esc(x.txt)}</div>`).join('') || '<div>—</div>'}</div>
       <button class="end" id="pEnd">End scenario &amp; debrief</button>`;
     $('pPClose').addEventListener('click', () => panel.classList.add('hide'));
-    panel.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { const q = b.dataset.q; if (q === 'ev') { panel.classList.add('hide'); $('bEvent').click(); } else if (q === 're') reassess(); else window.KFD15 && KFD15.log(q); }));
+    $('pPin').addEventListener('click', () => { setPin(!pinned); hud(); });
+    panel.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { const q = b.dataset.q; if (q === 'ev') { if (!pinned) panel.classList.add('hide'); $('bEvent').click(); } else if (q === 're') reassess(); else window.KFD15 && KFD15.log(q); }));
     $('pEnd').addEventListener('click', debrief);
   }
   function reassess() {
@@ -664,9 +675,10 @@ body.practicing #pHudBtn{display:block}
     ovl.innerHTML = `<div class="card"><div class="meta">${R.sc.id} · ${esc(R.sc.c)} · ${mmss(now())} elapsed</div><h3>Debrief — ${esc(R.sc.t)}</h3>
       <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:8px"><div class="score">${score}%</div><div><b>Outcome:</b> ${esc(end)}<br><span class="meta">${okN} of ${L.length} critical actions · ${errs.length} error${errs.length === 1 ? '' : 's'}</span></div></div>
       <h4>Critical actions (KFD protocol)</h4><div class="crit">${L.map(c => `<span class="${c.ok ? 'y' : 'n'}">${c.ok ? '✓' : '✗'}</span><span>${esc(c.label)}</span><span class="dt">${esc(c.detail)}</span>`).join('') || '<span></span><span>—</span><span></span>'}</div>
+      ${(R.doses || []).length ? `<h4>Dose calculations (${R.doses.filter(d => d.ok).length} of ${R.doses.length} correct)</h4><div class="crit">${R.doses.map(d => `<span class="${d.ok ? 'y' : 'n'}">${d.ok ? '✓' : '✗'}</span><span>${mmss(d.t)} ${esc(d.n)}: ${d.skipped ? 'not calculated' : 'gave ' + esc(d.dose + ' ' + d.unit)}</span><span class="dt">${d.ok ? 'Correct' : d.correct != null ? 'Correct dose: <b>' + esc(d.correct + ' ' + d.unit) + '</b>' + (d.alt ? ' (or ' + esc(d.alt + ' ' + d.unit) + ')' : '') + ' — ' + esc(d.how) : 'No weight given'}</span>`).join('')}</div>` : ''}
       ${errs.length ? `<h4>Errors</h4><ul>${errs.map(e => `<li>${mmss(e.t)} — ${esc(e.txt)}</li>`).join('')}</ul>` : ''}
       ${notes.length ? `<h4>Notes</h4><ul>${notes.map(e => `<li>${mmss(e.t)} — ${esc(e.txt)}</li>`).join('')}</ul>` : ''}
-      <h4>Timeline</h4><div class="tl">${R.log.filter(l => l.kind !== 'err').map(l => `<div class="${l.kind}">${mmss(l.t)}  ${esc(l.txt)}</div>`).join('')}</div>
+      <h4>Timeline</h4><div class="tl">${R.log.filter(l => l.kind !== 'err').map(l => `<div class="${l.kind}">${mmss(l.t)}  ${esc(l.txt)}${l.dose ? ' — ' + esc(l.dose) : ''}</div>`).join('')}</div>
       <p class="meta" style="margin-top:8px">Grey lines show the chance the system rolled for each attempt — the same action can succeed one run and fail the next.</p>
       <h4>Reference</h4><p>KFD 2026 protocols: ${esc(REF[R.sc.x] || '')}</p>
       <div class="btns"><button class="go2" id="pAgain">Run again</button><button id="pNext">Next random (${esc(R.sc.c)})</button><button id="pList2">Scenario list</button><button id="pMon">Back to monitor</button></div></div>`;

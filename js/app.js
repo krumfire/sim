@@ -12,13 +12,22 @@
   // ---------------- default patient ----------------
   const DEF = { rhythm: 'nsr', hr: 78, spo2: 98, rr: 14, etco2: 38, sbp: 128, dbp: 78, pattern: 'normal', cap: '', cpr: 0, leadsOff: 0, spo2Off: 0, co2Off: 0, capTh: 60, pacePerf: 1, arate: 78, ratio: 3, label: '', scen: '', cvp: 8, icp: 10, tF: 98.6 };
   const NUM = ['hr', 'spo2', 'rr', 'etco2', 'sbp', 'dbp'];
+  // dose check text for a weight-based drug event
+  function doseTxt(m) {
+    if (!m || !m.dc) return '';
+    const w = m.wt ? ` for ${m.wt} kg${m.wtGiven ? ' (weight entered by crew)' : ''}` : '';
+    if (m.skipped) return ` — dose not calculated${m.correct != null ? ` (correct ${m.correct} ${m.unit}${w})` : ''}`;
+    return ` — ${m.dose} ${m.unit}${w} ` + (m.ok === true ? '✓ correct' : m.ok === false ? `✗ correct dose ${m.correct} ${m.unit} (${m.how})` : '');
+  }
+  window.KFD_doseTxt = doseTxt;
   function fromTuple(tp, sc) {
     const o = tp[8] || {}; const bp = String(tp[6] || '0/0').split('/');
     return Object.assign({}, DEF, {
       label: tp[0], rhythm: tp[1], hr: +tp[2] || 0, spo2: +tp[3] || 0, rr: +tp[4] || 0, etco2: +tp[5] || 0, sbp: +bp[0] || 0, dbp: +bp[1] || 0,
       pattern: o.pat || (sc && sc.age !== 'adult' ? 'peds' : 'normal'), cap: o.cap || '', cpr: o.cpr ? 1 : 0, capTh: o.capTh == null ? 60 : o.capTh, pacePerf: o.pp === 0 ? 0 : 1,
       arate: o.arate || 78, ratio: o.ratio || 3, co2Off: o.co2Off ? 1 : 0, spo2Off: o.spo2Off ? 1 : 0, leadsOff: 0, wide: o.wide ? 1 : 0, noRead: o.noRead ? 1 : 0,
-      scen: sc ? sc.id + ' · ' + sc.t : '', age: sc ? sc.age : 'adult', tF: o.tF || 98.6
+      scen: sc ? sc.id + ' · ' + sc.t : '', age: sc ? sc.age : 'adult', tF: o.tF || 98.6,
+      wt: sc ? (+(String(sc.pt || '').match(/~?\s*(\d+(?:\.\d+)?)\s*kg/) || [])[1] || sc.wt || 0) : 0
     });
   }
 
@@ -453,7 +462,7 @@
       $('logList').querySelectorAll('.teachb').forEach(b => b.addEventListener('click', () => { const e = L[+b.dataset.i]; Link.send({ type: 'teach', s: e.teach }); b.textContent = 'Showing on monitor ✓'; }));
     },
     onEvent(m) {
-      const L = { drug: () => 'EVENT: ' + m.name + (m.clk ? ' at ' + m.clk : ''), print: () => 'Strip printed (lead ' + m.lead + ')', shock: () => `SHOCK ${m.energy} J${m.sync ? ' (sync)' : ''} — rhythm was ${ECG.RHYTHMS[m.rhythm] || m.rhythm}`, pace: () => `Pacer ${m.on ? 'ON' : 'off'} ${m.rate} ppm ${m.ma} mA`, nibp: () => 'NIBP ' + (m.auto ? 'auto cycle' : 'pressed'), '12lead': () => '12-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern) + ')', '15lead': () => '15-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern || 'view') + ')', transmit: () => (m.f15 ? '15' : '12') + '-lead transmitted', sync: () => 'Sync ' + (m.on ? 'ON' : 'off'), analyze: () => 'ANALYZE — ' + m.result + ' (rhythm ' + (ECG.RHYTHMS[m.rhythm] || m.rhythm) + ')', reset: () => 'Monitor reset', cpr: () => m.lap ? `CPR 2-min cycle complete → cycle ${m.cycle}` : (m.on ? `CPR started (cycle ${m.cycle})` : 'CPR paused / hands off'), alarm: () => 'ALARM: ' + m.text };
+      const L = { drug: () => 'EVENT: ' + m.name + (m.clk ? ' at ' + m.clk : '') + doseTxt(m), print: () => 'Strip printed (lead ' + m.lead + ')', shock: () => `SHOCK ${m.energy} J${m.sync ? ' (sync)' : ''} — rhythm was ${ECG.RHYTHMS[m.rhythm] || m.rhythm}`, pace: () => `Pacer ${m.on ? 'ON' : 'off'} ${m.rate} ppm ${m.ma} mA`, nibp: () => 'NIBP ' + (m.auto ? 'auto cycle' : 'pressed'), '12lead': () => '12-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern) + ')', '15lead': () => '15-lead acquired (' + ((ECG.PATTERNS[m.pattern] || {}).name || m.pattern || 'view') + ')', transmit: () => (m.f15 ? '15' : '12') + '-lead transmitted', sync: () => 'Sync ' + (m.on ? 'ON' : 'off'), analyze: () => 'ANALYZE — ' + m.result + ' (rhythm ' + (ECG.RHYTHMS[m.rhythm] || m.rhythm) + ')', reset: () => 'Monitor reset', cpr: () => m.lap ? `CPR 2-min cycle complete → cycle ${m.cycle}` : (m.on ? `CPR started (cycle ${m.cycle})` : 'CPR paused / hands off'), alarm: () => 'ALARM: ' + m.text };
       if (m.ev === 'cpr' && !m.lap) this.live.cpr = m.on ? 1 : 0;
       const snap = (m.ev === '12lead' || m.ev === '15lead' || m.ev === 'transmit') ? { pattern: m.pattern || 'normal', rhythm: m.rhythm, hr: m.hr, f15: m.ev === '15lead' || !!m.f15 } : null;
       if (m.ev === 'teach') { this.log('ECG findings shown on monitor'); return; }

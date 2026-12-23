@@ -84,7 +84,7 @@
   const origEvent = M.event.bind(M);
   M.event = function (ev, extra) {
     origEvent(ev, extra); extra = extra || {};
-    const L = { drug: () => 'Event: ' + extra.name, print: () => 'Strip printed (' + extra.lead + ')', shock: () => `Shock ${extra.energy} J${extra.sync ? ' sync' : ''}`, pace: () => `Pacer ${extra.on ? 'on' : 'off'} ${extra.rate}/${extra.ma} mA`, nibp: () => 'NIBP', '12lead': () => '12-lead', '15lead': () => '15-lead', transmit: () => 'ECG transmitted', sync: () => 'Sync ' + (extra.on ? 'on' : 'off'), analyze: () => 'Analyze: ' + extra.result, cpr: () => extra.on ? 'CPR started' : `CPR paused (cycle ${extra.cycle})`, alarm: () => 'Alarm: ' + extra.text };
+    const L = { drug: () => 'Event: ' + extra.name + (window.KFD_doseTxt ? KFD_doseTxt(extra) : ''), print: () => 'Strip printed (' + extra.lead + ')', shock: () => `Shock ${extra.energy} J${extra.sync ? ' sync' : ''}`, pace: () => `Pacer ${extra.on ? 'on' : 'off'} ${extra.rate}/${extra.ma} mA`, nibp: () => 'NIBP', '12lead': () => '12-lead', '15lead': () => '15-lead', transmit: () => 'ECG transmitted', sync: () => 'Sync ' + (extra.on ? 'on' : 'off'), analyze: () => 'Analyze: ' + extra.result, cpr: () => extra.on ? 'CPR started' : `CPR paused (cycle ${extra.cycle})`, alarm: () => 'Alarm: ' + extra.text };
     if (ev === 'pace' && T.evs.length && /^Pacer/.test(T.evs[T.evs.length - 1].txt) && el() - T.evs[T.evs.length - 1].t < 4) T.evs.pop();
     const snap = (ev === '12lead' || ev === '15lead' || ev === 'transmit') ? { pattern: extra.pattern || M.p.pattern || 'normal', rhythm: M.p.rhythm, hr: M.p.hr, f15: ev === '15lead' || !!extra.f15 } : null;
     if (ev === 'teach') return;
@@ -397,7 +397,7 @@
   $('stuOn').addEventListener('click', () => setStu(true)); $('stuOff').addEventListener('click', () => setStu(false));
   function stuState() {
     const d = M.dev, aed = $('mon').classList.contains('aed');
-    return { energy: d.energy, charged: d.charged, charging: d.charging, sync: d.sync, pace: d.pace, auto: d.auto, autoInt: d.autoInt || 300, lead: d.lead, mode: aed ? 'aed' : 'manual', cpr: cpr.on, cprText: $('mCpr').textContent, live: LV.mode, m35: M.is35(), snd: !!Snd.on, ov: [['txPop', 'transmission message'], ['stripPr', 'Printed strip'], ['tl', '12-lead printout'], ['trend', 'Code summary / trends'], ['evPanel', 'Event list'], ['alSet', 'Alarm settings']].filter(([o]) => $(o) && !$(o).classList.contains('hide')).map(x => x[1]).join(', '), allowed: stuOK, al: $('mAlarm').classList.contains('on'), ev: window.KFD15 ? KFD15.lists() : null, evRecent: window.KFD15 ? KFD15.recent().slice(0, 6).map(r => r.clk + '  ' + r.name) : [], scen: M.p.scen || '', alarm: $('mAlarm').classList.contains('on') ? $('mAlarm').textContent : '' };
+    return { wt: (K.M.p && K.M.p.wt) || 0, energy: d.energy, charged: d.charged, charging: d.charging, sync: d.sync, pace: d.pace, auto: d.auto, autoInt: d.autoInt || 300, lead: d.lead, mode: aed ? 'aed' : 'manual', cpr: cpr.on, cprText: $('mCpr').textContent, live: LV.mode, m35: M.is35(), snd: !!Snd.on, ov: [['txPop', 'transmission message'], ['stripPr', 'Printed strip'], ['tl', '12-lead printout'], ['trend', 'Code summary / trends'], ['evPanel', 'Event list'], ['alSet', 'Alarm settings']].filter(([o]) => $(o) && !$(o).classList.contains('hide')).map(x => x[1]).join(', '), allowed: stuOK, al: $('mAlarm').classList.contains('on'), ev: window.KFD15 ? KFD15.lists() : null, evRecent: window.KFD15 ? KFD15.recent().slice(0, 6).map(r => r.clk + '  ' + r.name) : [], scen: M.p.scen || '', alarm: $('mAlarm').classList.contains('on') ? $('mAlarm').textContent : '' };
   }
   X.sendStu = () => sendStu();
   function sendStu() { if (M.sch && K.Link && K.Link.role === 'mon') K.Link.send({ type: 'stu', s: stuState() }); }
@@ -408,6 +408,7 @@
       const pop = $('t35Pop'); if (pop && pop.classList.contains('open')) { const pc = pop.querySelector('.pc'); if (pc) pc.click(); }
       setTimeout(sendStu, 60); return;
     }
+    if (/^evd:/.test(a) && window.KFD15) { try { const o = JSON.parse(a.slice(4)); KFD15.logDose(String(o.n), o.d == null ? null : o.d, o.w); } catch (e) { } setTimeout(sendStu, 60); return; }
     if (/^ev:/.test(a) && window.KFD15) { KFD15.log(a.slice(3)); setTimeout(sendStu, 60); return; }
     if ((a === 'pauseOn' || a === 'pauseOff') && window.KFD15) { if ($('mon').classList.contains('aed')) return; KFD15.pause(a === 'pauseOn'); setTimeout(sendStu, 60); return; }
     const id = STU_MAP[a]; if (!id) return;
@@ -439,7 +440,7 @@
   ];
   // side windows without a backdrop: a tap anywhere outside them closes them (the tap still does its job)
   const SIDE = [
-    ['pPanel', ['#pHudBtn'], () => press('pPClose') || $('pPanel').classList.add('hide')],
+    ['pPanel', ['#pHudBtn'], () => press('pPClose') || $('pPanel').classList.add('hide'), () => !document.body.classList.contains('pPinned')],
     ['ins', ['#fab', '#ccSolo'], () => press('iClose'), () => $('ins').classList.contains('drawer')],
     ['sPop', ['#stu .cbar', '#stu [data-c]', '#stu [data-cat]'], () => { const x = document.querySelector('#sPop [data-x]'); if (x) x.click(); }]
   ];
