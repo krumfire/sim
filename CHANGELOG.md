@@ -1,6 +1,13 @@
 # KFD Sim Monitor changelog
 
-Current version: **3.6.0**. The same list appears in the app under Version history.
+Current version: **3.6.1**. The same list appears in the app under Version history.
+
+## 3.6.1 — Pediatric doses added to Events (2026-12-22)
+- Added pediatric diphenhydramine 1 mg/kg (up to 25 mg) to Events, with the dose calculation check
+- Added the other weight-based doses in the 2026 KFD protocols that were missing: methylprednisolone by age (IV/IO) and 2 mg/kg IM, morphine 0.1 mg/kg (up to 2 mg), fentanyl up to 2 mcg/kg, ibuprofen 10 mg/kg, dextrose 10% 5 mL/kg and 25% 2 mL/kg, calcium chloride 20 mg/kg, calcium gluconate 20 and 40 mg/kg, magnesium 50 mg/kg, TXA 30 mg/kg, midazolam 0.2 mg/kg IM/IN, ketamine 1 mg/kg and 4 mg/kg IM, etomidate 0.1 mg/kg
+- Methylprednisolone by age checks against the KFD age chart (6.25 mg under 2 months through 62.5 mg at 10–13 years); the patient age comes from the scenario, or the box asks for it
+- Fentanyl up to 2 mcg/kg accepts any dose within the limit (total 150 mcg peds, 300 mcg adult)
+- Doses like 12.5 mg and 6.25 mg are now recorded exactly
 
 ## 3.6.0 — Protocol pages, dose calculations, patient chart pin (2026-12-22)
 - Every protocol page reference (scenario bank, instructor scenarios, practice debrief, 12-lead Findings, study guide) is now a link: tap it to open that page of the 2026 KFD EMS Treatment Protocols in a window, with Prev/Next, Zoom and Open in KFD Protocols (krumfire.github.io/protocols)

@@ -12,12 +12,21 @@
   // ---------------- default patient ----------------
   const DEF = { rhythm: 'nsr', hr: 78, spo2: 98, rr: 14, etco2: 38, sbp: 128, dbp: 78, pattern: 'normal', cap: '', cpr: 0, leadsOff: 0, spo2Off: 0, co2Off: 0, capTh: 60, pacePerf: 1, arate: 78, ratio: 3, label: '', scen: '', cvp: 8, icp: 10, tF: 98.6 };
   const NUM = ['hr', 'spo2', 'rr', 'etco2', 'sbp', 'dbp'];
+  // patient age in months from a scenario's patient line ("54 M", "9-month-old F", "~2-week-old infant")
+  function ptAgeMo(pt) {
+    pt = String(pt || ''); let m;
+    if ((m = pt.match(/(\d+(?:\.\d+)?)-month-old/))) return +m[1];
+    if ((m = pt.match(/(\d+(?:\.\d+)?)-week-old/))) return Math.round(+m[1] / 4.35 * 10) / 10;
+    if ((m = pt.match(/(\d+(?:\.\d+)?)-year-old/))) return +m[1] * 12;
+    if ((m = pt.match(/^\s*(\d+)\s*[MF]\b/))) return +m[1] * 12;
+    return null;
+  }
   // dose check text for a weight-based drug event
   function doseTxt(m) {
     if (!m || !m.dc) return '';
-    const w = m.wt ? ` for ${m.wt} kg${m.wtGiven ? ' (weight entered by crew)' : ''}` : '';
+    const w = m.ageMo != null && !m.wt ? ` for age ${m.ageMo < 24 ? Math.round(m.ageMo) + ' mo' : Math.floor(m.ageMo / 12) + ' y'}${m.ageGiven ? ' (age entered by crew)' : ''}` : m.wt ? ` for ${m.wt} kg${m.wtGiven ? ' (weight entered by crew)' : ''}` : '';
     if (m.skipped) return ` — dose not calculated${m.correct != null ? ` (correct ${m.correct} ${m.unit}${w})` : ''}`;
-    return ` — ${m.dose} ${m.unit}${w} ` + (m.ok === true ? '✓ correct' : m.ok === false ? `✗ correct dose ${m.correct} ${m.unit} (${m.how})` : '');
+    return ` — ${m.dose} ${m.unit}${w} ` + (m.ok === true ? (m.upto ? '✓ within protocol' : '✓ correct') : m.ok === false ? (m.upto ? `✗ over the limit: up to ${m.correct} ${m.unit} (${m.how})` : `✗ correct dose ${m.correct} ${m.unit} (${m.how})`) : '');
   }
   window.KFD_doseTxt = doseTxt;
   function fromTuple(tp, sc) {
@@ -27,7 +36,8 @@
       pattern: o.pat || (sc && sc.age !== 'adult' ? 'peds' : 'normal'), cap: o.cap || '', cpr: o.cpr ? 1 : 0, capTh: o.capTh == null ? 60 : o.capTh, pacePerf: o.pp === 0 ? 0 : 1,
       arate: o.arate || 78, ratio: o.ratio || 3, co2Off: o.co2Off ? 1 : 0, spo2Off: o.spo2Off ? 1 : 0, leadsOff: 0, wide: o.wide ? 1 : 0, noRead: o.noRead ? 1 : 0,
       scen: sc ? sc.id + ' · ' + sc.t : '', age: sc ? sc.age : 'adult', tF: o.tF || 98.6,
-      wt: sc ? (+(String(sc.pt || '').match(/~?\s*(\d+(?:\.\d+)?)\s*kg/) || [])[1] || sc.wt || 0) : 0
+      wt: sc ? (+(String(sc.pt || '').match(/~?\s*(\d+(?:\.\d+)?)\s*kg/) || [])[1] || sc.wt || 0) : 0,
+      ageMo: sc ? ptAgeMo(sc.pt) : null
     });
   }
 

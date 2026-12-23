@@ -397,7 +397,7 @@
   $('stuOn').addEventListener('click', () => setStu(true)); $('stuOff').addEventListener('click', () => setStu(false));
   function stuState() {
     const d = M.dev, aed = $('mon').classList.contains('aed');
-    return { wt: (K.M.p && K.M.p.wt) || 0, energy: d.energy, charged: d.charged, charging: d.charging, sync: d.sync, pace: d.pace, auto: d.auto, autoInt: d.autoInt || 300, lead: d.lead, mode: aed ? 'aed' : 'manual', cpr: cpr.on, cprText: $('mCpr').textContent, live: LV.mode, m35: M.is35(), snd: !!Snd.on, ov: [['txPop', 'transmission message'], ['stripPr', 'Printed strip'], ['tl', '12-lead printout'], ['trend', 'Code summary / trends'], ['evPanel', 'Event list'], ['alSet', 'Alarm settings']].filter(([o]) => $(o) && !$(o).classList.contains('hide')).map(x => x[1]).join(', '), allowed: stuOK, al: $('mAlarm').classList.contains('on'), ev: window.KFD15 ? KFD15.lists() : null, evRecent: window.KFD15 ? KFD15.recent().slice(0, 6).map(r => r.clk + '  ' + r.name) : [], scen: M.p.scen || '', alarm: $('mAlarm').classList.contains('on') ? $('mAlarm').textContent : '' };
+    return { wt: (K.M.p && K.M.p.wt) || 0, ageMo: K.M.p && K.M.p.ageMo != null ? K.M.p.ageMo : null, energy: d.energy, charged: d.charged, charging: d.charging, sync: d.sync, pace: d.pace, auto: d.auto, autoInt: d.autoInt || 300, lead: d.lead, mode: aed ? 'aed' : 'manual', cpr: cpr.on, cprText: $('mCpr').textContent, live: LV.mode, m35: M.is35(), snd: !!Snd.on, ov: [['txPop', 'transmission message'], ['stripPr', 'Printed strip'], ['tl', '12-lead printout'], ['trend', 'Code summary / trends'], ['evPanel', 'Event list'], ['alSet', 'Alarm settings']].filter(([o]) => $(o) && !$(o).classList.contains('hide')).map(x => x[1]).join(', '), allowed: stuOK, al: $('mAlarm').classList.contains('on'), ev: window.KFD15 ? KFD15.lists() : null, evRecent: window.KFD15 ? KFD15.recent().slice(0, 6).map(r => r.clk + '  ' + r.name) : [], scen: M.p.scen || '', alarm: $('mAlarm').classList.contains('on') ? $('mAlarm').textContent : '' };
   }
   X.sendStu = () => sendStu();
   function sendStu() { if (M.sch && K.Link && K.Link.role === 'mon') K.Link.send({ type: 'stu', s: stuState() }); }
@@ -408,7 +408,7 @@
       const pop = $('t35Pop'); if (pop && pop.classList.contains('open')) { const pc = pop.querySelector('.pc'); if (pc) pc.click(); }
       setTimeout(sendStu, 60); return;
     }
-    if (/^evd:/.test(a) && window.KFD15) { try { const o = JSON.parse(a.slice(4)); KFD15.logDose(String(o.n), o.d == null ? null : o.d, o.w); } catch (e) { } setTimeout(sendStu, 60); return; }
+    if (/^evd:/.test(a) && window.KFD15) { try { const o = JSON.parse(a.slice(4)); KFD15.logDose(String(o.n), o.d == null ? null : o.d, o.w, o.a); } catch (e) { } setTimeout(sendStu, 60); return; }
     if (/^ev:/.test(a) && window.KFD15) { KFD15.log(a.slice(3)); setTimeout(sendStu, 60); return; }
     if ((a === 'pauseOn' || a === 'pauseOff') && window.KFD15) { if ($('mon').classList.contains('aed')) return; KFD15.pause(a === 'pauseOn'); setTimeout(sendStu, 60); return; }
     const id = STU_MAP[a]; if (!id) return;

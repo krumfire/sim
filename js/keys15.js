@@ -233,7 +233,14 @@
     ['Ketamine 2 mg/kg', 'RSI induction / post-tube'], ['Etomidate 0.3 mg/kg', 'RSI induction'], ['Midazolam 0.1 mg/kg', 'peds RSI / post-tube'], ['Rocuronium 1 mg/kg', 'RSI paralytic'], ['Vecuronium 0.1 mg/kg', 'RSI paralytic'],
     ['Oxygen', 'NC / NRB, titrate to SpO2 ≥94%'], ['Ondansetron 4 mg', 'IV/IM/ODT, nausea'], ['Promethazine 25 mg', 'IVPB in up to 250 mL, never push'], ['Tranexamic acid (TXA) 2 g', 'slow IV'],
     ['Acetaminophen 1 g', 'IV'], ['Acetaminophen 15 mg/kg', 'peds PO'], ['Labetalol 10–20 mg', 'slow IV'], ['Glucagon 1 mg', 'IV/IO (optional med)'],
-    ['Hydroxocobalamin 5 g', 'in 200 mL over 15 min, separate IV'], ['DuoDote auto-injector', 'IM, OLMCP']];
+    ['Hydroxocobalamin 5 g', 'in 200 mL over 15 min, separate IV'], ['DuoDote auto-injector', 'IM, OLMCP'],
+    ['Diphenhydramine 1 mg/kg', 'peds IM/IV/IO (up to 25 mg)'], ['Methylprednisolone peds (by age)', 'peds IV/IO, 12.5 mg/mL'], ['Methylprednisolone 2 mg/kg IM', 'peds, no IV/IO access'],
+    ['Morphine 0.1 mg/kg', 'peds IV/IO/IM (up to 2 mg)'], ['Fentanyl up to 2 mcg/kg', 'IV/IO/IM/IN'], ['Ibuprofen 10 mg/kg', 'peds PO'],
+    ['Dextrose 10% 5 mL/kg', 'peds IV/IO (up to 150 mL)'], ['Dextrose 25% 2 mL/kg', 'peds IV/IO (up to 50 mL)'],
+    ['Calcium chloride 20 mg/kg', 'peds IV/IO'], ['Calcium gluconate 20 mg/kg', 'peds slow IV/IO'], ['Calcium gluconate 40 mg/kg', 'peds IV/IO'],
+    ['Magnesium sulfate 50 mg/kg', 'peds IV/IO (up to 2 g)'], ['Tranexamic acid 30 mg/kg', 'peds slow IV/IO (up to 2 g)'],
+    ['Midazolam 0.2 mg/kg IM/IN', 'peds (up to 5 mg)'], ['Ketamine 1 mg/kg', 'behavioral / refractory seizure, IV/IO/IN'], ['Ketamine 4 mg/kg IM', 'severe behavioral, IM'],
+    ['Etomidate 0.1 mg/kg', 'cardioversion sedation']];
   const AIR = ['Suction', 'OPA/NPA', 'Pre-oxygenation (NRB + NC)', 'Intubation (ETT + bougie)', 'Tube confirmed (waveform EtCO2)', 'i-gel', 'Surgical cricothyrotomy', 'Needle cricothyrotomy'];
 
   // ---------- weight-based dose calculation (2026 KFD protocol doses and limits) ----------
@@ -253,13 +260,41 @@
     'Midazolam 0.1 mg/kg': { per: 0.1, u: 'mg', max: 5 },
     'Rocuronium 1 mg/kg': { per: 1, u: 'mg', max: 36, adult: 100, note: 'adult RSI: 100 mg' },
     'Vecuronium 0.1 mg/kg': { per: 0.1, u: 'mg' },
-    'Acetaminophen 15 mg/kg': { per: 15, u: 'mg', max: 1000 }
+    'Acetaminophen 15 mg/kg': { per: 15, u: 'mg', max: 1000 },
+    'Diphenhydramine 1 mg/kg': { per: 1, u: 'mg', max: 25 },
+    'Methylprednisolone peds (by age)': { byAge: true, u: 'mg', note: 'dose by age' },
+    'Methylprednisolone 2 mg/kg IM': { per: 2, u: 'mg', max: 125 },
+    'Morphine 0.1 mg/kg': { per: 0.1, u: 'mg', max: 2, note: 'one dose only' },
+    'Fentanyl up to 2 mcg/kg': { per: 2, u: 'mcg', upto: true, max: c => c.adult ? 300 : 150, note: 'titrate; total up to 150 mcg peds / 300 mcg adult' },
+    'Ibuprofen 10 mg/kg': { per: 10, u: 'mg' },
+    'Dextrose 10% 5 mL/kg': { per: 5, u: 'mL', max: 150 },
+    'Dextrose 25% 2 mL/kg': { per: 2, u: 'mL', max: 50 },
+    'Calcium chloride 20 mg/kg': { per: 20, u: 'mg', max: 1000 },
+    'Calcium gluconate 20 mg/kg': { per: 20, u: 'mg', max: 1000 },
+    'Calcium gluconate 40 mg/kg': { per: 40, u: 'mg', max: 3000 },
+    'Magnesium sulfate 50 mg/kg': { per: 50, u: 'mg', max: 2000, note: 'enter in mg (2 g = 2000 mg)' },
+    'Tranexamic acid 30 mg/kg': { per: 30, u: 'mg', max: 2000, note: 'enter in mg (2 g = 2000 mg)' },
+    'Midazolam 0.2 mg/kg IM/IN': { per: 0.2, u: 'mg', max: 5 },
+    'Ketamine 1 mg/kg': { per: 1, u: 'mg' },
+    'Ketamine 4 mg/kg IM': { per: 4, u: 'mg' },
+    'Etomidate 0.1 mg/kg': { per: 0.1, u: 'mg' }
   };
-  const rnd = v => v < 1 ? Math.round(v * 100) / 100 : v < 10 ? Math.round(v * 10) / 10 : Math.round(v);
+  // methylprednisolone IV/IO by age (KFD drug reference): age in months -> mg
+  const METHYL_AGE = [[2, 6.25, 'under 2 months'], [12, 12.5, '2 to 11 months'], [36, 25, '1 year to 35 months'], [60, 37.5, '3 to 4 years'], [120, 50, '5 to 9 years'], [168, 62.5, '10 to 13 years']];
+  const ageTxt = mo => mo < 24 ? Math.round(mo) + ' months' : Math.floor(mo / 12) + ' years';
+  const rnd = v => v < 10 ? Math.round(v * 100) / 100 : v < 100 ? Math.round(v * 10) / 10 : Math.round(v);
   const fmt = v => String(rnd(v));
   function doseCtx() { const p = M.p || {}; return { arrest: !!p.pulseless || /^(vf|vt|pvt|torsades|asys|pea)$/.test(p.rhythm || '') && !(p.sbp > 0) }; }
-  function calcDose(name, wt, ctx) {
-    const r = DOSE[name]; if (!r || !(wt > 0)) return null; ctx = ctx || doseCtx();
+  function calcDose(name, wt, ctx, ageMo) {
+    const r = DOSE[name]; if (!r) return null; ctx = ctx || doseCtx();
+    if (r.byAge) {
+      if (!(ageMo >= 0)) return null;
+      const row = METHYL_AGE.find(x => ageMo < x[0]);
+      if (!row) return { dose: 125, u: r.u, how: `Age ${ageTxt(ageMo)}: 14 years or older, adult dose 125 mg` };
+      return { dose: row[1], u: r.u, how: `Age ${ageTxt(ageMo)} (${row[2]}): ${row[1]} mg (${row[1] / 12.5} mL of 12.5 mg/mL)` };
+    }
+    if (!(wt > 0)) return null; ctx.adult = wt >= 37;
+    if (r.upto) { const max = typeof r.max === 'function' ? r.max(ctx) : r.max; const lim = Math.min(r.per * wt, max != null ? max : Infinity); return { dose: rnd(lim), u: r.u, upto: true, how: `up to ${r.per} ${r.u}/kg × ${wt} kg = ${fmt(r.per * wt)} ${r.u}${max != null && r.per * wt > max ? ` → total max ${max} ${r.u}` : ''}; any dose up to ${fmt(lim)} ${r.u} is within protocol` }; }
     if (r.adult && wt >= 37) return { dose: r.adult, u: r.u, how: `Adult (37 kg or more): ${r.adult} ${r.u} flat dose` };
     const raw = r.per * wt; let d = raw, lim = '';
     const max = typeof r.max === 'function' ? r.max(ctx) : r.max;
@@ -269,6 +304,7 @@
   }
   function checkDose(entered, c) {
     if (!c || !(entered >= 0)) return false;
+    if (c.upto) return entered > 0 && entered <= c.dose * 1.05;
     const near = v => Math.abs(entered - v) <= Math.max(0.1 * v, 0.005);
     return near(c.dose) || (c.alt != null && near(c.alt));
   }
@@ -326,16 +362,18 @@
     pan.classList.add('hide');
   }
   // dose result for a weight-based drug: entered dose (or skipped) against the protocol dose for this patient
-  function doseResult(name, entered, wtIn) {
+  function doseResult(name, entered, wtIn, ageIn) {
+    const r = DOSE[name];
     const known = (M.p && M.p.wt) || null; const wt = known || (+wtIn > 0 ? +wtIn : null);
-    const c = calcDose(name, wt); const r = DOSE[name];
-    const x = { wt, wtGiven: !known && !!wt, unit: r.u, dc: 1 };
-    if (c) { x.correct = c.dose; x.how = c.how; if (c.alt) x.alt = c.alt; }
+    const kAge = M.p && M.p.ageMo != null && M.p.ageMo !== '' ? +M.p.ageMo : null; const ageMo = kAge != null ? kAge : (+ageIn >= 0 && ageIn !== '' && ageIn != null ? +ageIn : null);
+    const c = calcDose(name, wt, null, ageMo);
+    const x = r.byAge ? { ageMo, ageGiven: kAge == null && ageMo != null, unit: r.u, dc: 1 } : { wt, wtGiven: !known && !!wt, unit: r.u, dc: 1 };
+    if (c) { x.correct = c.dose; x.how = c.how; if (c.alt) x.alt = c.alt; if (c.upto) x.upto = 1; }
     if (entered === null || entered === '' || isNaN(+entered)) { x.skipped = 1; x.ok = false; }
     else { x.dose = rnd(+entered); x.ok = c ? checkDose(+entered, c) : null; }
     return x;
   }
-  function logDose(name, entered, wtIn) { log(name, doseResult(name, entered, wtIn)); }
+  function logDose(name, entered, wtIn, ageIn) { log(name, doseResult(name, entered, wtIn, ageIn)); }
   // ---------- dose calculation box ----------
   const dbx = document.createElement('div'); dbx.id = 'doseBox'; dbx.className = 'hide';
   document.body.appendChild(dbx);
@@ -349,20 +387,23 @@
 #doseBox .go{background:#0a3f8f;border-color:#3d8bff}#doseBox .er{color:#ff8a8a;font-size:13px;min-height:18px;margin-top:6px}`;
   document.head.appendChild(dst);
   function openDose(name) {
-    const r = DOSE[name]; const wt = M.p && M.p.wt; const nt = (DRUGS.find(d => d[0] === name) || [])[1] || '';
+    const r = DOSE[name]; const wt = r.byAge ? 1 : M.p && M.p.wt; const nt = (DRUGS.find(d => d[0] === name) || [])[1] || '';
+    const am = M.p && M.p.ageMo != null && M.p.ageMo !== '' ? +M.p.ageMo : null;
     pan.classList.add('hide');
     dbx.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="dbH"><h3 id="dbH">Dose calculation</h3><div class="dn">${esc(name)}</div><div class="nt">${esc([nt, r.note].filter(Boolean).join(' · '))}</div>
-      ${wt ? `<div class="wt">Patient weight: <b>${wt} kg</b></div>` : `<label for="dbW">Patient weight (kg)</label><div class="row"><input id="dbW" type="number" inputmode="decimal" min="0" step="any" placeholder="Ask for it or estimate"><span class="u">kg</span></div>`}
+      ${r.byAge ? (am != null ? `<div class="wt">Patient age: <b>${ageTxt(am)}</b></div>` : `<label for="dbA">Patient age (years; use decimals for months, e.g. 0.5)</label><div class="row"><input id="dbA" type="number" inputmode="decimal" min="0" step="any"><span class="u">yrs</span></div>`)
+        : wt ? `<div class="wt">Patient weight: <b>${wt} kg</b></div>` : `<label for="dbW">Patient weight (kg)</label><div class="row"><input id="dbW" type="number" inputmode="decimal" min="0" step="any" placeholder="Ask for it or estimate"><span class="u">kg</span></div>`}
       <label for="dbD">Dose you are giving</label><div class="row"><input id="dbD" type="number" inputmode="decimal" min="0" step="any"><span class="u">${esc(r.u)}</span></div>
       <div class="er" id="dbE"></div>
       <div class="bt"><button class="go" id="dbGo">Give and log</button><button id="dbSkip">Skip</button><button id="dbX">Cancel</button></div></div>`;
     dbx.classList.remove('hide');
-    const D = $('dbD'), W = $('dbW');
-    setTimeout(() => (W || D).focus(), 0);
-    const go = () => { const v = D.value.trim(); if (W && !(+W.value > 0)) { $('dbE').textContent = 'Enter the patient weight.'; W.focus(); return; } if (v === '' || isNaN(+v) || +v < 0) { $('dbE').textContent = 'Enter the dose, or tap Skip.'; D.focus(); return; } dbx.classList.add('hide'); logDose(name, v, W && W.value); };
+    const D = $('dbD'), W = $('dbW'), A = $('dbA');
+    setTimeout(() => (W || A || D).focus(), 0);
+    const ageMoIn = () => A && A.value !== '' ? +A.value * 12 : null;
+    const go = () => { const v = D.value.trim(); if (W && !(+W.value > 0)) { $('dbE').textContent = 'Enter the patient weight.'; W.focus(); return; } if (A && !(A.value !== '' && +A.value >= 0)) { $('dbE').textContent = 'Enter the patient age.'; A.focus(); return; } if (v === '' || isNaN(+v) || +v < 0) { $('dbE').textContent = 'Enter the dose, or tap Skip.'; D.focus(); return; } dbx.classList.add('hide'); logDose(name, v, W && W.value, ageMoIn()); };
     $('dbGo').addEventListener('click', go);
-    [D, W].forEach(el => el && el.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
-    $('dbSkip').addEventListener('click', () => { dbx.classList.add('hide'); logDose(name, null, W && W.value); });
+    [D, W, A].forEach(el => el && el.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
+    $('dbSkip').addEventListener('click', () => { dbx.classList.add('hide'); logDose(name, null, W && W.value, ageMoIn()); });
     $('dbX').addEventListener('click', () => dbx.classList.add('hide'));
     dbx.addEventListener('click', e => { if (e.target === dbx) dbx.classList.add('hide'); }, { once: true });
   }
@@ -397,5 +438,5 @@
   $('txOk').addEventListener('click', () => { clearTimeout(txT); tx.classList.add('hide'); });
   const evPrev = M.event.bind(M);
   M.event = function (ev, extra) { if (ev === 'transmit' && $('mon') && !$('mon').classList.contains('hide')) showTx(!!(extra && extra.f15)); return evPrev(ev, extra); };
-  window.KFD15 = { sync, log, pick, logDose, calcDose, doseRule: n => DOSE[n] || null, recent: () => recent, pause: v => v ? pDown() : pUp(), lists: () => ({ drugs: DRUGS.map(d => d[0]).sort(az), acts: AIR.concat(ACTS).sort(az), air: [...AIR].sort(az), custom: [...custom].sort(az), notes: Object.fromEntries(DRUGS.map(d => [d[0], d[1]])), dose: Object.fromEntries(Object.entries(DOSE).map(([k, v]) => [k, { u: v.u, note: v.note || '' }])) }) };
+  window.KFD15 = { sync, log, pick, logDose, calcDose, doseRule: n => DOSE[n] || null, recent: () => recent, pause: v => v ? pDown() : pUp(), lists: () => ({ drugs: DRUGS.map(d => d[0]).sort(az), acts: AIR.concat(ACTS).sort(az), air: [...AIR].sort(az), custom: [...custom].sort(az), notes: Object.fromEntries(DRUGS.map(d => [d[0], d[1]])), dose: Object.fromEntries(Object.entries(DOSE).map(([k, v]) => [k, { u: v.u, note: v.note || '', age: !!v.byAge }])) }) };
 })();

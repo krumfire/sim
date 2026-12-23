@@ -424,7 +424,7 @@
       case 'drug': {
         const n = m.name || ''; const isActn = ((window.KFD15 && KFD15.lists().air) || []).includes(n) || /^(CPR started|Rhythm check|Pulse check|Oxygen|BVM ventilation|IO access|IV access|Advanced airway|Modified Valsalva|Blood glucose check|Needle decompression|CPAP|Active rewarming|OLMCP consult|ROSC|Re-arrest|Pacing started|Cardioversion|Termination of resuscitation)$/.test(n);
         log(isActn ? 'act' : 'drug', n);
-        if (m.dc) { (R.doses = R.doses || []).push({ t: now(), n, dose: m.dose, unit: m.unit, correct: m.correct, alt: m.alt, how: m.how, ok: m.ok, skipped: m.skipped, wt: m.wt, wtGiven: m.wtGiven }); if (m.dose != null) R.log[R.log.length - 1].dose = m.dose + ' ' + m.unit; }
+        if (m.dc) { (R.doses = R.doses || []).push({ t: now(), n, dose: m.dose, unit: m.unit, correct: m.correct, alt: m.alt, how: m.how, ok: m.ok, skipped: m.skipped, wt: m.wt, wtGiven: m.wtGiven, upto: m.upto }); if (m.dose != null) R.log[R.log.length - 1].dose = m.dose + ' ' + m.unit; }
         if (n === 'Pulse check') pulseCheck(); else if (n === 'Blood glucose check') bglCheck();
         else if (n === 'Advanced airway') { R.adv = true; } else if (n === 'Termination of resuscitation') { R.outcome = 'Terminated'; }
         if (!isActn) drugChecks(n);
@@ -635,7 +635,7 @@ body.practicing #pHudBtn{display:block}
     K.startPractice(onEvent);
     if (window.KX && KX.resetMonitor) KX.resetMonitor();
     R = { sc: JSON.parse(JSON.stringify(sc)), t0: performance.now(), log: [], status: [], err: [], timers: [], cpr: false, pulse: !(sc.s.sbp === 0) };
-    const s0 = Object.assign({ cpr: 0, leadsOff: 0, co2Off: 0, spo2Off: 0, scen: sc.id + ' · practice', label: sc.t, age: sc.a, wt: sc.wt }, sc.s);
+    const s0 = Object.assign({ cpr: 0, leadsOff: 0, co2Off: 0, spo2Off: 0, scen: sc.id + ' · practice', label: sc.t, age: sc.a, wt: sc.wt, ageMo: sc.mo != null ? sc.mo : sc.y != null ? sc.y * 12 : null }, sc.s);
     M.apply(s0, 0);
     document.body.classList.add('practicing');
     if (pinned) setTimeout(() => { panel.classList.remove('hide'); hud(); }, 50);
@@ -675,7 +675,7 @@ body.practicing #pHudBtn{display:block}
     ovl.innerHTML = `<div class="card"><div class="meta">${R.sc.id} · ${esc(R.sc.c)} · ${mmss(now())} elapsed</div><h3>Debrief — ${esc(R.sc.t)}</h3>
       <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:8px"><div class="score">${score}%</div><div><b>Outcome:</b> ${esc(end)}<br><span class="meta">${okN} of ${L.length} critical actions · ${errs.length} error${errs.length === 1 ? '' : 's'}</span></div></div>
       <h4>Critical actions (KFD protocol)</h4><div class="crit">${L.map(c => `<span class="${c.ok ? 'y' : 'n'}">${c.ok ? '✓' : '✗'}</span><span>${esc(c.label)}</span><span class="dt">${esc(c.detail)}</span>`).join('') || '<span></span><span>—</span><span></span>'}</div>
-      ${(R.doses || []).length ? `<h4>Dose calculations (${R.doses.filter(d => d.ok).length} of ${R.doses.length} correct)</h4><div class="crit">${R.doses.map(d => `<span class="${d.ok ? 'y' : 'n'}">${d.ok ? '✓' : '✗'}</span><span>${mmss(d.t)} ${esc(d.n)}: ${d.skipped ? 'not calculated' : 'gave ' + esc(d.dose + ' ' + d.unit)}</span><span class="dt">${d.ok ? 'Correct' : d.correct != null ? 'Correct dose: <b>' + esc(d.correct + ' ' + d.unit) + '</b>' + (d.alt ? ' (or ' + esc(d.alt + ' ' + d.unit) + ')' : '') + ' — ' + esc(d.how) : 'No weight given'}</span>`).join('')}</div>` : ''}
+      ${(R.doses || []).length ? `<h4>Dose calculations (${R.doses.filter(d => d.ok).length} of ${R.doses.length} correct)</h4><div class="crit">${R.doses.map(d => `<span class="${d.ok ? 'y' : 'n'}">${d.ok ? '✓' : '✗'}</span><span>${mmss(d.t)} ${esc(d.n)}: ${d.skipped ? 'not calculated' : 'gave ' + esc(d.dose + ' ' + d.unit)}</span><span class="dt">${d.ok ? (d.upto ? 'Within protocol' : 'Correct') : d.correct != null ? (d.upto ? 'Limit: <b>up to ' : 'Correct dose: <b>') + esc(d.correct + ' ' + d.unit) + '</b>' + (d.alt ? ' (or ' + esc(d.alt + ' ' + d.unit) + ')' : '') + ' — ' + esc(d.how) : 'No weight given'}</span>`).join('')}</div>` : ''}
       ${errs.length ? `<h4>Errors</h4><ul>${errs.map(e => `<li>${mmss(e.t)} — ${esc(e.txt)}</li>`).join('')}</ul>` : ''}
       ${notes.length ? `<h4>Notes</h4><ul>${notes.map(e => `<li>${mmss(e.t)} — ${esc(e.txt)}</li>`).join('')}</ul>` : ''}
       <h4>Timeline</h4><div class="tl">${R.log.filter(l => l.kind !== 'err').map(l => `<div class="${l.kind}">${mmss(l.t)}  ${esc(l.txt)}${l.dose ? ' — ' + esc(l.dose) : ''}</div>`).join('')}</div>
