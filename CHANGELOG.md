@@ -1,6 +1,11 @@
 # KFD Sim Monitor changelog
 
-Current version: **3.6.1**. The same list appears in the app under Version history.
+Current version: **3.6.2**. The same list appears in the app under Version history.
+
+## 3.6.2 — App icon fix for installed apps (2026-12-22)
+- Fixed: installing the app on a Windows desktop could still show the old patch icon. The icons now have new file names, so no saved copy of the old icon can be used
+- Added 48, 96, 144 and 256 px icons for the Windows desktop, Start menu and taskbar, with rounded corners
+- The app has a fixed install ID, so a new install shows up as KFD Sim Monitor with the new icon; remove the old installed copy first
 
 ## 3.6.1 — Pediatric doses added to Events (2026-12-22)
 - Added pediatric diphenhydramine 1 mg/kg (up to 25 mg) to Events, with the dose calculation check

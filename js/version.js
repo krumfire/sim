@@ -1,6 +1,10 @@
 /* KFD Sim Monitor — version and release history. Add new releases at the top. */
-self.KFD_VERSION = '3.6.1';
+self.KFD_VERSION = '3.6.2';
 self.KFD_HISTORY = [
+  { v: '3.6.2', d: '2026-12-22', t: 'App icon fix for installed apps', n: [
+    'Fixed: installing the app on a Windows desktop could still show the old patch icon. The icons now have new file names, so no saved copy of the old icon can be used',
+    'Added 48, 96, 144 and 256 px icons for the Windows desktop, Start menu and taskbar, with rounded corners',
+    'The app has a fixed install ID, so a new install shows up as KFD Sim Monitor with the new icon; remove the old installed copy first'] },
   { v: '3.6.1', d: '2026-12-22', t: 'Pediatric doses added to Events', n: [
     'Added pediatric diphenhydramine 1 mg/kg (up to 25 mg) to Events, with the dose calculation check',
     'Added the other weight-based doses in the 2026 KFD protocols that were missing: methylprednisolone by age (IV/IO) and 2 mg/kg IM, morphine 0.1 mg/kg (up to 2 mg), fentanyl up to 2 mcg/kg, ibuprofen 10 mg/kg, dextrose 10% 5 mL/kg and 25% 2 mL/kg, calcium chloride 20 mg/kg, calcium gluconate 20 and 40 mg/kg, magnesium 50 mg/kg, TXA 30 mg/kg, midazolam 0.2 mg/kg IM/IN, ketamine 1 mg/kg and 4 mg/kg IM, etomidate 0.1 mg/kg',
